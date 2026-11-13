@@ -1,0 +1,1003 @@
+{
+  "compared_at": "2026-11-13T23:01:30.130208+00:00",
+  "base_sha256": "39d5aa84d295c9b029f4ef5ee5debabe96d7f2b726ea61cfd7461583dd7d0d6a",
+  "maintained_scan_sha256": "c7f191dc708797793222c2b5747785083bca124d81ccdc6bafeb821a523fb2f7",
+  "maintained_knowledge_sha256": "240fd94f2ea449284883486f87c883b8caa87ad3ed9a0b753f83eb4b3b058f72",
+  "source_generated_at": "2026-11-13T00:09:58+00:00",
+  "tables": {
+    "products": {
+      "before": 90823,
+      "after": 91312,
+      "net": 489,
+      "unchanged_original_rows": 90823,
+      "missing_original_ids": 0,
+      "modified_original_rows": 0,
+      "added_ids": 489,
+      "full_and_compact_rows_equal": true
+    },
+    "cycles": {
+      "before": 221664,
+      "after": 231046,
+      "net": 9382,
+      "unchanged_original_rows": 221664,
+      "missing_original_ids": 0,
+      "modified_original_rows": 0,
+      "added_ids": 9382,
+      "full_and_compact_rows_equal": true
+    },
+    "purls": {
+      "before": 84186,
+      "after": 84706,
+      "net": 520,
+      "unchanged_original_rows": 83799,
+      "missing_original_ids": 156,
+      "modified_original_rows": 231,
+      "added_ids": 676,
+      "full_and_compact_rows_equal": true
+    },
+    "cpes": {
+      "before": 0,
+      "after": 503,
+      "net": 503,
+      "unchanged_original_rows": 0,
+      "missing_original_ids": 0,
+      "modified_original_rows": 0,
+      "added_ids": 503,
+      "full_and_compact_rows_equal": true
+    },
+    "vulns": {
+      "before": 123203,
+      "after": 123203,
+      "net": 0,
+      "unchanged_original_rows": 123203,
+      "missing_original_ids": 0,
+      "modified_original_rows": 0,
+      "added_ids": 0,
+      "full_and_compact_rows_equal": true
+    }
+  },
+  "coverage": {
+    "base": {
+      "products_with_purls_and_cycles": 81,
+      "distinct_purl_strings_with_cycles": 301
+    },
+    "maintained": {
+      "products_with_purls_and_cycles": 201,
+      "distinct_purl_strings_with_cycles": 718
+    }
+  },
+  "current_policies": 489,
+  "current_mapped_identities": 986,
+  "current_policies_with_identity_map": 204,
+  "purl_redirects": 231,
+  "changed_original_purl_strings": 0,
+  "quarantined_original_rows_verified": 156,
+  "unpreserved_original_purl_ids": 0,
+  "quarantine_reasons": {
+    "ZIO historical lifecycle exactly duplicates PowerShell; no independent ZIO support date": 1,
+    "application skeleton; resolve the installed laravel/framework dependency": 1,
+    "downstream support requires distro release, revision and source-package policy": 145,
+    "image tag/digest-to-software-version and maintenance contract not established": 3,
+    "legacy runtime package publication is unverified; do not transfer related package policy": 1,
+    "malformed or ambiguous historical PURL": 3,
+    "mirror provider EOL dates lack an authoritative policy; registry verifies releases only": 1,
+    "misspelled JDBC artifact; correct package already has current mapping": 1
+  },
+  "additional_evidence_tables": {
+    "vendor_lifecycle": 4263,
+    "advisories": 19988,
+    "advisory_packages": 23271,
+    "distro_packages": 135900,
+    "distro_security": 4188,
+    "distro_support": 48,
+    "ubuntu_oval": 76859,
+    "ubuntu_oval_packages": 487555,
+    "registry_resources": 172,
+    "quarantine": 156
+  },
+  "cycle_policy_comparison": {
+    "redirected_product_pairs": 140,
+    "shared_exact_cycle_labels": 885,
+    "equal_eol_policy": 813,
+    "changed_eol_policy": 72,
+    "distinct_current_product_cycles_with_changes": 66,
+    "distinct_current_projects_with_changes": 18,
+    "ambiguous_cycle_pairs_excluded": 0,
+    "note": "Only exact labels on redirected identity pairs are compared. Multiple old aliases can refer to one current policy; these are not counts of unique projects or scanner verdict changes.",
+    "changes": [
+      {
+        "legacy_product_id": -2079680100,
+        "legacy_product": "WordPress",
+        "current_product_id": 2147443390,
+        "current_product": "WordPress",
+        "cycle": "3.7",
+        "before_state": "dated",
+        "before_date": "2013-12-12",
+        "after_state": "dated",
+        "after_date": "2022-12-01"
+      },
+      {
+        "legacy_product_id": -2079680100,
+        "legacy_product": "WordPress",
+        "current_product_id": 2147443390,
+        "current_product": "WordPress",
+        "cycle": "3.8",
+        "before_state": "dated",
+        "before_date": "2014-04-16",
+        "after_state": "dated",
+        "after_date": "2022-12-01"
+      },
+      {
+        "legacy_product_id": -2079680100,
+        "legacy_product": "WordPress",
+        "current_product_id": 2147443390,
+        "current_product": "WordPress",
+        "cycle": "3.9",
+        "before_state": "dated",
+        "before_date": "2014-09-04",
+        "after_state": "dated",
+        "after_date": "2022-12-01"
+      },
+      {
+        "legacy_product_id": -2079680100,
+        "legacy_product": "WordPress",
+        "current_product_id": 2147443390,
+        "current_product": "WordPress",
+        "cycle": "4.0",
+        "before_state": "dated",
+        "before_date": "2014-12-18",
+        "after_state": "dated",
+        "after_date": "2022-12-01"
+      },
+      {
+        "legacy_product_id": -2079680100,
+        "legacy_product": "WordPress",
+        "current_product_id": 2147443390,
+        "current_product": "WordPress",
+        "cycle": "4.1",
+        "before_state": "dated",
+        "before_date": "2015-04-23",
+        "after_state": "dated",
+        "after_date": "2025-07-31"
+      },
+      {
+        "legacy_product_id": -2079680100,
+        "legacy_product": "WordPress",
+        "current_product_id": 2147443390,
+        "current_product": "WordPress",
+        "cycle": "4.2",
+        "before_state": "dated",
+        "before_date": "2015-08-18",
+        "after_state": "dated",
+        "after_date": "2025-07-31"
+      },
+      {
+        "legacy_product_id": -2079680100,
+        "legacy_product": "WordPress",
+        "current_product_id": 2147443390,
+        "current_product": "WordPress",
+        "cycle": "4.3",
+        "before_state": "dated",
+        "before_date": "2015-12-08",
+        "after_state": "dated",
+        "after_date": "2025-07-31"
+      },
+      {
+        "legacy_product_id": -2079680100,
+        "legacy_product": "WordPress",
+        "current_product_id": 2147443390,
+        "current_product": "WordPress",
+        "cycle": "4.4",
+        "before_state": "dated",
+        "before_date": "2016-04-12",
+        "after_state": "dated",
+        "after_date": "2025-07-31"
+      },
+      {
+        "legacy_product_id": -2079680100,
+        "legacy_product": "WordPress",
+        "current_product_id": 2147443390,
+        "current_product": "WordPress",
+        "cycle": "4.5",
+        "before_state": "dated",
+        "before_date": "2016-08-16",
+        "after_state": "dated",
+        "after_date": "2025-07-31"
+      },
+      {
+        "legacy_product_id": -2079680100,
+        "legacy_product": "WordPress",
+        "current_product_id": 2147443390,
+        "current_product": "WordPress",
+        "cycle": "4.6",
+        "before_state": "dated",
+        "before_date": "2016-12-06",
+        "after_state": "dated",
+        "after_date": "2025-07-31"
+      },
+      {
+        "legacy_product_id": -2079680100,
+        "legacy_product": "WordPress",
+        "current_product_id": 2147443390,
+        "current_product": "WordPress",
+        "cycle": "4.7",
+        "before_state": "dated",
+        "before_date": "2017-06-08",
+        "after_state": "explicit_not_eol",
+        "after_date": null
+      },
+      {
+        "legacy_product_id": -2079680100,
+        "legacy_product": "WordPress",
+        "current_product_id": 2147443390,
+        "current_product": "WordPress",
+        "cycle": "4.8",
+        "before_state": "dated",
+        "before_date": "2017-11-16",
+        "after_state": "explicit_not_eol",
+        "after_date": null
+      },
+      {
+        "legacy_product_id": -2079680100,
+        "legacy_product": "WordPress",
+        "current_product_id": 2147443390,
+        "current_product": "WordPress",
+        "cycle": "4.9",
+        "before_state": "dated",
+        "before_date": "2018-12-06",
+        "after_state": "explicit_not_eol",
+        "after_date": null
+      },
+      {
+        "legacy_product_id": -2079680100,
+        "legacy_product": "WordPress",
+        "current_product_id": 2147443390,
+        "current_product": "WordPress",
+        "cycle": "5.0",
+        "before_state": "dated",
+        "before_date": "2019-02-21",
+        "after_state": "explicit_not_eol",
+        "after_date": null
+      },
+      {
+        "legacy_product_id": -2079680100,
+        "legacy_product": "WordPress",
+        "current_product_id": 2147443390,
+        "current_product": "WordPress",
+        "cycle": "5.1",
+        "before_state": "dated",
+        "before_date": "2019-05-07",
+        "after_state": "explicit_not_eol",
+        "after_date": null
+      },
+      {
+        "legacy_product_id": -2079680100,
+        "legacy_product": "WordPress",
+        "current_product_id": 2147443390,
+        "current_product": "WordPress",
+        "cycle": "5.2",
+        "before_state": "dated",
+        "before_date": "2019-11-12",
+        "after_state": "explicit_not_eol",
+        "after_date": null
+      },
+      {
+        "legacy_product_id": -2079680100,
+        "legacy_product": "WordPress",
+        "current_product_id": 2147443390,
+        "current_product": "WordPress",
+        "cycle": "5.3",
+        "before_state": "dated",
+        "before_date": "2020-03-31",
+        "after_state": "explicit_not_eol",
+        "after_date": null
+      },
+      {
+        "legacy_product_id": -2079680100,
+        "legacy_product": "WordPress",
+        "current_product_id": 2147443390,
+        "current_product": "WordPress",
+        "cycle": "5.4",
+        "before_state": "dated",
+        "before_date": "2020-08-11",
+        "after_state": "explicit_not_eol",
+        "after_date": null
+      },
+      {
+        "legacy_product_id": -2079680100,
+        "legacy_product": "WordPress",
+        "current_product_id": 2147443390,
+        "current_product": "WordPress",
+        "cycle": "5.5",
+        "before_state": "dated",
+        "before_date": "2020-12-08",
+        "after_state": "explicit_not_eol",
+        "after_date": null
+      },
+      {
+        "legacy_product_id": -2079680100,
+        "legacy_product": "WordPress",
+        "current_product_id": 2147443390,
+        "current_product": "WordPress",
+        "cycle": "5.6",
+        "before_state": "dated",
+        "before_date": "2021-03-09",
+        "after_state": "explicit_not_eol",
+        "after_date": null
+      },
+      {
+        "legacy_product_id": -2079680100,
+        "legacy_product": "WordPress",
+        "current_product_id": 2147443390,
+        "current_product": "WordPress",
+        "cycle": "5.7",
+        "before_state": "dated",
+        "before_date": "2021-07-20",
+        "after_state": "explicit_not_eol",
+        "after_date": null
+      },
+      {
+        "legacy_product_id": -2079680100,
+        "legacy_product": "WordPress",
+        "current_product_id": 2147443390,
+        "current_product": "WordPress",
+        "cycle": "5.8",
+        "before_state": "dated",
+        "before_date": "2022-01-25",
+        "after_state": "explicit_not_eol",
+        "after_date": null
+      },
+      {
+        "legacy_product_id": -2079680100,
+        "legacy_product": "WordPress",
+        "current_product_id": 2147443390,
+        "current_product": "WordPress",
+        "cycle": "5.9",
+        "before_state": "dated",
+        "before_date": "2022-05-24",
+        "after_state": "explicit_not_eol",
+        "after_date": null
+      },
+      {
+        "legacy_product_id": -2079680100,
+        "legacy_product": "WordPress",
+        "current_product_id": 2147443390,
+        "current_product": "WordPress",
+        "cycle": "6.0",
+        "before_state": "dated",
+        "before_date": "2022-11-01",
+        "after_state": "explicit_not_eol",
+        "after_date": null
+      },
+      {
+        "legacy_product_id": -2079680100,
+        "legacy_product": "WordPress",
+        "current_product_id": 2147443390,
+        "current_product": "WordPress",
+        "cycle": "6.1",
+        "before_state": "dated",
+        "before_date": "2023-03-29",
+        "after_state": "explicit_not_eol",
+        "after_date": null
+      },
+      {
+        "legacy_product_id": -2079680100,
+        "legacy_product": "WordPress",
+        "current_product_id": 2147443390,
+        "current_product": "WordPress",
+        "cycle": "6.2",
+        "before_state": "dated",
+        "before_date": "2023-08-08",
+        "after_state": "explicit_not_eol",
+        "after_date": null
+      },
+      {
+        "legacy_product_id": -2079680100,
+        "legacy_product": "WordPress",
+        "current_product_id": 2147443390,
+        "current_product": "WordPress",
+        "cycle": "6.3",
+        "before_state": "dated",
+        "before_date": "2023-11-07",
+        "after_state": "explicit_not_eol",
+        "after_date": null
+      },
+      {
+        "legacy_product_id": -2079680100,
+        "legacy_product": "WordPress",
+        "current_product_id": 2147443390,
+        "current_product": "WordPress",
+        "cycle": "6.4",
+        "before_state": "dated",
+        "before_date": "2024-04-02",
+        "after_state": "explicit_not_eol",
+        "after_date": null
+      },
+      {
+        "legacy_product_id": -2079680100,
+        "legacy_product": "WordPress",
+        "current_product_id": 2147443390,
+        "current_product": "WordPress",
+        "cycle": "6.5",
+        "before_state": "dated",
+        "before_date": "2024-07-16",
+        "after_state": "explicit_not_eol",
+        "after_date": null
+      },
+      {
+        "legacy_product_id": -2079680100,
+        "legacy_product": "WordPress",
+        "current_product_id": 2147443390,
+        "current_product": "WordPress",
+        "cycle": "6.6",
+        "before_state": "dated",
+        "before_date": "2024-11-12",
+        "after_state": "explicit_not_eol",
+        "after_date": null
+      },
+      {
+        "legacy_product_id": -2027557601,
+        "legacy_product": "django",
+        "current_product_id": 2147443042,
+        "current_product": "Django",
+        "cycle": "4.2",
+        "before_state": "dated",
+        "before_date": "2026-04-30",
+        "after_state": "dated",
+        "after_date": "2026-04-07"
+      },
+      {
+        "legacy_product_id": -2027557601,
+        "legacy_product": "django",
+        "current_product_id": 2147443042,
+        "current_product": "Django",
+        "cycle": "5.0",
+        "before_state": "dated",
+        "before_date": "2025-04-30",
+        "after_state": "dated",
+        "after_date": "2025-04-02"
+      },
+      {
+        "legacy_product_id": -2027557601,
+        "legacy_product": "django",
+        "current_product_id": 2147443042,
+        "current_product": "Django",
+        "cycle": "5.1",
+        "before_state": "dated",
+        "before_date": "2025-12-31",
+        "after_state": "dated",
+        "after_date": "2025-12-03"
+      },
+      {
+        "legacy_product_id": -2022559925,
+        "legacy_product": "github.com/hashicorp/consul",
+        "current_product_id": 2147443026,
+        "current_product": "Hashicorp Consul",
+        "cycle": "1.15",
+        "before_state": "dated",
+        "before_date": "2024-02-27",
+        "after_state": "dated",
+        "after_date": "2025-04-30"
+      },
+      {
+        "legacy_product_id": -1832031932,
+        "legacy_product": "Kubernetes",
+        "current_product_id": 2147443157,
+        "current_product": "Kubernetes",
+        "cycle": "1.30",
+        "before_state": "dated",
+        "before_date": "2025-06-28",
+        "after_state": "dated",
+        "after_date": "2025-07-15"
+      },
+      {
+        "legacy_product_id": -1832031932,
+        "legacy_product": "Kubernetes",
+        "current_product_id": 2147443157,
+        "current_product": "Kubernetes",
+        "cycle": "1.31",
+        "before_state": "dated",
+        "before_date": "2025-10-28",
+        "after_state": "dated",
+        "after_date": "2025-11-11"
+      },
+      {
+        "legacy_product_id": -1571932863,
+        "legacy_product": "Django",
+        "current_product_id": 2147443042,
+        "current_product": "Django",
+        "cycle": "4.2",
+        "before_state": "dated",
+        "before_date": "2026-04-30",
+        "after_state": "dated",
+        "after_date": "2026-04-07"
+      },
+      {
+        "legacy_product_id": -1571932863,
+        "legacy_product": "Django",
+        "current_product_id": 2147443042,
+        "current_product": "Django",
+        "cycle": "5.0",
+        "before_state": "dated",
+        "before_date": "2025-04-30",
+        "after_state": "dated",
+        "after_date": "2025-04-02"
+      },
+      {
+        "legacy_product_id": -1571932863,
+        "legacy_product": "Django",
+        "current_product_id": 2147443042,
+        "current_product": "Django",
+        "cycle": "5.1",
+        "before_state": "dated",
+        "before_date": "2025-12-31",
+        "after_state": "dated",
+        "after_date": "2025-12-03"
+      },
+      {
+        "legacy_product_id": -1501482824,
+        "legacy_product": "ansible",
+        "current_product_id": 2147442938,
+        "current_product": "Ansible",
+        "cycle": "9",
+        "before_state": "dated",
+        "before_date": "2024-11-30",
+        "after_state": "dated",
+        "after_date": "2024-12-03"
+      },
+      {
+        "legacy_product_id": -1323861086,
+        "legacy_product": "@angular/core",
+        "current_product_id": 2147442935,
+        "current_product": "Angular",
+        "cycle": "18",
+        "before_state": "dated",
+        "before_date": "2025-11-19",
+        "after_state": "dated",
+        "after_date": "2025-11-21"
+      },
+      {
+        "legacy_product_id": -1304148761,
+        "legacy_product": "wagtail",
+        "current_product_id": 2147443379,
+        "current_product": "Wagtail",
+        "cycle": "5.2",
+        "before_state": "dated",
+        "before_date": "2025-05-01",
+        "after_state": "dated",
+        "after_date": "2025-05-06"
+      },
+      {
+        "legacy_product_id": -1304148761,
+        "legacy_product": "wagtail",
+        "current_product_id": 2147443379,
+        "current_product": "Wagtail",
+        "cycle": "6.2",
+        "before_state": "dated",
+        "before_date": "2025-02-01",
+        "after_state": "dated",
+        "after_date": "2025-02-03"
+      },
+      {
+        "legacy_product_id": -1304148761,
+        "legacy_product": "wagtail",
+        "current_product_id": 2147443379,
+        "current_product": "Wagtail",
+        "cycle": "6.4",
+        "before_state": "dated",
+        "before_date": "2025-08-01",
+        "after_state": "dated",
+        "after_date": "2025-08-04"
+      },
+      {
+        "legacy_product_id": -1224105679,
+        "legacy_product": "MySQL",
+        "current_product_id": 2147443197,
+        "current_product": "MySQL",
+        "cycle": "8.2",
+        "before_state": "dated",
+        "before_date": "2023-12-14",
+        "after_state": "dated",
+        "after_date": "2024-01-16"
+      },
+      {
+        "legacy_product_id": -1224105679,
+        "legacy_product": "MySQL",
+        "current_product_id": 2147443197,
+        "current_product": "MySQL",
+        "cycle": "8.3",
+        "before_state": "dated",
+        "before_date": "2024-04-10",
+        "after_state": "dated",
+        "after_date": "2024-04-30"
+      },
+      {
+        "legacy_product_id": -1075576719,
+        "legacy_product": "Hashicorp Consul",
+        "current_product_id": 2147443026,
+        "current_product": "Hashicorp Consul",
+        "cycle": "1.15",
+        "before_state": "dated",
+        "before_date": "2024-02-27",
+        "after_state": "dated",
+        "after_date": "2025-04-30"
+      },
+      {
+        "legacy_product_id": -811444953,
+        "legacy_product": "Istio",
+        "current_product_id": 2147443130,
+        "current_product": "Istio",
+        "cycle": "1.21",
+        "before_state": "dated",
+        "before_date": "2024-12-31",
+        "after_state": "dated",
+        "after_date": "2024-09-27"
+      },
+      {
+        "legacy_product_id": -811444953,
+        "legacy_product": "Istio",
+        "current_product_id": 2147443130,
+        "current_product": "Istio",
+        "cycle": "1.22",
+        "before_state": "dated",
+        "before_date": "2025-01-31",
+        "after_state": "dated",
+        "after_date": "2025-01-22"
+      },
+      {
+        "legacy_product_id": -811444953,
+        "legacy_product": "Istio",
+        "current_product_id": 2147443130,
+        "current_product": "Istio",
+        "cycle": "1.23",
+        "before_state": "dated",
+        "before_date": "2025-05-31",
+        "after_state": "dated",
+        "after_date": "2025-04-16"
+      },
+      {
+        "legacy_product_id": -811444953,
+        "legacy_product": "Istio",
+        "current_product_id": 2147443130,
+        "current_product": "Istio",
+        "cycle": "1.24",
+        "before_state": "dated",
+        "before_date": "2025-08-31",
+        "after_state": "dated",
+        "after_date": "2025-06-24"
+      },
+      {
+        "legacy_product_id": -554403304,
+        "legacy_product": "Python",
+        "current_product_id": 2147443278,
+        "current_product": "Python",
+        "cycle": "3.10",
+        "before_state": "dated",
+        "before_date": "2026-10-31",
+        "after_state": "dated",
+        "after_date": "2026-10-01"
+      },
+      {
+        "legacy_product_id": -387649580,
+        "legacy_product": "Firefox",
+        "current_product_id": 2147443069,
+        "current_product": "Firefox",
+        "cycle": "115",
+        "before_state": "dated",
+        "before_date": "2024-10-01",
+        "after_state": "dated",
+        "after_date": "2027-03-31"
+      },
+      {
+        "legacy_product_id": -324950328,
+        "legacy_product": "Microsoft.NETCore.App",
+        "current_product_id": 2147443044,
+        "current_product": "Microsoft .NET",
+        "cycle": "9",
+        "before_state": "dated",
+        "before_date": "2026-05-12",
+        "after_state": "dated",
+        "after_date": "2026-11-10"
+      },
+      {
+        "legacy_product_id": -310516651,
+        "legacy_product": "Grafana",
+        "current_product_id": 2147443097,
+        "current_product": "Grafana",
+        "cycle": "10.2",
+        "before_state": "dated",
+        "before_date": "2024-03-06",
+        "after_state": "dated",
+        "after_date": "2024-07-24"
+      },
+      {
+        "legacy_product_id": -310516651,
+        "legacy_product": "Grafana",
+        "current_product_id": 2147443097,
+        "current_product": "Grafana",
+        "cycle": "10.3",
+        "before_state": "dated",
+        "before_date": "2024-10-31",
+        "after_state": "dated",
+        "after_date": "2024-10-23"
+      },
+      {
+        "legacy_product_id": -310516651,
+        "legacy_product": "Grafana",
+        "current_product_id": 2147443097,
+        "current_product": "Grafana",
+        "cycle": "10.4",
+        "before_state": "dated",
+        "before_date": "2025-06-30",
+        "after_state": "dated",
+        "after_date": "2025-06-05"
+      },
+      {
+        "legacy_product_id": -310516651,
+        "legacy_product": "Grafana",
+        "current_product_id": 2147443097,
+        "current_product": "Grafana",
+        "cycle": "11.0",
+        "before_state": "dated",
+        "before_date": "2025-02-28",
+        "after_state": "dated",
+        "after_date": "2025-02-14"
+      },
+      {
+        "legacy_product_id": -310516651,
+        "legacy_product": "Grafana",
+        "current_product_id": 2147443097,
+        "current_product": "Grafana",
+        "cycle": "11.1",
+        "before_state": "dated",
+        "before_date": "2025-03-31",
+        "after_state": "dated",
+        "after_date": "2025-04-23"
+      },
+      {
+        "legacy_product_id": -310516651,
+        "legacy_product": "Grafana",
+        "current_product_id": 2147443097,
+        "current_product": "Grafana",
+        "cycle": "11.2",
+        "before_state": "dated",
+        "before_date": "2025-05-31",
+        "after_state": "dated",
+        "after_date": "2025-05-27"
+      },
+      {
+        "legacy_product_id": -310516651,
+        "legacy_product": "Grafana",
+        "current_product_id": 2147443097,
+        "current_product": "Grafana",
+        "cycle": "11.3",
+        "before_state": "dated",
+        "before_date": "2025-07-31",
+        "after_state": "dated",
+        "after_date": "2025-07-22"
+      },
+      {
+        "legacy_product_id": -310516651,
+        "legacy_product": "Grafana",
+        "current_product_id": 2147443097,
+        "current_product": "Grafana",
+        "cycle": "11.4",
+        "before_state": "dated",
+        "before_date": "2025-09-30",
+        "after_state": "dated",
+        "after_date": "2025-09-05"
+      },
+      {
+        "legacy_product_id": -92118246,
+        "legacy_product": "Drupal",
+        "current_product_id": 2147443048,
+        "current_product": "Drupal",
+        "cycle": "10.4",
+        "before_state": "dated",
+        "before_date": "2025-12-16",
+        "after_state": "dated",
+        "after_date": "2025-12-10"
+      },
+      {
+        "legacy_product_id": 271230435,
+        "legacy_product": "Angular",
+        "current_product_id": 2147442935,
+        "current_product": "Angular",
+        "cycle": "18",
+        "before_state": "dated",
+        "before_date": "2025-11-19",
+        "after_state": "dated",
+        "after_date": "2025-11-21"
+      },
+      {
+        "legacy_product_id": 1317617527,
+        "legacy_product": "Microsoft PowerShell",
+        "current_product_id": 2147443268,
+        "current_product": "Microsoft PowerShell",
+        "cycle": "7.5",
+        "before_state": "dated",
+        "before_date": "2026-05-12",
+        "after_state": "dated",
+        "after_date": "2026-11-10"
+      },
+      {
+        "legacy_product_id": 1408443689,
+        "legacy_product": "Redis",
+        "current_product_id": 2147443292,
+        "current_product": "Redis",
+        "cycle": "6.2",
+        "before_state": "dated",
+        "before_date": "2025-02-28",
+        "after_state": "dated",
+        "after_date": "2027-04-01"
+      },
+      {
+        "legacy_product_id": 1408443689,
+        "legacy_product": "Redis",
+        "current_product_id": 2147443292,
+        "current_product": "Redis",
+        "cycle": "7.2",
+        "before_state": "dated",
+        "before_date": "2026-02-28",
+        "after_state": "dated",
+        "after_date": "2029-12-01"
+      },
+      {
+        "legacy_product_id": 1408443689,
+        "legacy_product": "Redis",
+        "current_product_id": 2147443292,
+        "current_product": "Redis",
+        "cycle": "7.4",
+        "before_state": "dated",
+        "before_date": "2026-11-30",
+        "after_state": "dated",
+        "after_date": "2029-12-01"
+      },
+      {
+        "legacy_product_id": 1742345829,
+        "legacy_product": "Microsoft .NET",
+        "current_product_id": 2147443044,
+        "current_product": "Microsoft .NET",
+        "cycle": "9",
+        "before_state": "dated",
+        "before_date": "2026-05-12",
+        "after_state": "dated",
+        "after_date": "2026-11-10"
+      },
+      {
+        "legacy_product_id": 1805739124,
+        "legacy_product": "Ruby",
+        "current_product_id": 2147443305,
+        "current_product": "Ruby",
+        "cycle": "3.1",
+        "before_state": "dated",
+        "before_date": "2025-03-31",
+        "after_state": "dated",
+        "after_date": "2025-03-26"
+      },
+      {
+        "legacy_product_id": 2147442908,
+        "legacy_product": "Terraform",
+        "current_product_id": 2147443349,
+        "current_product": "Hashicorp Terraform",
+        "cycle": "1.14",
+        "before_state": "explicit_not_eol",
+        "before_date": null,
+        "after_state": "dated",
+        "after_date": "2026-08-26"
+      },
+      {
+        "legacy_product_id": 2147442908,
+        "legacy_product": "Terraform",
+        "current_product_id": 2147443349,
+        "current_product": "Hashicorp Terraform",
+        "cycle": "1.15",
+        "before_state": "explicit_not_eol",
+        "before_date": null,
+        "after_state": "dated",
+        "after_date": "2026-10-21"
+      }
+    ]
+  },
+  "scanner_comparison": {
+    "scanner_sha256": "f692e3575825dcaf8d768d6e873ca9145d237fcda5a5de9c249ad5bc8c85c8c6",
+    "cases_sha256": "1ae3fbfb8efdeec3b79d81d7365f5d3724231893c1d11a4ea466bbfe77f138aa",
+    "method": "Same maintained scanner binary and Syft fixture for both databases, lookahead 0d, isolated caches, empty config/API key, network updates and age gate disabled, database hashes validated. Only cache metadata checksum is filled; original databases are unchanged.",
+    "limitation": "Curated diagnostic cases reuse maintained validation expectations, not independent random ground truth. No finding is not a support verdict. This isolates database changes, not scanner-code changes.",
+    "cases": [
+      {
+        "name": "Django",
+        "purl": "pkg:pypi/django@2.2.0",
+        "baseline_eol_finding": true,
+        "maintained_eol_finding": true,
+        "expected_maintained_finding": true
+      },
+      {
+        "name": "Caddy",
+        "purl": "pkg:golang/github.com/caddyserver/caddy/v2@2.8.4",
+        "baseline_eol_finding": false,
+        "maintained_eol_finding": false,
+        "expected_maintained_finding": false
+      },
+      {
+        "name": "Angular",
+        "purl": "pkg:npm/@angular/core@16.2.0",
+        "baseline_eol_finding": false,
+        "maintained_eol_finding": true,
+        "expected_maintained_finding": true
+      },
+      {
+        "name": "Vuetify",
+        "purl": "pkg:npm/vuetify@1.5.24",
+        "baseline_eol_finding": true,
+        "maintained_eol_finding": true,
+        "expected_maintained_finding": true
+      },
+      {
+        "name": "Terraform",
+        "purl": "pkg:terraform/hashicorp/terraform@1.9.0",
+        "baseline_eol_finding": true,
+        "maintained_eol_finding": true,
+        "expected_maintained_finding": true
+      },
+      {
+        "name": "Consul",
+        "purl": "pkg:brew/consul@1.8.0",
+        "baseline_eol_finding": true,
+        "maintained_eol_finding": true,
+        "expected_maintained_finding": true
+      },
+      {
+        "name": "ZIO",
+        "purl": "pkg:maven/dev.zio/zio-schema-json_2.13@7.2",
+        "baseline_eol_finding": true,
+        "maintained_eol_finding": false,
+        "expected_maintained_finding": false
+      },
+      {
+        "name": "Unverified AWS provider",
+        "purl": "pkg:terraform/hashicorp/aws@4.0.0",
+        "baseline_eol_finding": true,
+        "maintained_eol_finding": false,
+        "expected_maintained_finding": false
+      },
+      {
+        "name": "Laravel skeleton",
+        "purl": "pkg:composer/laravel/laravel@6.0.0",
+        "baseline_eol_finding": true,
+        "maintained_eol_finding": false,
+        "expected_maintained_finding": false
+      },
+      {
+        "name": "Distro context",
+        "purl": "pkg:deb/debian/python3.8@3.8.0",
+        "baseline_eol_finding": true,
+        "maintained_eol_finding": false,
+        "expected_maintained_finding": false
+      },
+      {
+        "name": "JDBC",
+        "purl": "pkg:maven/org.springframework.boot/spring-boot-starter-jdbc@2.7.18",
+        "baseline_eol_finding": false,
+        "maintained_eol_finding": true,
+        "expected_maintained_finding": true
+      },
+      {
+        "name": "Spring Boot",
+        "purl": "pkg:maven/org.springframework.boot/spring-boot@2.7.18",
+        "baseline_eol_finding": true,
+        "maintained_eol_finding": true,
+        "expected_maintained_finding": true
+      },
+      {
+        "name": "Grails coordinate",
+        "purl": "pkg:maven/org.apache.grails/grails-core@7.0.0",
+        "baseline_eol_finding": false,
+        "maintained_eol_finding": false,
+        "expected_maintained_finding": false
+      }
+    ],
+    "changed_findings": 6,
+    "maintained_matches_stored_expectations": true
+  }
+}

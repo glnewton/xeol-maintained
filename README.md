@@ -11,6 +11,7 @@ Build and investigate a Xeol-compatible end-of-life database from a verified his
 | Review or contribute code without downloading data | [Contributor quick start](CONTRIBUTING.md#quick-start) |
 | Query a release, build the scanner, or rebuild data | [Getting started](docs/GETTING_STARTED.md) |
 | Understand unresolved discrepancies | [Known issues and acceptance criteria](docs/KNOWN_ISSUES.md) |
+| Compare the maintained data with the recovered July database | [Measured database and scanner comparison](docs/COMPARISON.md) |
 | Understand the pipeline and matching rules | [Architecture](docs/ARCHITECTURE.md), [data model](docs/DATA_MODEL.md) |
 | Try small public inputs | [Examples](examples/README.md) |
 | Add a source or verify an artifact mapping | [Sources and evidence requirements](docs/DATA_SOURCES.md) |

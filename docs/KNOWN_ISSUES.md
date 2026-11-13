@@ -42,6 +42,8 @@ The [dated summary](evidence/2026-11-13/resource-backlog-summary.json) records t
 
 **Impact:** 489 current policies, 947 historical identity bridges, 1,147 bridge rows, or 4,263 vendor rows are different units. None is the number of fully verified package-version verdicts. A name-based resource hit is not a confirmed artifact mapping.
 
+The [direct comparison](COMPARISON.md) measures 201 products with both active scanner PURLs and cycles, up from 81, and 718 distinct PURL strings linked to cycles, up from 301. The Python current identity map spans 204 policy products. Those structural measures clarify useful coverage; they do not make the remaining 489-policy catalog completely scanner-mapped.
+
 **Acceptance:** Improve scoped coverage through evidence-backed mappings or authoritative policies, preserve unknowns where no policy exists, and report denominators plus before/after results. This issue closes only when the project's intended coverage is explicitly defined and measured, not when arbitrary row counts increase.
 
 ## XEOL-003 Unsafe historical identities withheld

@@ -20,3 +20,4 @@ report.html
 .env
 .env.*
 .xeol-cache/
+/comparisons/

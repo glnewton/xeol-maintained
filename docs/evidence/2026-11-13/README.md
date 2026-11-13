@@ -11,6 +11,8 @@ This directory retains small summaries and manifests from the validated local re
 | Active PURL rows | 84,186 | 84,706 |
 | CPE rows | 0 | 503 |
 | Historical vulnerability rows | 123,203 | 123,203 |
+| Products with both PURLs and cycles | 81 | 201 |
+| Distinct PURL strings linked to cycles | 301 | 718 |
 | Current-source project policies | Not established | 489 |
 | Vendor lifecycle resource rows | Separate adapter absent | 4,263 |
 | Current OSV advisory records linked to catalog identities | Separate adapter absent | 19,988 |
@@ -59,5 +61,6 @@ Two retained-input builds with different Python hash seeds produced the same fou
 | [baseline-coverage.json](baseline-coverage.json) | Original row counts and count of products with both PURLs and cycles |
 | [artifact-hashes.json](artifact-hashes.json) | Integrity and sizes for associated large artifacts |
 | [runtime-context.json](runtime-context.json) | Environment observed when documenting the snapshot, with its limitations |
+| [comparison.json](comparison.json) | Read-only row/policy comparison and same-engine scanner outcomes against July |
 
 Remaining gaps and acceptance criteria belong in the [known-issues register](../../KNOWN_ISSUES.md). This dated directory is evidence of the baseline, not a substitute for investigating a new source change or publishing a new release.

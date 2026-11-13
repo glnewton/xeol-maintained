@@ -37,6 +37,7 @@ The base on disk is never edited. All original product, cycle, and historical vu
 | `src/package_release.py` | Full/compact database split, deterministic compressed artifacts |
 | `src/verify.py` | Preservation, relationship, evidence, query and scanner gates |
 | `src/backlog.py` | Classify unresolved source and identity work |
+| `src/compare.py` | Read-only row/coverage/policy delta and optional same-engine scanner comparison |
 | `src/query.py` | Read-only package, project, vendor and SBOM investigation |
 | `src/report.py` | Optional local HTML report from generated summaries and evidence |
 | `src/fetch_osv.py` | Standalone OSV snapshot helper; the complete refresh uses its own orchestration |
