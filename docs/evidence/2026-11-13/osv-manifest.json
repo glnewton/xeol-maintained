@@ -1,0 +1,82 @@
+[
+  {
+    "ecosystem": "PyPI",
+    "size": "37828582",
+    "last_modified": "Thu, 12 Nov 2026 23:48:05 GMT",
+    "url": "https://storage.googleapis.com/osv-vulnerabilities/PyPI/all.zip",
+    "file": "osv/PyPI.zip",
+    "sha256": "75dacdebbdf19dc0cb6429aab8be4d743178b1fe6bfe6b8fcebabd575fd96ec4",
+    "bytes": 37828582,
+    "status": 200
+  },
+  {
+    "ecosystem": "npm",
+    "size": "220643181",
+    "last_modified": "Thu, 12 Nov 2026 23:48:08 GMT",
+    "url": "https://storage.googleapis.com/osv-vulnerabilities/npm/all.zip",
+    "file": "osv/npm.zip",
+    "sha256": "5997e7d96d9875daf7efb34108b9ad535997985712ef91794c3e71e853451a65",
+    "bytes": 220643181,
+    "status": 200
+  },
+  {
+    "ecosystem": "Maven",
+    "size": "10540008",
+    "last_modified": "Thu, 12 Nov 2026 18:33:08 GMT",
+    "url": "https://storage.googleapis.com/osv-vulnerabilities/Maven/all.zip",
+    "file": "osv/Maven.zip",
+    "sha256": "c7adfd1da096969751bf014817a5948d59241487937119413107037fc94e4ddf",
+    "bytes": 10540008,
+    "status": 200
+  },
+  {
+    "ecosystem": "Go",
+    "size": "12919339",
+    "last_modified": "Thu, 12 Nov 2026 23:03:02 GMT",
+    "url": "https://storage.googleapis.com/osv-vulnerabilities/Go/all.zip",
+    "file": "osv/Go.zip",
+    "sha256": "35b9748882baeee13c298a9c0167088309dd199a4980b9f950fd9483e2d9952f",
+    "bytes": 12919339,
+    "status": 200
+  },
+  {
+    "ecosystem": "crates.io",
+    "size": "3884665",
+    "last_modified": "Thu, 12 Nov 2026 22:18:06 GMT",
+    "url": "https://storage.googleapis.com/osv-vulnerabilities/crates.io/all.zip",
+    "file": "osv/crates.io.zip",
+    "sha256": "abc40983f21e0a7a5803cd3ab52f9ef11ad3e2a4784b41961bf37ab221a06c19",
+    "bytes": 3884665,
+    "status": 200
+  },
+  {
+    "ecosystem": "NuGet",
+    "size": "2798958",
+    "last_modified": "Thu, 12 Nov 2026 17:48:11 GMT",
+    "url": "https://storage.googleapis.com/osv-vulnerabilities/NuGet/all.zip",
+    "file": "osv/NuGet.zip",
+    "sha256": "4a2bf93cdc8ba8f553f787c4bd51d7472d2109eab021816321f4198da57df88d",
+    "bytes": 2798958,
+    "status": 200
+  },
+  {
+    "ecosystem": "RubyGems",
+    "size": "5323302",
+    "last_modified": "Fri, 13 Nov 2026 00:03:09 GMT",
+    "url": "https://storage.googleapis.com/osv-vulnerabilities/RubyGems/all.zip",
+    "file": "osv/RubyGems.zip",
+    "sha256": "f757d157705930d048877c430baba1b689ea03bd551536ed47a528d78fb574ae",
+    "bytes": 5323302,
+    "status": 200
+  },
+  {
+    "ecosystem": "Packagist",
+    "size": "11139405",
+    "last_modified": "Thu, 12 Nov 2026 18:33:08 GMT",
+    "url": "https://storage.googleapis.com/osv-vulnerabilities/Packagist/all.zip",
+    "file": "osv/Packagist.zip",
+    "sha256": "7464b9ced3223c97199994d9360ca0d8a3015067b4bfe74c7db96f9efccabf11",
+    "bytes": 11139405,
+    "status": 200
+  }
+]

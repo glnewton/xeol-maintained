@@ -11,8 +11,12 @@ latest.json
 artifacts/
 *.candidate
 report.html
-completion-metrics.json
-source-recheck.json
-reproducibility.json
-alternative-source-audit.json
-osv-head.json
+/completion-metrics.json
+/source-recheck.json
+/reproducibility.json
+/alternative-source-audit.json
+/osv-head.json
+.venv/
+.env
+.env.*
+.xeol-cache/

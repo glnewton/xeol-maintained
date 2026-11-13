@@ -1,0 +1,80 @@
+[
+  {
+    "name": "Django",
+    "purl": "pkg:pypi/django@2.2.0",
+    "expected": true,
+    "found": true
+  },
+  {
+    "name": "Caddy",
+    "purl": "pkg:golang/github.com/caddyserver/caddy/v2@2.8.4",
+    "expected": false,
+    "found": false
+  },
+  {
+    "name": "Angular",
+    "purl": "pkg:npm/@angular/core@16.2.0",
+    "expected": true,
+    "found": true
+  },
+  {
+    "name": "Vuetify",
+    "purl": "pkg:npm/vuetify@1.5.24",
+    "expected": true,
+    "found": true
+  },
+  {
+    "name": "Terraform",
+    "purl": "pkg:terraform/hashicorp/terraform@1.9.0",
+    "expected": true,
+    "found": true
+  },
+  {
+    "name": "Consul",
+    "purl": "pkg:brew/consul@1.8.0",
+    "expected": true,
+    "found": true
+  },
+  {
+    "name": "ZIO",
+    "purl": "pkg:maven/dev.zio/zio-schema-json_2.13@7.2",
+    "expected": false,
+    "found": false
+  },
+  {
+    "name": "Unverified AWS provider",
+    "purl": "pkg:terraform/hashicorp/aws@4.0.0",
+    "expected": false,
+    "found": false
+  },
+  {
+    "name": "Laravel skeleton",
+    "purl": "pkg:composer/laravel/laravel@6.0.0",
+    "expected": false,
+    "found": false
+  },
+  {
+    "name": "Distro context",
+    "purl": "pkg:deb/debian/python3.8@3.8.0",
+    "expected": false,
+    "found": false
+  },
+  {
+    "name": "JDBC",
+    "purl": "pkg:maven/org.springframework.boot/spring-boot-starter-jdbc@2.7.18",
+    "expected": true,
+    "found": true
+  },
+  {
+    "name": "Spring Boot",
+    "purl": "pkg:maven/org.springframework.boot/spring-boot@2.7.18",
+    "expected": true,
+    "found": true
+  },
+  {
+    "name": "Grails coordinate",
+    "purl": "pkg:maven/org.apache.grails/grails-core@7.0.0",
+    "expected": false,
+    "found": false
+  }
+]

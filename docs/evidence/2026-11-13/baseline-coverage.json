@@ -1,0 +1,11 @@
+{
+  "counts": {
+    "products": 90823,
+    "cycles": 221664,
+    "purls": 84186,
+    "cpes": 0,
+    "vulns": 123203
+  },
+  "products_with_purls_and_cycles": 81,
+  "definition": "Distinct original product IDs with at least one PURL row and at least one lifecycle cycle; not necessarily correct mappings."
+}

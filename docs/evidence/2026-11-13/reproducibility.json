@@ -1,0 +1,22 @@
+{
+  "knowledge.db": {
+    "first": "240fd94f2ea449284883486f87c883b8caa87ad3ed9a0b753f83eb4b3b058f72",
+    "second": "240fd94f2ea449284883486f87c883b8caa87ad3ed9a0b753f83eb4b3b058f72",
+    "identical": true
+  },
+  "1/xeol.db": {
+    "first": "c7f191dc708797793222c2b5747785083bca124d81ccdc6bafeb821a523fb2f7",
+    "second": "c7f191dc708797793222c2b5747785083bca124d81ccdc6bafeb821a523fb2f7",
+    "identical": true
+  },
+  "xeol-db.tar.gz": {
+    "first": "340ec8445691a96ef5e83c38b0e3d24df98f3eb3df7977d6337e68f5ecf16c30",
+    "second": "340ec8445691a96ef5e83c38b0e3d24df98f3eb3df7977d6337e68f5ecf16c30",
+    "identical": true
+  },
+  "knowledge.db.gz": {
+    "first": "eeda3bf6954736ccb2348a4721e9c0414f6a019f1d34abd5826c994bceb1902a",
+    "second": "eeda3bf6954736ccb2348a4721e9c0414f6a019f1d34abd5826c994bceb1902a",
+    "identical": true
+  }
+}

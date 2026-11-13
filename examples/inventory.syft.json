@@ -1,0 +1,51 @@
+{
+  "artifacts": [
+    {
+      "id": "example-django",
+      "name": "django",
+      "version": "4.2.0",
+      "type": "binary",
+      "foundBy": "public-example",
+      "purl": "pkg:pypi/django@4.2.0",
+      "locations": [],
+      "licenses": [],
+      "cpes": []
+    },
+    {
+      "id": "example-caddy",
+      "name": "caddy",
+      "version": "2.8.4",
+      "type": "binary",
+      "foundBy": "public-example",
+      "purl": "pkg:golang/github.com/caddyserver/caddy/v2@2.8.4",
+      "locations": [],
+      "licenses": [],
+      "cpes": []
+    },
+    {
+      "id": "example-zio",
+      "name": "zio-schema-json_2.13",
+      "version": "7.2",
+      "type": "binary",
+      "foundBy": "public-example",
+      "purl": "pkg:maven/dev.zio/zio-schema-json_2.13@7.2",
+      "locations": [],
+      "licenses": [],
+      "cpes": []
+    }
+  ],
+  "artifactRelationships": [],
+  "source": {
+    "type": "directory",
+    "target": "/public-example"
+  },
+  "distro": {},
+  "descriptor": {
+    "name": "syft",
+    "version": "[public example, manually authored]"
+  },
+  "schema": {
+    "version": "1.0.0",
+    "url": "https://raw.githubusercontent.com/anchore/syft/main/schema/json/schema-1.0.0.json"
+  }
+}

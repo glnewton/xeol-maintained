@@ -1,0 +1,8 @@
+{
+  "python": "3.12.14",
+  "sqlite": "3.53.1",
+  "go": "go version go1.22.12 linux/amd64",
+  "platform": "Linux x86_64",
+  "repository_revision_when_evidence_was_documented": "58084c4bc6ecdec1ffe7be211a70f28c9e79e7e1",
+  "limitation": "The database build did not embed the source Git revision or a full environment lock. This context was recorded during documentation, and does not constitute a signed build attestation."
+}

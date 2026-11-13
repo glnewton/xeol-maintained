@@ -1,0 +1,17 @@
+[
+  {
+    "url": "https://endoflife.ai/scanner-db.json",
+    "checked_at": "2026-11-13T01:17:47.594583+00:00",
+    "error": "HTTP Error 403: Forbidden"
+  },
+  {
+    "url": "https://endoflife.ai/purl-map.json",
+    "checked_at": "2026-11-13T01:17:47.745266+00:00",
+    "error": "HTTP Error 403: Forbidden"
+  },
+  {
+    "url": "https://data.xeol.io/xeol/databases/listing.json",
+    "checked_at": "2026-11-13T01:17:47.898537+00:00",
+    "error": "<urlopen error Tunnel connection failed: 403 Forbidden>"
+  }
+]

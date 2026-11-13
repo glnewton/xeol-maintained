@@ -1,0 +1,146 @@
+[
+  {
+    "name": "bitnami/drupal.json",
+    "url": "https://hub.docker.com/v2/repositories/bitnami/drupal-nginx/",
+    "required": false,
+    "retrieved_at": "2026-11-13T00:45:21.206062+00:00",
+    "error": "HTTP Error 404: Not Found",
+    "resolution": "Image context remains unresolved; missing endpoint does not establish EOL."
+  },
+  {
+    "name": "bitnami/wordpress.json",
+    "url": "https://hub.docker.com/v2/repositories/bitnami/wordpress-intel/",
+    "required": false,
+    "retrieved_at": "2026-11-13T00:45:21.211806+00:00",
+    "error": "HTTP Error 404: Not Found",
+    "resolution": "Image context remains unresolved; missing endpoint does not establish EOL."
+  },
+  {
+    "name": "debian/security-support-ended.deb12",
+    "url": "https://salsa.debian.org/debian/debian-security-support/-/raw/master/security-support-ended.deb12",
+    "required": false,
+    "retrieved_at": "2026-11-13T00:45:20.018381+00:00",
+    "error": "HTTP Error 404: Not Found",
+    "resolution": "Published version-specific Debian source files are retained; other suites require their own published policy."
+  },
+  {
+    "name": "debian/security-support-ended.deb13",
+    "url": "https://salsa.debian.org/debian/debian-security-support/-/raw/master/security-support-ended.deb13",
+    "required": false,
+    "retrieved_at": "2026-11-13T00:45:20.018919+00:00",
+    "error": "HTTP Error 404: Not Found",
+    "resolution": "Published version-specific Debian source files are retained; other suites require their own published policy."
+  },
+  {
+    "name": "debian/security-support-limited",
+    "url": "https://salsa.debian.org/debian/debian-security-support/-/raw/master/security-support-limited",
+    "required": false,
+    "retrieved_at": "2026-11-13T00:45:20.019402+00:00",
+    "error": "HTTP Error 404: Not Found",
+    "resolution": "Published version-specific Debian source files are retained; other suites require their own published policy."
+  },
+  {
+    "name": "debian/security-support-limited.trixie",
+    "url": "https://sources.debian.org/data/main/d/debian-security-support/1%3A13%2B2026.01.04/security-support-limited",
+    "required": false,
+    "retrieved_at": "2026-11-13T00:48:18.166027+00:00",
+    "error": "HTTP Error 404: Not Found",
+    "resolution": "Published version-specific Debian source files are retained; other suites require their own published policy."
+  },
+  {
+    "name": "policies/antix.body",
+    "url": "https://www.antixforum.com/forums/topic/when-is-end-of-support-for-stable-antix-versions-17-19/#post-26424",
+    "required": false,
+    "retrieved_at": "2026-11-13T00:45:23.617497+00:00",
+    "error": "HTTP Error 403: Forbidden",
+    "resolution": "Optional source unavailable; no lifecycle fact inferred."
+  },
+  {
+    "name": "policies/joomla.body",
+    "url": "https://docs.joomla.org/Release_and_support_cycle",
+    "required": false,
+    "retrieved_at": "2026-11-13T00:45:41.489039+00:00",
+    "error": "HTTP Error 403: Forbidden",
+    "resolution": "Optional source unavailable; no lifecycle fact inferred."
+  },
+  {
+    "name": "policies/kindle.body",
+    "url": "https://www.amazon.com/gp/help/customer/display.html?nodeId=GF3LDHSB5YM9BYF7",
+    "required": false,
+    "retrieved_at": "2026-11-13T01:05:22.594250+00:00",
+    "error": "HTTP Error 503: Service Unavailable",
+    "resolution": "Optional source unavailable; no lifecycle fact inferred."
+  },
+  {
+    "name": "policies/neo4j.body",
+    "url": "https://neo4j.com/terms/support-terms/",
+    "required": false,
+    "retrieved_at": "2026-11-13T00:45:46.761305+00:00",
+    "error": "HTTP Error 403: Forbidden",
+    "resolution": "Optional source unavailable; no lifecycle fact inferred."
+  },
+  {
+    "name": "policies/openjdk-builds-from-oracle.body",
+    "url": "https://jdk.java.net/",
+    "required": false,
+    "retrieved_at": "2026-11-13T00:45:49.457429+00:00",
+    "error": "HTTP Error 403: Forbidden",
+    "resolution": "Optional source unavailable; no lifecycle fact inferred."
+  },
+  {
+    "name": "policies/opensuse.body",
+    "url": "https://en.opensuse.org/Lifetime",
+    "required": false,
+    "retrieved_at": "2026-11-13T00:45:49.719240+00:00",
+    "error": "HTTP Error 403: Forbidden",
+    "resolution": "Optional source unavailable; no lifecycle fact inferred."
+  },
+  {
+    "name": "policies/wordpress.body",
+    "url": "https://codex.wordpress.org/Supported_Versions",
+    "required": false,
+    "retrieved_at": "2026-11-13T00:46:01.506231+00:00",
+    "error": "HTTP Error 403: Forbidden",
+    "resolution": "Optional source unavailable; no lifecycle fact inferred."
+  },
+  {
+    "name": "rapidfort/wordpress.json",
+    "url": "https://hub.docker.com/v2/repositories/rapidfort/wordpress/",
+    "required": false,
+    "retrieved_at": "2026-11-13T00:45:21.343275+00:00",
+    "error": "HTTP Error 404: Not Found",
+    "resolution": "Image context remains unresolved; missing endpoint does not establish EOL."
+  },
+  {
+    "name": "redhat/lifecycle.json",
+    "url": "https://access.redhat.com/product-life-cycles/api/lifecycle.json",
+    "required": false,
+    "retrieved_at": "2026-11-13T00:45:21.102727+00:00",
+    "error": "HTTP Error 404: Not Found",
+    "resolution": "Red Hat application-stream lifecycle resource supplies parsed records."
+  },
+  {
+    "name": "registry/maven/org.apache.grails%2Fgrails.body",
+    "url": "https://repo.maven.apache.org/maven2/org/apache/grails/grails/maven-metadata.xml",
+    "required": false,
+    "retrieved_at": "2026-11-13T01:00:27.292872+00:00",
+    "error": "HTTP Error 404: Not Found",
+    "resolution": "Published Grails core coordinate verified by POM; unverified coordinate withheld."
+  },
+  {
+    "name": "registry/npm/next.body",
+    "url": "https://registry.npmjs.org/next",
+    "required": false,
+    "retrieved_at": "2026-11-13T01:00:31.404506+00:00",
+    "error": "source exceeds size limit",
+    "resolution": "Latest-version metadata retained; full metadata exceeded the bounded download size."
+  },
+  {
+    "name": "registry/npm/renovate.body",
+    "url": "https://registry.npmjs.org/renovate",
+    "required": false,
+    "retrieved_at": "2026-11-13T01:00:32.026997+00:00",
+    "error": "source exceeds size limit",
+    "resolution": "Latest-version metadata retained; full metadata exceeded the bounded download size."
+  }
+]

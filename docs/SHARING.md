@@ -1,0 +1,79 @@
+# Sharing the project and preparing releases
+
+The shareable **code project** and a reproducible **data release** are separate handoffs. Contributors can read the docs, run Python tests, and propose changes using only the code. Researchers rebuilding a particular database also need the exact base and raw evidence.
+
+## Create a clean code handoff
+
+Commit the intended changes first. From a Git checkout with a clean working tree:
+
+```bash
+python scripts/package-project.py
+```
+
+The script packages the current branch's committed HEAD, verifies the Git bundle, and writes:
+
+| File under `artifacts/` | Use |
+| --- | --- |
+| `xeol-maintained-code.tar.gz` | Source with `xeol-maintained/` prefix |
+| `xeol-maintained-code.zip` | The same committed source for ZIP users |
+| `xeol-maintained.bundle` | Current branch and its reachable history, suitable for `git clone` |
+| `project-SHA256SUMS` | Integrity hashes for those three files |
+| `PROJECT-HANDOFF.txt` | Packaged commit, branch, archive contents and restore commands |
+
+It refuses uncommitted/untracked non-ignored files so a recipient does not accidentally receive an older committed version than the one you reviewed. Existing handoff files in the ignored `artifacts/` directory are replaced. Only committed project files enter source archives; local databases, Go toolchains, downloads, caches, nested scanner checkout, `.git` configuration, and credentials are excluded. Review what is tracked before sharing: ignore rules do not remove a file already committed.
+
+Validate integrity from the project root:
+
+```bash
+sha256sum -c artifacts/project-SHA256SUMS
+git bundle verify artifacts/xeol-maintained.bundle
+```
+
+Checksums detect changed bytes when compared to a trusted checksum source. They are not publisher signatures.
+
+## Recipient instructions
+
+For source only, extract the tar/ZIP archive and enter `xeol-maintained/`. For Git history:
+
+```bash
+git clone /path/to/xeol-maintained.bundle xeol-maintained
+cd xeol-maintained
+python -m unittest discover -s tests -v
+python scripts/check-docs.py
+```
+
+The bundle preserves the existing license and development history; it does not supply a public issue tracker or a collaboration remote. To publish later, create the intended hosting repository, set that actual URL as the remote, and push the reviewed branch. Publishing and activating any hosted automation are separate actions; neither the packaging script nor these local preparation steps perform them.
+
+## Data handoff
+
+For the November 13 baseline, the already generated local set consists of:
+
+| Artifact | Approximate compressed size | Purpose |
+| --- | ---: | --- |
+| `releases/verified-2026-11-13/xeol-db.tar.gz` | 23 MiB | Scanner import |
+| `releases/verified-2026-11-13/knowledge.db.gz` | 124 MiB | Full evidence/query database; about 1.1 GiB unpacked |
+| `artifacts/source-evidence-2026-11-13.tar.gz` | 329 MiB | Raw inputs under `sources/2026-11-13/`; excludes the base |
+| `artifacts/xeol-base-2026-07-23.tar.gz` | 12 MiB | Exact recovered foundation; install as `data/base/baseline.tar.gz` |
+| `artifacts/xeol-maintained-linux-amd64.tar.gz` | 24 MiB | Convenience scanner binary with patch/notice; optional, platform-specific |
+| Summaries, manifests, validation and backlog files | Varies | Auditable scope, exceptions, diagnostics and research work |
+
+Those paths describe the working release handoff, not files included in the code archive. The [dated evidence snapshot](evidence/2026-11-13/README.md) in Git contains small measured summaries and hashes so source-only recipients can inspect the claims. Complete raw data and generated CSVs remain separate. Obtain the actual files from the sharer; there is no configured permanent download URL.
+
+Include `summary.json`, `validation.json`, both source manifests, `source-exceptions.json`, backlog CSVs and scanner validation logs from the release directory with a data handoff. Preserve the exact source code commit and runtime information. `artifacts/SHA256SUMS`, when supplied with the local complete handoff, covers the selected associated files; `project-SHA256SUMS` covers only code packages and must not be mistaken for the data manifest.
+
+Before declaring a data release ready, follow [operations](OPERATIONS.md): require the intended validation gates, inspect all exceptions and verdict changes, test restoration from retained inputs, and retain the previous release. Public dataset distribution additionally needs the source-specific terms review below.
+
+## Data attribution and redistribution
+
+[LICENSE](../LICENSE) covers repository code and the scanner patch. [NOTICE.txt](../NOTICE.txt) records the upstream Xeol source and major data publishers. The Apache-2.0 code license **does not relicense** the historical database, vendor documents, OSV records, registry data, or other source evidence.
+
+The source-by-source redistribution review is still open ([XEOL-012](KNOWN_ISSUES.md#xeol-012-third-party-redistribution-review)). For each data family, record publisher, license/terms URL, applicable date/version, attribution, redistribution conditions, and any unresolved restrictions. Keep code-only sharing distinct from bulk evidence publishing while that work remains. Do not imply that authenticated HeroDevs data, a vendor support contract, or a publisher endorsement is included.
+
+## Contribution-ready hosting checklist
+
+- Publish the reviewed code commit with README, contribution guide, license, notice, issue templates and PR template.
+- Confirm source-only checks run for a sample PR without downloading data.
+- Expose the known-issues register and convert selected local IDs to hosted issues if useful; retain the original references.
+- Decide who reviews identity/source changes and where contributors should send private reports; no private reporting contact is currently configured.
+- Choose durable storage and terms for public data/evidence artifacts, and test restoration before relying on scheduled builds.
+- Describe actual release ownership, retention, update cadence and support expectations once established. The current repository supplies preparation, not an operating service or SLA.

@@ -1,0 +1,12 @@
+{
+  "rows": 85676,
+  "classification": {
+    "current identity bridge recorded": 947,
+    "current project source found; artifact mapping still requires verification": 391,
+    "historical lifecycle source needs recovery or authoritative replacement": 494,
+    "official vendor resource linked; edition/version context required": 245,
+    "no lifecycle policy established; registry/advisory evidence is separate": 83599
+  },
+  "historical_products_with_lifecycle": 1891,
+  "note": "A matching product label locates a resource; it does not approve an artifact-to-policy mapping."
+}

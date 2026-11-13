@@ -1,0 +1,77 @@
+# Maintained Xeol
+
+Build and investigate a Xeol-compatible end-of-life database from a verified historical snapshot and current public sources. This repository contains an independent Python builder, an evidence query tool, and a patch for the original Xeol scanner.
+
+**Status: community reconstruction, with mixed-age data and incomplete coverage.** The foundation is the recovered July 23, 2026 mirror. The September 2 database has **not** been recovered. July 23 is the mirror's packaging date, not proof that its contents were current that day. This project is independent of Xeol and HeroDevs; it is not their original production database builder.
+
+## Start here
+
+| Goal | Guide |
+| --- | --- |
+| Review or contribute code without downloading data | [Contributor quick start](CONTRIBUTING.md#quick-start) |
+| Query a release, build the scanner, or rebuild data | [Getting started](docs/GETTING_STARTED.md) |
+| Understand unresolved discrepancies | [Known issues and acceptance criteria](docs/KNOWN_ISSUES.md) |
+| Understand the pipeline and matching rules | [Architecture](docs/ARCHITECTURE.md), [data model](docs/DATA_MODEL.md) |
+| Try small public inputs | [Examples](examples/README.md) |
+| Add a source or verify an artifact mapping | [Sources and evidence requirements](docs/DATA_SOURCES.md) |
+| Refresh, validate, preserve evidence, or roll back | [Operations](docs/OPERATIONS.md) |
+| Share the code or prepare a data release | [Sharing and releases](docs/SHARING.md) |
+| Inspect the measured baseline and checksums | [November 13 evidence snapshot](docs/evidence/2026-11-13/README.md) |
+
+Run these commands from the repository root with Python 3.12:
+
+```bash
+python -m unittest discover -s tests -v
+python scripts/check-docs.py
+python src/query.py --help
+```
+
+These commands require no dataset, network access, or third-party Python packages. For data queries, obtain a data bundle separately or follow the [full rebuild instructions](docs/GETTING_STARTED.md#fetch-and-build-current-data). The code archive deliberately excludes databases, downloaded sources, compilers, and binaries.
+
+## What is built
+
+The pipeline keeps the recovered base unchanged, overlays current project policies through verified package identities, and retains evidence for vendor support, distributor context, advisories, and registry signals. Questionable historical mappings are withheld reversibly rather than assigned guessed support dates.
+
+| Artifact | Purpose |
+| --- | --- |
+| `xeol-db.tar.gz` containing `xeol.db` and `metadata.json` | Compact schema-v1 database for the patched Xeol scanner |
+| `knowledge.db` / `knowledge.db.gz` | Full SQLite evidence database for `src/query.py` and research |
+| Source snapshot and manifests | Original downloaded inputs, retrieval times, hashes, and failures needed for review and rebuilding |
+| Validation, summaries, and backlog CSVs | What was checked, what changed, and what remains unresolved |
+
+The compact database omits large advisory, vendor, registry, and distributor tables. **Use `knowledge.db` with the Python query tool.**
+
+Example, after installing a release as described in the getting-started guide:
+
+```bash
+python src/query.py --db releases/verified-2026-11-13/knowledge.db \
+  package 'pkg:pypi/django@4.2.0'
+
+python src/query.py --db releases/verified-2026-11-13/knowledge.db \
+  sbom examples/inventory.cdx.json --strict-unknown
+```
+
+Inspect the JSON result's status, coverage, source, timestamp, and scope. `unknown` is a useful result: it means the available evidence does not justify a support conclusion. See [query behavior and exit codes](docs/GETTING_STARTED.md#interpret-results-and-exit-codes).
+
+## Measured state, November 13, 2026
+
+The validated snapshot adds **489 current project policies**, **4,263 vendor resource rows**, and **19,988 package-linked advisory records**. It withholds **156 historical mapping rows** and records **18 source exceptions**. These are different measurements; they must not be added together or described as complete package coverage.
+
+The resource backlog includes **83,599 historical entries with no established lifecycle policy**. Even the original 90,823-product catalog had only 81 products with both PURLs and release cycles. Raw database row counts substantially overstate useful scanning coverage. The dated [evidence snapshot](docs/evidence/2026-11-13/README.md) explains the denominators and retains machine-readable results.
+
+The last full verification passed eight Python tests, targeted Go packages, 13 scanner cases, and 11 scoped query cases. Two builds from the same retained inputs and runtime produced identical database and compressed-artifact hashes. This does not establish complete correctness or reproducibility across different Python/SQLite versions.
+
+## Limits contributors should know
+
+- Historical data remains historical. The scanner's global database age is deliberately conservative; currentness is tracked by source and record.
+- Package identity, upstream lifecycle, distributor support, vendor edition, registry deprecation, and vulnerability applicability are separate questions.
+- OSV ranges and Ubuntu OVAL criteria are retained, but full applicability evaluation is incomplete. Legacy scanner vulnerability counts are historical.
+- The Python query tool and Go scanner have different version-matching behavior. A scanner report with no finding does not establish support.
+- The inherited direct PURL-file CLI path crashes; the documented Go example uses the working Syft SBOM path. [XEOL-013](docs/KNOWN_ISSUES.md#xeol-013-direct-purl-scans-crash-the-inherited-cli) records the reproduction.
+- The prepared refresh workflow is not an active hosted service. No remote repository, public download endpoint, or scheduled deployment has been created by this project.
+
+See the [issue register](docs/KNOWN_ISSUES.md) for evidence, priorities, and completion criteria. Contributions that close one well-defined gap are welcome; [CONTRIBUTING.md](CONTRIBUTING.md) explains how to make them reviewable.
+
+## License and attribution
+
+Repository code and the scanner patch are provided under [Apache-2.0](LICENSE). The scanner patch targets upstream Xeol commit `ff0412908debe70980a59dd89faf86c9d403b6c8` (v0.10.8). See [NOTICE.txt](NOTICE.txt) for attribution. Third-party databases, feeds, and documents retain their publishers' terms; the code license does not relicense those materials. [Sharing guidance](docs/SHARING.md#data-attribution-and-redistribution) explains the remaining redistribution work.

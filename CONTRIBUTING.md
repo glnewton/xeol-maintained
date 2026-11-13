@@ -1,0 +1,73 @@
+# Contributing
+
+The most useful contributions improve a specific artifact identity, recover an authoritative lifecycle policy, preserve source evidence, or implement a missing context evaluator. Begin with the [known-issues register](docs/KNOWN_ISSUES.md) and the [architecture](docs/ARCHITECTURE.md). This repository is an independent reconstruction; assumptions inherited from the old database need evidence too.
+
+## Quick start
+
+Use Python 3.12. No virtual environment or third-party package installation is required for the builder, query tool, or Python tests.
+
+```bash
+python -m unittest discover -s tests -v
+python scripts/check-docs.py
+python -m compileall -q src scripts tests
+```
+
+These checks work in a source-only checkout, including an extracted code archive. For Git contributions, create a branch in your fork or checkout, make a focused change, and open a pull request after the project is hosted. No public remote or issue tracker URL is assumed here. If working from an archive, initialize Git locally or exchange a patch with the person sharing the project.
+
+Data-dependent validation is separate. Follow [getting started](docs/GETTING_STARTED.md) to install or build data; do not download hundreds of megabytes just to edit documentation. The [checks workflow](.github/workflows/checks.yml) runs the lightweight checks on pushes and pull requests. The [refresh workflow](.github/workflows/refresh.yml) performs the network/data build when manually dispatched or scheduled in an enabled GitHub repository.
+
+## Choose a bounded task
+
+The issue IDs in the documentation, such as `XEOL-003`, are stable local references, not claims that hosted issues exist. Use one in your PR or issue when applicable. [Issue templates](.github/ISSUE_TEMPLATE) collect the evidence needed for investigation.
+
+Generated `resource-backlog.csv` distinguishes missing sources from unverified artifact mappings. Start with entries that have both historical PURLs and lifecycle rows; the backlog is sorted to make those visible. Finding a similarly named current product is a research lead, not permission to transfer its lifecycle to an artifact.
+
+## Evidence required for a data change
+
+Include all of the following in the issue or PR:
+
+1. Exact PURL and version; ecosystem, vendor edition, release, distributor, revision, architecture, and support tier when relevant.
+2. Authoritative URL, retrieval date, and the exact passage or structured record establishing the policy. Preserve the downloaded bytes and SHA-256 in a source snapshot when building.
+3. The artifact-to-product relationship: a published POM, registry identity, repository metadata, resolved dependency, image SBOM, or another verifiable identity link.
+4. Current behavior, expected behavior, and whether the fact means EOL, supported, limited support, deprecated, withdrawn, affected, or unknown.
+5. A small regression case when changing parser or matching behavior, plus negative or ambiguous cases that should remain unknown.
+
+Registry publication dates, latest-version numbers, vulnerability records, and a similarly named parent project do not independently establish an EOL date. Avoid copying unsourced dates from mirrors. Preserve phase, precision, edition, and subscription conditions rather than collapsing them to a single date. See [data sources](docs/DATA_SOURCES.md).
+
+## Where changes belong
+
+| Change | Main files | Review requirement |
+| --- | --- | --- |
+| Collect a resource | `src/collect.py`, `src/refresh.py`, `src/registry.py` | Bound download size, URL and hash retention, explicit failures |
+| Parse vendor/distributor evidence | `src/adapters.py` | Small retained fixture; date/column/context cases |
+| Map identities or overlay lifecycle | `src/build.py`, `src/core.py` | Authoritative identity, provenance, conservative negative cases |
+| Query scoped evidence | `src/query.py` | Explain status, source age, scope, and unknown behavior |
+| Change scanner matching | `scanner.patch` | Preserve upstream base and run targeted Go checks |
+| Change a release gate | `src/verify.py`, `tests/test_core.py` | Explain why the old expectation changed; do not bypass a failing gate |
+| Improve docs | `README.md`, `docs/`, templates | Check links and run documented commands where practical |
+
+Python code uses the standard library and four-space indentation. Existing Python files were formatted with Black 25.1.0; formatting is an optional developer tool, not a runtime dependency. Avoid broad formatting changes in unrelated fixes. Add tests for meaningful parser, identity, scope, and source-integrity behavior; prose corrections do not require new unit tests.
+
+## Scanner changes
+
+The ignored `scanner/` directory is a disposable upstream checkout, not a tracked submodule. `scripts/build-scanner.sh` checks out the pinned upstream commit, applies `scanner.patch`, runs targeted Go tests, and builds `bin/xeol`. Use Go 1.22.12 for the currently tested baseline:
+
+```bash
+GO_BIN=/absolute/path/to/go scripts/build-scanner.sh
+```
+
+When editing the scanner, keep any new Go regression tests in the patch. Export the complete diff from the pinned base, review it, and replace the tracked patch:
+
+```bash
+git -C scanner diff ff0412908debe70980a59dd89faf86c9d403b6c8 --binary > scanner.patch
+```
+
+That command includes tracked-file changes. Add new intended scanner files to the scanner checkout's Git index first so they appear in the diff. Do not include build outputs or unrelated scanner edits. The build script checks whether the patch applies or is already applied; inspect `git -C scanner rev-parse HEAD` yourself when reusing a checkout, because it does not separately enforce the HEAD pin on an existing directory.
+
+## Review and validation
+
+The [PR template](.github/pull_request_template.md) asks for the problem, resulting behavior, evidence, validation, and open limits. State which checks actually ran. A data-only `validation.json` can pass while omitting `scanner_cases`; it must not be described as full scanner validation.
+
+For a data change, rebuild into a **new** release directory, inspect the source exceptions, validation, provenance, and backlog delta, then compare affected positive and negative cases. Do not modify a published database by hand or overwrite the recovered base. See [operations](docs/OPERATIONS.md) for gate and promotion behavior.
+
+Keep raw bulk feeds and generated databases out of Git. A small public parser fixture is appropriate when its source and terms are recorded. Exclude credentials, private SBOMs, customer inventories, and internal URLs from examples and issue reports. Code contributions are made under the repository's Apache-2.0 license; include attribution and applicable terms for any third-party material you add.

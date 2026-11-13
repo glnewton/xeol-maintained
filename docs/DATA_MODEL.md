@@ -1,0 +1,69 @@
+# Data model and query semantics
+
+SQLite is the source of truth for a built candidate. The schema is defined in `src/build.py`; packaging adds `dataset_metadata` and removes selected tables from the compact export. There is no general-purpose migration command: rebuild a new candidate from the base and retained inputs when changing the schema.
+
+## Database kinds
+
+| File | `dataset_metadata.kind` | Contents |
+| --- | --- | --- |
+| `knowledge.db` | `knowledge` | Historical scanner tables plus complete imported evidence |
+| `1/xeol.db` | `scan-export` | Scanner-compatible tables and smaller provenance/mapping tables |
+
+`xeol-db.tar.gz` contains the compact database and metadata at the archive root. The release directory's `1/` is a staging layout, not an extra archive prefix. `knowledge.db.gz` expands to the full database. `src/query.py` opens SQLite in read-only mode and rejects `scan-export`.
+
+## Table groups
+
+| Tables | Meaning and cautions |
+| --- | --- |
+| `products`, `cycles`, `purls`, `cpes`, `vulns`, `id` | Legacy-compatible scanner schema; original facts remain historical unless explicit current provenance applies |
+| `resources` | Source URL, retrieval time, hash, status, and details for retrieved or failed resources |
+| `row_provenance` | Source, as-of timestamp, and reason attached to a table/row identity |
+| `current_products`, `lifecycle_evidence` | Current source slug/product links and the original structured cycle records |
+| `identity_map`, `identity_warnings` | Verified scoped PURL mappings and reasons to withhold unsafe identities |
+| `quarantine` | Original serialized rows, reasons, and source evidence for reversible withholding |
+| `identity_bridges`, `vendor_bridges` | Historical-to-current research links; a vendor/name bridge alone is not a version support verdict |
+| `advisory_links` | Identity relationships used while preserving old advisory history |
+| `vendor_lifecycle` | Publisher, product, edition, release, and phase-aware raw policy payload |
+| `advisories`, `advisory_packages`, `feed_coverage` | Retained OSV payloads, package relationships, and counts for eight ecosystem feeds |
+| `distro_packages` | Debian suite/binary/version to source-package relationship from selected indexes |
+| `distro_security`, `distro_support` | Debian Security Tracker payloads and package-specific support exceptions |
+| `ubuntu_oval`, `ubuntu_oval_packages` | Retained definitions/criteria and resolved package links; no complete criteria evaluator |
+| `registry_resources` | Selected registry observations, latest releases, deprecation/yank signals; not lifecycle policies |
+| `dataset_metadata` | Distinguishes full and compact database kinds |
+
+The compact export drops `vendor_lifecycle`, `vendor_bridges`, all three `distro_*` tables, `advisories`, `advisory_packages`, `feed_coverage`, `registry_resources`, `ubuntu_oval`, and `ubuntu_oval_packages`. Do not join against those tables in the scanner database.
+
+## Identity and version
+
+The parser separates PURL type, path, version, qualifiers, and subpath. It normalizes identities by ecosystem: Go paths retain case; PyPI uses lowercase and normalized separators; npm, NuGet, Composer, and Cargo names use lowercase. Qualifiers remain part of identity. Docker paths with ambiguous extra namespace components are rejected. This is a focused implementation, not a claim of complete PURL-spec or all-ecosystem support.
+
+The Python lifecycle matcher selects exact cycle labels first, then the most specific matching numeric prefix. Many prerelease and ecosystem-specific version forms remain unmatched. Do not strip qualifiers, guess prerelease policy, or borrow a parent's lifecycle just to increase match counts.
+
+## Lifecycle, phases, and precision
+
+`lifecycle_evidence.payload` retains source cycle fields, including support phases omitted from the legacy flat scanner schema. A source's explicit boolean EOL statement differs from a missing date. Vendor payloads preserve edition, service-pack, mainstream/extended phase, and other context. Red Hat month-level statements are not converted to invented day-level precision. Broadcom parent-release and component-availability dates remain distinct.
+
+The query tool's project/package status can be `eol`, `supported`, or `unknown`. A supported result applies to the source, cycle, scope, and timestamp returned; it is not a support contract. `coverage`, `reason`, `source`, and age fields explain a result. Distributor `support_status` and registry/advisory evidence are separate fields and must not be flattened into lifecycle status.
+
+## Time and provenance
+
+Record retrieval, source generation, publication, mirror packaging, build time, and EOL are different timestamps. Historical provenance uses the base packaging reference without asserting a true original publication date. Current lifecycle queries gate on source age; vendor/registry/distributor paths do not consistently apply the same gate. Source hashes identify bytes, not freshness or publisher authenticity.
+
+## Advisory semantics
+
+OSV import keeps records that relate to identities in the project catalog, not every record in every bulk feed. `feed_coverage` records full feed counts and matched counts. Querying a package can yield candidates without proving its version is affected. Explicitly listed versions can be identified; full ecosystem range evaluation is open work. Withdrawn advisories are excluded by the query path.
+
+Debian uses `dpkg --compare-versions` for relevant version comparisons, including epochs and Debian revisions. Ubuntu OVAL package links locate potentially relevant definitions; the full boolean criteria, release/architecture, and entitlement evaluation is not implemented. The old `vulns` table is preserved historical data and must not be described as a fresh OSV assessment.
+
+## Read-only inspection
+
+Use parameterized SQL when adding code. For a local investigation with the optional `sqlite3` CLI:
+
+```bash
+sqlite3 -readonly releases/verified-2026-11-13/knowledge.db \
+  'SELECT value FROM dataset_metadata WHERE key = "kind";'
+sqlite3 -readonly releases/verified-2026-11-13/knowledge.db \
+  'SELECT reason, count(*) FROM quarantine GROUP BY reason;'
+```
+
+Do not edit generated databases as a contribution. Implement the source or mapping change, preserve its evidence, and rebuild into a new directory.

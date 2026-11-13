@@ -1,0 +1,31 @@
+{
+  "built_at": "2026-11-13T01:27:30.337197+00:00",
+  "lifecycle_source_generated_at": "2026-11-13T00:09:58+00:00",
+  "base_sha256": "39d5aa84d295c9b029f4ef5ee5debabe96d7f2b726ea61cfd7461583dd7d0d6a",
+  "scan_database_sha256": "c7f191dc708797793222c2b5747785083bca124d81ccdc6bafeb821a523fb2f7",
+  "knowledge_database_sha256": "240fd94f2ea449284883486f87c883b8caa87ad3ed9a0b753f83eb4b3b058f72",
+  "source_resources_retrieved": 584,
+  "source_exceptions": 18,
+  "advisory_bulk_feeds": 8,
+  "current_project_policies": 489,
+  "vendor_lifecycle_rows": 4263,
+  "vendor_rows_by_publisher": {
+    "Adobe": 375,
+    "Broadcom": 802,
+    "Microsoft": 2942,
+    "Red Hat": 144
+  },
+  "current_advisory_records": 19988,
+  "package_advisory_links": 23271,
+  "debian_binary_source_rows": 135900,
+  "debian_source_security_records": 4188,
+  "debian_support_exceptions": 48,
+  "ubuntu_oval_definitions": 76859,
+  "ubuntu_oval_package_links": 487555,
+  "registry_identities": 172,
+  "registry_deprecation_yank_signals": 3361,
+  "historical_mapping_rows_withheld": 156,
+  "all_validation_checks_pass": true,
+  "byte_reproducible": true,
+  "remote_schedule": "Prepared workflow; no remote repository or active schedule has been created."
+}
