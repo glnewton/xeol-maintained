@@ -15,7 +15,15 @@ def report(root=ROOT):
     b = json.loads((release / "resource-backlog-summary.json").read_text())
     sources = json.loads((release / "sources-manifest.json").read_text())
     osv = json.loads((release / "osv-manifest.json").read_text())
-    repro = json.loads((root / "reproducibility.json").read_text())
+    repro = (
+        json.loads((root / "reproducibility.json").read_text())
+        if (root / "reproducibility.json").exists()
+        else {}
+    )
+    reproducible = bool(repro) and all(
+        r["identical"] and r["first"] == sha(release / name)
+        for name, r in repro.items()
+    )
     e = html.escape
     con = sqlite3.connect(release / "knowledge.db")
     vendors = dict(
@@ -47,7 +55,7 @@ def report(root=ROOT):
         "registry_deprecation_yank_signals": registry_signals,
         "historical_mapping_rows_withheld": s["counts"]["quarantine"],
         "all_validation_checks_pass": v["passed"],
-        "byte_reproducible": all(r["identical"] for r in repro.values()),
+        "byte_reproducible": reproducible,
         "remote_schedule": "Prepared workflow; no remote repository or active schedule has been created.",
     }
     exceptions = []
@@ -73,6 +81,11 @@ def report(root=ROOT):
     (root / "completion-metrics.json").write_text(json.dumps(metrics, indent=2))
     rel = pointer["release"]
     body = """<!doctype html><meta charset="utf-8"><title>Maintained Xeol: current public resource rebuild</title><style>body{font:17px/1.55 system-ui;max-width:1200px;margin:35px auto;padding:20px;color:#17212c}table{border-collapse:collapse;width:100%;font-size:15px}th,td{border:1px solid #d7dce2;padding:9px;text-align:left;vertical-align:top}pre{background:#eef2f6;padding:16px;white-space:pre-wrap;overflow-wrap:anywhere}code{overflow-wrap:anywhere}input{font:inherit;width:96%;padding:10px;margin:12px 0}a{color:#005aa3}.good{background:#dcf3e5;padding:14px}.note{background:#fff2cc;padding:14px}</style><h1>Maintained Xeol: current public resource rebuild</h1><p class="good">Validated local release rebuilt from the unchanged, hash-verified July snapshot. Current project lifecycles, official vendor resources, registry observations and advisory feeds retain separate provenance. Two complete builds reproduced both database files and compressed archives byte for byte.</p>"""
+    if not reproducible:
+        body = body.replace(
+            "Two complete builds reproduced both database files and compressed archives byte for byte.",
+            "Byte reproducibility has not been independently checked for this release.",
+        )
     body += (
         "<p>Report generated "
         + e(datetime.datetime.now(datetime.timezone.utc).isoformat())
