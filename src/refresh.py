@@ -1,0 +1,235 @@
+"""Fetch current resources, validate a July-base candidate, and advance a local release pointer."""
+
+import argparse, datetime, hashlib, json, pathlib, re, tarfile, urllib.parse, urllib.request
+from core import sha
+from collect import Collector, collect
+from build import build
+import registry
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+
+
+def extras(c):
+    c.parallel(
+        [
+            (
+                "microsoft/export.body",
+                "https://learn.microsoft.com/en-us/lifecycle/products/export",
+            ),
+            (
+                "adobe/eol.html",
+                "https://www.adobe.com/support/products/enterprise/eol/eol_matrix.html",
+            ),
+            (
+                "broadcom/all-product-dates.html",
+                "https://ftpdocs.broadcom.com/WebInterface/phpdocs/0/MSPSaccount/COMPAT/AllProdDates.HTML",
+            ),
+            (
+                "broadcom/dlp.html",
+                "https://support.broadcom.com/web/ecx/support-content-notification/-/external/content/ProductAdvisories/End-of-Service-dates-for-Symantec-Data-Loss-Prevention/16164",
+            ),
+            (
+                "debian/source-api.json",
+                "https://sources.debian.org/api/src/debian-security-support/",
+            ),
+            (
+                "redhat/appstreams.html",
+                "https://access.redhat.com/support/policy/updates/rhel-app-streams-life-cycle",
+            ),
+            (
+                "grails/grails-core.xml",
+                "https://repo.maven.apache.org/maven2/org/apache/grails/grails-core/maven-metadata.xml",
+            ),
+            (
+                "grails/grails-core-7.pom",
+                "https://repo.maven.apache.org/maven2/org/apache/grails/grails-core/7.0.0/grails-core-7.0.0.pom",
+            ),
+            (
+                "ubuntu/jammy-oval.xml.bz2",
+                "https://security-metadata.canonical.com/oval/com.ubuntu.jammy.cve.oval.xml.bz2",
+                False,
+                40 * 1024 * 1024,
+            ),
+            (
+                "ubuntu/noble-oval.xml.bz2",
+                "https://security-metadata.canonical.com/oval/com.ubuntu.noble.cve.oval.xml.bz2",
+                False,
+                40 * 1024 * 1024,
+            ),
+        ]
+    )
+    text = (c.path / "microsoft/export.body").read_text()
+    url = re.search(r'https://download.microsoft.com/[^" ]+xlsx', text)
+    if not url:
+        raise ValueError("Microsoft export download link changed")
+    requests = [("microsoft/lifecycle.xlsx", url[0])]
+    for suite in ["bookworm", "trixie"]:
+        requests.extend(
+            [
+                (
+                    "debian/" + suite + "-packages.xz",
+                    "https://deb.debian.org/debian/dists/"
+                    + suite
+                    + "/main/binary-amd64/Packages.xz",
+                    False,
+                    30 * 1024 * 1024,
+                ),
+                (
+                    "debian/" + suite + "-security-packages.xz",
+                    "https://security.debian.org/debian-security/dists/"
+                    + suite
+                    + "-security/main/binary-amd64/Packages.xz",
+                    False,
+                    10 * 1024 * 1024,
+                ),
+            ]
+        )
+    versions = json.loads((c.path / "debian/source-api.json").read_text())["versions"]
+    bookworm = next(r["version"] for r in versions if "bookworm" in r["suites"])
+    prefix = (
+        "https://sources.debian.org/data/main/d/debian-security-support/"
+        + urllib.parse.quote(bookworm, safe="")
+        + "/"
+    )
+    requests.extend(
+        [
+            (
+                "debian/security-support-ended.bookworm",
+                prefix + "security-support-ended.deb12",
+            ),
+            (
+                "debian/security-support-limited.bookworm",
+                prefix + "security-support-limited",
+            ),
+        ]
+    )
+    c.parallel(requests)
+    c.save()
+
+
+def osv(c):
+    names = [
+        "PyPI",
+        "npm",
+        "Maven",
+        "Go",
+        "crates.io",
+        "NuGet",
+        "RubyGems",
+        "Packagist",
+    ]
+    jobs = [
+        (
+            "osv/" + n + ".zip",
+            "https://storage.googleapis.com/osv-vulnerabilities/" + n + "/all.zip",
+            True,
+            400 * 1024 * 1024,
+        )
+        for n in names
+    ]
+    # Collector's ordinary bounded reads are acceptable here; save OSV coverage separately.
+    c.parallel(jobs)
+    rows = []
+    for n in names:
+        r = c.records["osv/" + n + ".zip"]
+        rows.append(dict(r, ecosystem=n, last_modified=r.get("last_modified")))
+    (c.path / "osv-manifest.json").write_text(json.dumps(rows, indent=2))
+    c.save()
+
+
+def baseline(root):
+    path = root / "data/base/xeol.db"
+    if path.exists():
+        from build import BASE_HASH
+
+        if sha(path) != BASE_HASH:
+            raise ValueError("base changed")
+        return path
+    c = Collector(path.parent)
+    r = c.get(
+        "baseline.tar.gz",
+        "https://hellonico.github.io/xeol-open-db/xeol-db_v1_2026-07-23_025249.tar.gz",
+        True,
+    )
+    if (
+        r.get("sha256")
+        != "0d2459c42e021d90560f00ef3dfe07f6d72d17d979b944a26690ef14a45cdae1"
+    ):
+        raise ValueError("base archive changed")
+    with tarfile.open(path.parent / "baseline.tar.gz") as archive:
+        for name in ["xeol.db", "metadata.json"]:
+            item = next(
+                x
+                for x in archive.getmembers()
+                if pathlib.PurePosixPath(x.name).name == name
+            )
+            (path.parent / name).write_bytes(archive.extractfile(item).read())
+    return path
+
+
+def run(root, source=None, release=None):
+    root = pathlib.Path(root)
+    stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H%M%SZ")
+    base = baseline(root)
+    if source:
+        source = pathlib.Path(source)
+    else:
+        source = root / "data/sources" / stamp
+        c = collect(source)
+        extras(c)
+        osv(c)
+        registry.collect(source)
+        c.records = {
+            r["name"]: r for r in json.loads((source / "manifest.json").read_text())
+        }
+        c.parallel(
+            [
+                (
+                    "registry/npm/" + n + "-latest.json",
+                    "https://registry.npmjs.org/" + n + "/latest",
+                )
+                for n in ["next", "renovate"]
+            ]
+        )
+        c.save()
+    release = pathlib.Path(release) if release else root / "releases" / stamp
+    summary = build(base, source, release)
+    from package_release import package
+
+    summary = package(release)
+    from verify import validate
+
+    validation = validate(
+        release,
+        base,
+        source,
+        root / "bin/xeol" if (root / "bin/xeol").exists() else None,
+    )
+    from backlog import analyze
+
+    analyze(base, source, release)
+    if not validation["passed"]:
+        raise RuntimeError(
+            "candidate validation failed; latest pointer was not changed"
+        )
+    pointer = {
+        "release": str(release.relative_to(root)),
+        "database_sha256": summary["database_sha256"],
+        "source_generated_at": summary["source_generated_at"],
+        "archive_sha256": sha(release / "xeol-db.tar.gz"),
+        "validated": True,
+    }
+    root.mkdir(exist_ok=True)
+    temp = root / "latest.json.tmp"
+    temp.write_text(json.dumps(pointer, indent=2))
+    temp.replace(root / "latest.json")
+    return pointer
+
+
+if __name__ == "__main__":
+    a = argparse.ArgumentParser()
+    a.add_argument("--root", type=pathlib.Path, default=ROOT)
+    a.add_argument("--sources", type=pathlib.Path)
+    a.add_argument("--out", type=pathlib.Path)
+    v = a.parse_args()
+    print(json.dumps(run(v.root, v.sources, v.out), indent=2))

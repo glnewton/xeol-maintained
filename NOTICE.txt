@@ -1,0 +1,16 @@
+The scanner fork is derived from Xeol v0.10.8, copyright its contributors,
+licensed under Apache License 2.0. Upstream commit:
+ff0412908debe70980a59dd89faf86c9d403b6c8
+https://github.com/xeol-io/xeol
+
+Lifecycle source: endoflife.date (source URL, retrieval time, payload hash and
+record evidence are retained). Historical foundation: hellonico/xeol-open-db
+July 23 mirror. Its packaging date does not establish source freshness.
+
+Additional sources: Microsoft Learn lifecycle export and .NET release metadata;
+Adobe product support matrix; Broadcom product-date and Symantec DLP advisories;
+Red Hat application stream lifecycles; Debian Security Tracker and
+security-support package; Ubuntu/Canonical OVAL; OSV ecosystem bulk feeds;
+public package registries. Each resource retains its URL, hash and timestamps.
+These third-party data and documents retain their publishers' licenses and
+attribution. The code license does not relicense source documents or feeds.

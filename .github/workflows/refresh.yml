@@ -1,0 +1,38 @@
+name: Refresh maintained Xeol resources
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 3 * * *'
+permissions:
+  contents: read
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.22.12'
+      - name: Build maintained scanner from pinned upstream
+        run: scripts/build-scanner.sh
+      - name: Check data adapters
+        run: python -m unittest discover -s tests -v
+      - name: Collect, rebuild and validate
+        run: python src/refresh.py
+      - name: Retain validated database and provenance
+        uses: actions/upload-artifact@v4
+        with:
+          name: maintained-xeol-${{ github.run_id }}
+          retention-days: 90
+          path: |
+            latest.json
+            releases/**/xeol-db.tar.gz
+            releases/**/knowledge.db.gz
+            releases/**/summary.json
+            releases/**/sources-manifest.json
+            releases/**/osv-manifest.json
+            releases/**/validation.json

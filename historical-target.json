@@ -1,0 +1,14 @@
+{
+  "unrecovered_target": {
+    "built": "2026-09-02T00:00:45.462566Z",
+    "reported_database_sha256": "7e1f630c758782f51bed57650e90893b31deed3d371c603f7786690b44ee2a00",
+    "evidence": "https://github.com/MetroStar/epyon/actions/runs/38499328815",
+    "status": "Database bytes have not been recovered. This fingerprint came from an independently downloaded CI artifact in the earlier investigation."
+  },
+  "actual_foundation": {
+    "archive_url": "https://hellonico.github.io/xeol-open-db/xeol-db_v1_2026-07-23_025249.tar.gz",
+    "archive_sha256": "0d2459c42e021d90560f00ef3dfe07f6d72d17d979b944a26690ef14a45cdae1",
+    "database_sha256": "39d5aa84d295c9b029f4ef5ee5debabe96d7f2b726ea61cfd7461583dd7d0d6a",
+    "date_semantics": "July 23 is the mirror packaging timestamp, not proof of source freshness."
+  }
+}

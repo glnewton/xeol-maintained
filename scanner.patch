@@ -1,0 +1,329 @@
+diff --git a/internal/purl/identity_regression_test.go b/internal/purl/identity_regression_test.go
+new file mode 100644
+index 0000000..50232dc
+--- /dev/null
++++ b/internal/purl/identity_regression_test.go
+@@ -0,0 +1,28 @@
++package purl
++
++import (
++	"github.com/xeol-io/xeol/xeol/pkg"
++	"testing"
++)
++
++func TestIdentityPreservation(t *testing.T) {
++	cases := map[string]string{
++		"pkg:golang/github.com/IBM/example@1.2.3":                   "pkg:golang/github.com/IBM/example",
++		"pkg:golang/github.com%2FIBM%2Fexample@1.2.3":               "pkg:golang/github.com/IBM/example",
++		"pkg:npm/@angular/core@16.2.0":                              "pkg:npm/@angular/core",
++		"pkg:pypi/Apache_Airflow@2.0.0":                             "pkg:pypi/apache-airflow",
++		"pkg:nuget/Microsoft.NETCore.App@8.0.0":                     "pkg:nuget/microsoft.netcore.app",
++		"pkg:deb/debian/python3@3.11.2?distro=debian-12&arch=amd64": "pkg:deb/debian/python3?arch=amd64&distro=debian-12",
++	}
++	for raw, want := range cases {
++		got, err := ShortPurl(pkg.Package{PURL: raw})
++		if err != nil || got != want {
++			t.Errorf("%s => %s, %v; want %s", raw, got, err, want)
++		}
++	}
++	a, _ := ShortPurl(pkg.Package{PURL: "pkg:golang/github.com/IBM/example@1.2.3"})
++	b, _ := ShortPurl(pkg.Package{PURL: "pkg:golang/github.com/ibm/example@1.2.3"})
++	if a == b {
++		t.Fatal("case-sensitive Go modules conflated")
++	}
++}
+diff --git a/internal/purl/purl.go b/internal/purl/purl.go
+index a9f80ea..1427e49 100644
+--- a/internal/purl/purl.go
++++ b/internal/purl/purl.go
+@@ -2,18 +2,64 @@ package purl
+ 
+ import (
+ 	"fmt"
+-	"strings"
+-
+ 	"github.com/xeol-io/xeol/xeol/pkg"
++	"net/url"
++	"regexp"
++	"sort"
++	"strings"
+ )
+ 
+-func ShortPurl(pkg pkg.Package) (string, error) {
+-	if pkg.PURL == "" {
++// ShortPurl preserves identity qualifiers and Go/Maven case. Version separators
++// are recognized only in the final path component, after a scoped npm namespace.
++func ShortPurl(p pkg.Package) (string, error) {
++	raw := p.PURL
++	if raw == "" {
+ 		return "", fmt.Errorf("empty purl")
+ 	}
+-	shortPurl := strings.Split(pkg.PURL, "@")
+-	if len(shortPurl) < 2 {
+-		return "", fmt.Errorf("invalid purl format %s", pkg.PURL)
++	if !strings.HasPrefix(raw, "pkg:") || strings.ContainsAny(raw, " \t\n\r") {
++		return "", fmt.Errorf("invalid purl format %s", raw)
++	}
++	body, fragment, _ := strings.Cut(raw, "#")
++	body, query, _ := strings.Cut(body, "?")
++	typ, path, ok := strings.Cut(strings.TrimPrefix(body, "pkg:"), "/")
++	if !ok || path == "" {
++		return "", fmt.Errorf("invalid purl format %s", raw)
++	}
++	slash := strings.LastIndex(path, "/")
++	at := strings.LastIndex(path, "@")
++	if at <= slash || at == len(path)-1 {
++		return "", fmt.Errorf("missing package version")
++	}
++	path = path[:at]
++	decoded, err := url.PathUnescape(path)
++	if err != nil {
++		return "", err
++	}
++	path = decoded
++	if typ == "pypi" {
++		path = regexp.MustCompile(`[-_.]+`).ReplaceAllString(strings.ToLower(path), "-")
++	}
++	if typ == "nuget" {
++		path = strings.ToLower(path)
++	}
++	encoded := strings.ReplaceAll(url.PathEscape(path), "%2F", "/")
++	// Keep scoped npm names readable, as emitted by Syft.
++	if typ == "npm" {
++		encoded = strings.ReplaceAll(encoded, "%40", "@")
++	}
++	result := "pkg:" + typ + "/" + encoded
++	if query != "" {
++		values, err := url.ParseQuery(query)
++		if err != nil {
++			return "", err
++		}
++		for key := range values {
++			sort.Strings(values[key])
++		}
++		result += "?" + values.Encode()
++	}
++	if fragment != "" {
++		result += "#" + fragment
+ 	}
+-	return shortPurl[0], nil
++	return result, nil
+ }
+diff --git a/internal/purl/purl_test.go b/internal/purl/purl_test.go
+index 699244e..659ae49 100644
+--- a/internal/purl/purl_test.go
++++ b/internal/purl/purl_test.go
+@@ -26,7 +26,7 @@ func TestShortPurl(t *testing.T) {
+ 			input: pkg.Package{
+ 				PURL: "pkg:deb/debian/curl@7.50.3-1?arch=i386&distro=jessie",
+ 			},
+-			expected: "pkg:deb/debian/curl",
++			expected: "pkg:deb/debian/curl?arch=i386&distro=jessie",
+ 		},
+ 		{
+ 			name: "Invalid PURL",
+diff --git a/xeol/match/fingerprint.go b/xeol/match/fingerprint.go
+index eb2cbdf..2ff6b15 100644
+--- a/xeol/match/fingerprint.go
++++ b/xeol/match/fingerprint.go
+@@ -7,6 +7,7 @@ import (
+ )
+ 
+ type Fingerprint struct {
++	packageID    string
+ 	releaseCycle string
+ 	releaseDate  string
+ 	productName  string
+diff --git a/xeol/match/match.go b/xeol/match/match.go
+index 2725fbb..c50f3fd 100644
+--- a/xeol/match/match.go
++++ b/xeol/match/match.go
+@@ -27,6 +27,7 @@ func (m Match) Summary() string {
+ 
+ func (m Match) Fingerprint() Fingerprint {
+ 	return Fingerprint{
++		packageID:    string(m.Package.ID) + "|" + m.Package.PURL,
+ 		releaseCycle: m.Cycle.ReleaseCycle,
+ 		releaseDate:  m.Cycle.ReleaseDate,
+ 		productName:  m.Cycle.ProductName,
+diff --git a/xeol/matcher/packages/matcher_test.go b/xeol/matcher/packages/matcher_test.go
+index b1b6624..fb9b5a5 100644
+--- a/xeol/matcher/packages/matcher_test.go
++++ b/xeol/matcher/packages/matcher_test.go
+@@ -49,7 +49,7 @@ func TestMatch(t *testing.T) {
+ 
+ 	store := mockStore{
+ 		backend: map[string][]xeolDB.Cycle{
+-			"pkg:deb/debian/mongodb-org-server": {cycle},
++			"pkg:deb/debian/mongodb-org-server?arch=amd64&distro=debian-8&upstream=mongodb-org": {cycle},
+ 		},
+ 	}
+ 
+@@ -117,7 +117,7 @@ func TestMatchNoMatchingVersion(t *testing.T) {
+ 
+ 	store := mockStore{
+ 		backend: map[string][]xeolDB.Cycle{
+-			"pkg:deb/debian/mongodb-org-server": {cycle},
++			"pkg:deb/debian/mongodb-org-server?arch=amd64&distro=debian-8&upstream=mongodb-org": {cycle},
+ 		},
+ 	}
+ 
+@@ -150,7 +150,7 @@ func TestMatchTimeChange(t *testing.T) {
+ 
+ 	store := mockStore{
+ 		backend: map[string][]xeolDB.Cycle{
+-			"pkg:deb/debian/mongodb-org-server": {cycle},
++			"pkg:deb/debian/mongodb-org-server?arch=amd64&distro=debian-8&upstream=mongodb-org": {cycle},
+ 		},
+ 	}
+ 
+@@ -184,3 +184,13 @@ func assertMatches(t *testing.T, expected, actual match.Match) {
+ 		t.Errorf("mismatch (-want +got):\n%s", diff)
+ 	}
+ }
++
++func TestContextDoesNotFallBackToUnqualifiedPolicy(t *testing.T) {
++	store := mockStore{backend: map[string][]xeolDB.Cycle{"pkg:deb/debian/mongodb-org-server": {{ReleaseCycle: "3.2", Eol: "2018-07-31"}}}}
++	provider, err := db.NewEolProvider(&store)
++	require.NoError(t, err)
++	p := pkg.Package{Name: "mongodb-org-server", Version: "3.2.21", PURL: "pkg:deb/debian/mongodb-org-server@3.2.21?distro=debian-12"}
++	actual, err := (&Matcher{}).Match(provider, p, time.Now())
++	require.NoError(t, err)
++	assertMatches(t, match.Match{}, actual)
++}
+diff --git a/xeol/search/lifecycle_regression_test.go b/xeol/search/lifecycle_regression_test.go
+new file mode 100644
+index 0000000..b81423a
+--- /dev/null
++++ b/xeol/search/lifecycle_regression_test.go
+@@ -0,0 +1,30 @@
++package search
++
++import (
++	"github.com/xeol-io/xeol/xeol/eol"
++	"testing"
++	"time"
++)
++
++func TestMaintainedLifecycleSelection(t *testing.T) {
++	cycles := []eol.Cycle{{ReleaseCycle: "bogus", Eol: "2020-01-01"}, {ReleaseCycle: "1", Eol: "2020-01-01"}, {ReleaseCycle: "1.2", Eol: "2030-01-01"}}
++	c, e := returnMatchingCycle("1.2.3", cycles)
++	if e != nil || c.ReleaseCycle != "1.2" {
++		t.Fatalf("specific cycle: %+v %v", c, e)
++	}
++	date := time.Date(2026, 11, 13, 0, 0, 0, 0, time.UTC)
++	for _, zero := range []string{"", "0001-01-01", "0001-01-01 00:00:00+00:00"} {
++		c, e = cycleMatch("1.2.3", []eol.Cycle{{ReleaseCycle: "1", Eol: zero}}, date)
++		if e != nil || c != (eol.Cycle{}) {
++			t.Fatalf("zero date matched: %+v %v", c, e)
++		}
++	}
++	c, e = cycleMatch("1.2.3", []eol.Cycle{{ReleaseCycle: "1", EolBool: true}}, date)
++	if e != nil || !c.EolBool {
++		t.Fatal("explicit EOL lost")
++	}
++	c, e = cycleMatch("1.2.3", []eol.Cycle{{ReleaseCycle: "1", Eol: "2026-11-13"}}, date)
++	if e != nil || c == (eol.Cycle{}) {
++		t.Fatal("EOL boundary date excluded")
++	}
++}
+diff --git a/xeol/search/purl.go b/xeol/search/purl.go
+index 6f4cc34..b70076f 100644
+--- a/xeol/search/purl.go
++++ b/xeol/search/purl.go
+@@ -111,48 +111,40 @@ func versionLength(version string) int {
+ // returnMatchingCycle returns the first cycle that matches the version string.
+ // If no cycle matches, an empty cycle is returned.
+ func returnMatchingCycle(version string, cycles []eol.Cycle) (eol.Cycle, error) {
+-	normalizedVersion := normalizeSemver(version)
+-	v, err := semver.NewVersion(normalizedVersion)
++	normalized := normalizeSemver(version)
++	for _, c := range cycles {
++		if normalized == c.ReleaseCycle {
++			return c, nil
++		}
++	}
++	v, err := semver.NewVersion(normalized)
+ 	if err != nil {
+ 		return eol.Cycle{}, err
+ 	}
+-
++	best := eol.Cycle{}
++	specificity := 0
+ 	for _, c := range cycles {
+-		// direct match, if it exists
+-		if normalizedVersion == c.ReleaseCycle {
+-			return c, nil
+-		}
+-
+-		releaseCycle := strings.TrimPrefix(c.ReleaseCycle, "~")
+-		versionLength := versionLength(releaseCycle)
+-
+-		cv, err := semver.NewVersion(releaseCycle)
++		label := strings.TrimPrefix(c.ReleaseCycle, "~")
++		cv, err := semver.NewVersion(label)
+ 		if err != nil {
+-			log.Debugf("Failed to parse ReleaseCycle(%s): %s", releaseCycle, err)
+-			return eol.Cycle{}, err
++			continue
+ 		}
+-
+-		switch versionLength {
+-		case 1:
+-			if v.Major() == cv.Major() {
+-				return c, nil
+-			}
+-		case 2:
+-			if v.Major() == cv.Major() && v.Minor() == cv.Minor() {
+-				return c, nil
+-			}
+-		case 3:
+-			if v.Major() == cv.Major() && v.Minor() == cv.Minor() && v.Patch() == cv.Patch() {
+-				return c, nil
+-			}
+-		case 4:
+-			if v.Major() == cv.Major() && v.Minor() == cv.Minor() && v.Patch() == cv.Patch() && v.Prerelease() == cv.Prerelease() {
+-				return c, nil
+-			}
++		n := versionLength(label)
++		matches := v.Major() == cv.Major()
++		if n >= 2 {
++			matches = matches && v.Minor() == cv.Minor()
++		}
++		if n >= 3 {
++			matches = matches && v.Patch() == cv.Patch()
++		}
++		if n >= 4 {
++			matches = matches && v.Prerelease() == cv.Prerelease()
++		}
++		if matches && n > specificity {
++			best, specificity = c, n
+ 		}
+ 	}
+-
+-	return eol.Cycle{}, nil
++	return best, nil
+ }
+ 
+ func cycleMatch(version string, cycles []eol.Cycle, eolMatchDate time.Time) (eol.Cycle, error) {
+@@ -171,14 +163,18 @@ func cycleMatch(version string, cycles []eol.Cycle, eolMatchDate time.Time) (eol
+ 		return cycle, nil
+ 	}
+ 
+-	// return the cycle if the EOL date is after the match date
++	// Missing dates with no explicit EOL flag are not EOL evidence.
++	if cycle.Eol == "" || strings.HasPrefix(cycle.Eol, "0001-01-01") {
++		return eol.Cycle{}, nil
++	}
++	// Return the cycle once its EOL date is reached.
+ 	cycleEolDate, err := time.Parse("2006-01-02", cycle.Eol)
+ 	if err != nil {
+ 		log.Debugf("error parsing cycle eol date '%s' for %s: %s", cycle.Eol, err)
+ 		return eol.Cycle{}, err
+ 	}
+ 
+-	if eolMatchDate.After(cycleEolDate) {
++	if !eolMatchDate.Before(cycleEolDate) {
+ 		return cycle, nil
+ 	}
+ 	return eol.Cycle{}, nil
