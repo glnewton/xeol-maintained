@@ -68,6 +68,7 @@ def retain(root, sources, release, scanner=None):
                 "scanner.patch",
                 "historical-target.json",
                 ".gitignore",
+                ".gitattributes",
             ]
         ]
         for directory in [
@@ -101,6 +102,25 @@ def retain(root, sources, release, scanner=None):
     inputs.append(("source-code.tar.gz", code))
     if scanner:
         inputs.append(("bin/xeol", pathlib.Path(scanner).resolve()))
+    audit = root / "artifacts/scanner-audit-context.json"
+    if scanner and audit.is_file():
+        details = json.loads(audit.read_text())
+        bindings = details["files"]
+        if bindings["bin/xeol"] != sha(scanner) or bindings["scanner.patch"] != sha(
+            root / "scanner.patch"
+        ):
+            raise ValueError(
+                "scanner audit context differs from release binary or patch"
+            )
+        inputs.append(("artifacts/scanner-audit-context.json", audit))
+        for label in [
+            "artifacts/scanner-source-audit.json",
+            "artifacts/scanner-binary-audit.json",
+        ]:
+            path = root / label
+            if sha(path) != bindings[label]:
+                raise ValueError("scanner audit report hash mismatch: " + label)
+            inputs.append((label, path))
     context = {
         "recorded_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
         "source_revision": revision,
@@ -125,9 +145,14 @@ def retain(root, sources, release, scanner=None):
         else shutil.which("go")
     )
     if scanner and compiler:
-        context["scanner_go_build_info"] = subprocess.check_output(
-            [compiler, "version", "-m", str(scanner)], text=True
-        )
+        try:
+            context["scanner_go_build_info"] = subprocess.check_output(
+                [compiler, "version", "-m", str(scanner)],
+                text=True,
+                stderr=subprocess.STDOUT,
+            )
+        except (OSError, subprocess.CalledProcessError) as error:
+            context["scanner_go_build_info_unavailable"] = str(error)
     context_path = release / "build-context.json"
     context_path.write_text(json.dumps(context, indent=2) + "\n")
     inputs.append(("build-context.json", context_path))

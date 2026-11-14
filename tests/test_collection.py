@@ -1,4 +1,5 @@
 import io
+import os
 import pathlib
 import sys
 import tempfile
@@ -7,7 +8,7 @@ import urllib.error
 from unittest.mock import patch
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "src"))
-from collect import Collector
+from collect import Collector, collect_policy_alternatives
 
 
 class Response(io.BytesIO):
@@ -17,6 +18,37 @@ class Response(io.BytesIO):
 
 
 class CollectionTests(unittest.TestCase):
+    def test_manifest_update_does_not_modify_a_linked_snapshot(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            original = root / "retained-manifest.json"
+            original.write_text("[]")
+            collector = Collector(root / "new")
+            os.link(original, collector.path / "manifest.json")
+            collector.records["new"] = {"name": "new"}
+            collector.save()
+            self.assertEqual(original.read_text(), "[]")
+            self.assertNotEqual((collector.path / "manifest.json").read_text(), "[]")
+
+    def test_policy_alternative_keeps_original_failure_and_scope(self):
+        with tempfile.TemporaryDirectory() as directory, patch(
+            "collect.urllib.request.urlopen", return_value=Response(b"publisher policy")
+        ) as request:
+            collector = Collector(directory)
+            collector.records["policies/wordpress.body"] = {
+                "name": "policies/wordpress.body",
+                "error": "HTTP 403",
+                "status": 403,
+            }
+            collect_policy_alternatives(collector)
+            self.assertEqual(request.call_count, 1)
+            original = collector.records["policies/wordpress.body"]
+            self.assertEqual(original["error"], "HTTP 403")
+            alternate = collector.records[original["alternative_evidence"]]
+            self.assertEqual(alternate["alternative_for"], original["name"])
+            self.assertIn("courtesy backports", alternate["evidence_scope"])
+            self.assertIn("sha256", alternate)
+
     def test_rate_limit_retries_and_preserves_attempts(self):
         failure = urllib.error.HTTPError(
             "https://example.invalid/policy",

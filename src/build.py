@@ -798,6 +798,10 @@ CREATE TABLE feed_coverage(ecosystem TEXT PRIMARY KEY,records INTEGER,matched_re
                 "total": len(resources),
                 "retrieved": sum(r.get("status") == 200 for r in resources),
                 "failed": sum("error" in r for r in resources),
+                "failed_with_publisher_alternative": sum(
+                    bool(r.get("error") and r.get("alternative_evidence"))
+                    for r in resources
+                ),
             },
             "database_sha256": sha(dbpath),
             "source_product_ids": pids,

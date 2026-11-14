@@ -354,7 +354,7 @@ def validate(release, base, sources, scanner=None, require_scanner=False):
             bad = testdir / (label + ".purl")
             bad.write_text(text)
             error = command(
-                ["purl:" + str(bad), "-o", "json", "-q"],
+                ["purl:" + str(bad), "-o", "json"],
                 "purl-" + label,
                 expected_exit=1,
             )
@@ -362,7 +362,7 @@ def validate(release, base, sources, scanner=None, require_scanner=False):
                 error.stderr
             )
         upload = command(
-            ["purl:" + str(purls), "--api-key", "blocked-no-network-test", "-q"],
+            ["purl:" + str(purls), "--api-key", "blocked-no-network-test"],
             "purl-upload-rejected",
             expected_exit=1,
         )

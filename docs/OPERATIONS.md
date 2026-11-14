@@ -115,6 +115,17 @@ Run this in a fresh base directory containing only the archive. It writes named 
 
 ## Preserve a complete rebuild handoff
 
+A full refresh now creates `release-evidence.tar.gz`. Restore and compare it in a new directory using the retained source inputs:
+
+```bash
+python src/restore.py \
+  --evidence releases/hardened-2026-11-14/release-evidence.tar.gz \
+  --out /tmp/xeol-restored \
+  --compare-to releases/hardened-2026-11-14
+```
+
+The command verifies retained code/input hashes and the July foundation, rejects archive links/path escapes/duplicates, rebuilds and runs validation, then compares both databases and compressed artifacts. The destination must not exist. Use the recorded Python/SQLite runtime for a byte comparison. `restore-proof.json` records results; the restored code runs without a Git checkout or upstream scanner sources when the compatible retained binary is available. HTTP proxies are blocked during rebuilding; this is not OS-level network isolation. The archive and its expected checksum must come from a trusted source: self-contained hashes are not publisher authentication.
+
 Retain the following as one logically associated release set, even if large files are stored separately:
 
 1. Exact Git commit or source archive, scanner patch, upstream scanner commit, Go version and dependency resolution.

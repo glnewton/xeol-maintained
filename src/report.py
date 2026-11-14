@@ -40,6 +40,9 @@ def report(root=ROOT):
         "knowledge_database_sha256": s["knowledge_database_sha256"],
         "source_resources_retrieved": s["resources"]["retrieved"],
         "source_exceptions": s["resources"]["failed"],
+        "source_exceptions_with_publisher_alternative": s["resources"].get(
+            "failed_with_publisher_alternative", 0
+        ),
         "advisory_bulk_feeds": 8,
         "current_project_policies": s["current_products"],
         "vendor_lifecycle_rows": s["counts"]["vendor_lifecycle"],
@@ -76,6 +79,12 @@ def report(root=ROOT):
             resolution = "Latest-version metadata retained; full metadata exceeded the bounded download size."
         elif name.startswith(("bitnami/", "rapidfort/")):
             resolution = "Image context remains unresolved; missing endpoint does not establish EOL."
+        if item.get("alternative_evidence"):
+            resolution = (
+                "Publisher alternative retained at "
+                + item["alternative_evidence"]
+                + "; review its evidence_scope before applying it. Original failure retained."
+            )
         exceptions.append(dict(item, resolution=resolution))
     (release / "source-exceptions.json").write_text(json.dumps(exceptions, indent=2))
     (root / "completion-metrics.json").write_text(json.dumps(metrics, indent=2))

@@ -74,7 +74,7 @@ The November 13 verification passed eight Python tests, targeted Go packages, 13
 
 See the [issue register](docs/KNOWN_ISSUES.md) for evidence, priorities, and completion criteria. Contributions that close one well-defined gap are welcome; [CONTRIBUTING.md](CONTRIBUTING.md) explains how to make them reviewable.
 
-The [November 14 update](docs/RESEARCH_PROGRESS.md) adds CPE-only policy queries, five-day freshness checks across evidence families, declared OSV SEMVER range evaluation, bounded collection retries, explicit scanner-validation levels and complete rebuild-input retention. The scanner is tested with SHA-verified Go 1.27.4. These changes have 24 Python unit tests plus targeted Go and CLI checks; the dated November 13 measurements above remain the original baseline.
+The [November 14 update](docs/RESEARCH_PROGRESS.md) adds CPE-only policy queries, malformed/conflicting SBOM handling, five-day freshness checks, OSV SEMVER evaluation, bounded retries, five publisher policy alternatives and an automated evidence restore command. There are **29 Python tests**, and the full Go suite passes, including eight image fixtures. The scanner now uses Syft 1.57.1 and SHA-verified Go 1.27.4. Source and binary vulnerability audits report zero findings; the [security report](docs/SCANNER_SECURITY.md) explains the advisory snapshot and local ar backport limitation. The dated November 13 measurements above remain the original baseline.
 
 ## License and attribution
 

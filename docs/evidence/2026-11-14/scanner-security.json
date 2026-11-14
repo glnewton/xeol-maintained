@@ -1,0 +1,80 @@
+{
+  "date": "2026-11-14",
+  "upstream_commit": "ff0412908debe70980a59dd89faf86c9d403b6c8",
+  "compiler": "go1.27.4",
+  "scanner_binary_sha256": "037d2d634bb4411559693df6c9a1374ce1812518ce5deedf94e4e5d61f882e0d",
+  "scanner_patch_sha256": "b28a66f75bfd75f00e332318ab8229768a88a5bf5dbfb622719373e9df2e45fe",
+  "reports": {
+    "scanner-binary-audit.json": {
+      "sha256": "aef6f5edf89383b1d945ca3adf2781d3343a217137e6e655a4640c2217d1d233",
+      "findings": 0,
+      "distinct_reported_advisories": 0,
+      "config": {
+        "protocol_version": "v1.0.0",
+        "scanner_name": "govulncheck",
+        "scanner_version": "v1.9.0",
+        "db": "https://vuln.go.dev",
+        "db_last_modified": "2026-11-11T02:51:11Z",
+        "scan_level": "symbol",
+        "scan_mode": "binary"
+      }
+    },
+    "scanner-source-audit.json": {
+      "sha256": "2eb1149a37adfcd297c8135330156dfaf7fe8b01a3d33cc0265810310957754f",
+      "findings": 0,
+      "distinct_reported_advisories": 0,
+      "config": {
+        "protocol_version": "v1.0.0",
+        "scanner_name": "govulncheck",
+        "scanner_version": "v1.9.0",
+        "db": "https://vuln.go.dev",
+        "db_last_modified": "2026-11-11T02:51:11Z",
+        "go_version": "go1.27.4",
+        "scan_level": "symbol",
+        "scan_mode": "source"
+      }
+    },
+    "scanner-vulnerabilities-2026-11-14.json": {
+      "sha256": "392844606c21b5a6a07a99380c33a0253939ad0b541f7e3c9ed25d57e76dc986",
+      "findings": 3620,
+      "distinct_reported_advisories": 116,
+      "config": {
+        "protocol_version": "v1.0.0",
+        "scanner_name": "govulncheck",
+        "scanner_version": "v1.9.0",
+        "db": "https://vuln.go.dev",
+        "db_last_modified": "2026-11-11T02:51:11Z",
+        "scan_level": "symbol",
+        "scan_mode": "binary"
+      }
+    }
+  },
+  "full_go_suite": {
+    "exit_code": 0,
+    "passing_packages": 27,
+    "image_fixtures": 8,
+    "log_sha256": "010cdd85216c17acf729ee9ed9f172d4788b272d8bf20671f47d903242864743"
+  },
+  "targeted_race_suite": {
+    "exit_code": 0,
+    "log_sha256": "1a1b36332e516d3e3756f8627d2e7bc49c70fbaaecc90c3d87658e526269ab75"
+  },
+  "local_ar_backport": {
+    "upstream_version": "v0.0.0-20190502131153-809d4375e1fb",
+    "advisory": "GO-2026-6905",
+    "status": "locally mitigated; no upstream fixed version recognized by vulnerability tools",
+    "fuzz_inputs": 2215919,
+    "fuzz_seconds": 15,
+    "test_log_sha256": "3308cd3a6ba3529056d6eea311c05fc2eb59c877d6605f22db5a56d475d6048d",
+    "reader_sha256": "d224b764ac1d480ebfe4603ecdf1106deec2b9a1b59b19fd7a26c87eea17678b",
+    "tests_sha256": "87c6d37efae43040f03f5b16618ca8bdcf82358d001462199db267b57e902a46"
+  },
+  "source_pin_regressions": {
+    "unrelated_tracked_change_rejected": true,
+    "unexpected_go_source_rejected": true
+  },
+  "limits": [
+    "Known-advisory tool results for this platform, dependency graph and advisory database are not a complete security certification.",
+    "The local unversioned ar replacement requires separate backport review; zero govulncheck findings does not establish upstream fixed-version status."
+  ]
+}

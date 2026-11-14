@@ -4,6 +4,48 @@ import argparse, concurrent.futures, datetime, email.utils, hashlib, json, pathl
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 
+# Publisher-controlled alternatives retain policy context when an old URL fails.
+# They do not authorize replacing release dates or equating distinct policies.
+POLICY_ALTERNATIVES = {
+    "ionic": (
+        "https://raw.githubusercontent.com/ionic-team/ionic-docs/main/docs/reference/support.mdx",
+        "Publisher source for the support documentation",
+    ),
+    "joomla": (
+        "https://developer.joomla.org/roadmap.html",
+        "Publisher roadmap; security and bugfix phases must remain distinct",
+    ),
+    "wordpress": (
+        "https://wordpress.org/documentation/article/supported-versions/",
+        "Publisher supported-version policy; courtesy backports are not guaranteed support",
+    ),
+    "opensuse": (
+        "https://news.opensuse.org/2025/09/03/leap-16-doubles-support/",
+        "Publisher Leap 16 policy announcement; does not cover every openSUSE release",
+    ),
+    "kindle": (
+        "https://digprjsurvey.amazon.com/csad/help/node/GF3LDHSB5YM9BYF7",
+        "Publisher help page; model and purchase-date conditions still apply",
+    ),
+}
+
+
+def collect_policy_alternatives(c):
+    jobs = []
+    for slug, (url, _) in POLICY_ALTERNATIVES.items():
+        original = "policies/" + slug + ".body"
+        if c.records.get(original, {}).get("error"):
+            jobs.append(("policy-alternatives/" + slug + ".body", url))
+    c.parallel(jobs)
+    for slug, (_, scope) in POLICY_ALTERNATIVES.items():
+        original = "policies/" + slug + ".body"
+        alternate = "policy-alternatives/" + slug + ".body"
+        if alternate in c.records:
+            c.records[alternate].update(alternative_for=original, evidence_scope=scope)
+            if c.records[alternate].get("sha256"):
+                c.records[original]["alternative_evidence"] = alternate
+    c.save()
+
 
 class Collector:
     def __init__(self, path, max_attempts=3):
@@ -111,9 +153,11 @@ class Collector:
         return record
 
     def save(self):
-        (self.path / "manifest.json").write_text(
-            json.dumps(sorted(self.records.values(), key=lambda r: r["name"]), indent=2)
-        )
+        with self.lock:
+            records = sorted(self.records.values(), key=lambda r: r["name"])
+        temporary = self.path / "manifest.json.pending"
+        temporary.write_text(json.dumps(records, indent=2))
+        temporary.replace(self.path / "manifest.json")
 
     def parallel(self, jobs):
         with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
@@ -217,6 +261,7 @@ def collect(out, policies=True):
                 unique.setdefault(url, p["name"])
         jobs += [("policies/" + slug + ".body", url) for url, slug in unique.items()]
     c.parallel(jobs)
+    collect_policy_alternatives(c)
     c.save()
     return c
 

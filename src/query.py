@@ -50,6 +50,15 @@ class Database:
             "status": "unknown",
             "scope": "explicitly declared CPE product; support contract not inferred",
         }
+        if (
+            not isinstance(raw, str)
+            or version is not None
+            and not isinstance(version, str)
+        ):
+            result.update(
+                coverage="invalid_identifier", reason="CPE and version must be strings"
+            )
+            return result
         try:
             parsed = parse_cpe(raw)
         except ValueError as error:
@@ -547,6 +556,149 @@ class Database:
             result["advisories"] = cves
         return result
 
+    def sbom(self, data, scope="default", distro=None):
+        if not isinstance(data, dict):
+            raise ValueError("SBOM root must be an object")
+        components = data.get(
+            "artifacts", data.get("components", data.get("packages", []))
+        )
+        packages = []
+
+        def unknown(component, reason, coverage="invalid_component"):
+            packages.append(
+                {
+                    "name": component.get("name"),
+                    "status": "unknown",
+                    "coverage": coverage,
+                    "reason": reason,
+                }
+            )
+
+        def walk(components):
+            if not isinstance(components, list):
+                unknown({}, "SBOM component collection must be an array")
+                return
+            for c in components:
+                if not isinstance(c, dict):
+                    unknown({}, "SBOM component must be an object")
+                    continue
+                raw = c.get("purl")
+                refs = c.get("externalRefs") or []
+                references = (
+                    [r for r in refs if isinstance(r, dict)]
+                    if isinstance(refs, list)
+                    else []
+                )
+                if not raw:
+                    raw = next(
+                        (
+                            r.get("referenceLocator")
+                            for r in references
+                            if r.get("referenceType") == "purl"
+                        ),
+                        None,
+                    )
+                if raw:
+                    version = c.get("version", c.get("versionInfo"))
+                    try:
+                        if (
+                            not isinstance(raw, str)
+                            or version is not None
+                            and not isinstance(version, str)
+                        ):
+                            raise ValueError(
+                                "PURL and component version must be strings"
+                            )
+                        parsed = parse_purl(raw)
+                        if (
+                            version
+                            and parsed["version"]
+                            and version != parsed["version"]
+                        ):
+                            unknown(
+                                c,
+                                "PURL and component versions disagree",
+                                "conflicting_version",
+                            )
+                        else:
+                            if version and not parsed["version"]:
+                                body, hashsep, fragment = raw.partition("#")
+                                body, sep, query = body.partition("?")
+                                raw = (
+                                    body
+                                    + "@"
+                                    + version
+                                    + (sep + query if sep else "")
+                                    + (hashsep + fragment if hashsep else "")
+                                )
+                            packages.append(self.package(raw, scope, distro))
+                    except (ValueError, TypeError) as error:
+                        unknown(c, str(error), "invalid_identifier")
+                elif (
+                    c.get("cpe")
+                    or c.get("cpes")
+                    or any(
+                        r.get("referenceType") in ["cpe23Type", "cpe22Type"]
+                        for r in references
+                    )
+                ):
+                    candidates = (
+                        [c["cpe"]]
+                        if c.get("cpe")
+                        else c.get("cpes")
+                        or [
+                            r.get("referenceLocator")
+                            for r in references
+                            if r.get("referenceType") in ["cpe23Type", "cpe22Type"]
+                        ]
+                    )
+                    candidates = [
+                        raw.get("cpe") if isinstance(raw, dict) else raw
+                        for raw in candidates
+                    ]
+                    results = [
+                        (
+                            self.cpe(raw, c.get("version", c.get("versionInfo")))
+                            if isinstance(raw, str)
+                            else {
+                                "status": "unknown",
+                                "reason": "CPE identifier must be a string",
+                            }
+                        )
+                        for raw in candidates
+                    ]
+                    known = [r for r in results if r["status"] != "unknown"]
+                    if (
+                        known
+                        and len({(r.get("slug"), r["status"]) for r in known}) == 1
+                        and all(r["status"] != "unknown" for r in results)
+                    ):
+                        packages.append(known[0])
+                    else:
+                        packages.append(
+                            {
+                                "name": c.get("name"),
+                                "status": "unknown",
+                                "coverage": "cpe_context_requires_review",
+                                "cpe_evidence": results,
+                            }
+                        )
+                else:
+                    unknown(
+                        c,
+                        "no package or CPE identity was supplied",
+                        "missing_identifier",
+                    )
+                walk(c.get("components", []))
+
+        walk(components)
+        result = {
+            "packages": packages,
+            "summary": dict(collections.Counter(r["status"] for r in packages)),
+            "inventory_status": "provided" if packages else "empty",
+        }
+        return result
+
     def close(self):
         self.db.close()
 
@@ -594,78 +746,13 @@ if __name__ == "__main__":
     elif args.command == "vendor":
         result = db.vendor(args.product, args.edition, args.release)
     else:
-        data = json.loads(pathlib.Path(args.file).read_text())
-        components = data.get(
-            "artifacts", data.get("components", data.get("packages", []))
+        result = db.sbom(
+            json.loads(pathlib.Path(args.file).read_text()), args.scope, args.distro
         )
-        packages = []
-
-        def walk(components):
-            for c in components:
-                raw = c.get("purl")
-                if not raw:
-                    raw = next(
-                        (
-                            r.get("referenceLocator")
-                            for r in c.get("externalRefs", [])
-                            if r.get("referenceType") == "purl"
-                        ),
-                        None,
-                    )
-                if raw:
-                    version = c.get("version", c.get("versionInfo"))
-                    if version and not parse_purl(raw)["version"]:
-                        body, sep, query = raw.partition("?")
-                        body, hashsep, fragment = body.partition("#")
-                        raw = (
-                            body
-                            + "@"
-                            + version
-                            + (sep + query if sep else "")
-                            + (hashsep + fragment if hashsep else "")
-                        )
-                    packages.append(db.package(raw, args.scope, args.distro))
-                elif c.get("cpe") or c.get("cpes"):
-                    candidates = [c["cpe"]] if c.get("cpe") else c["cpes"]
-                    results = [
-                        db.cpe(raw, c.get("version", c.get("versionInfo")))
-                        for raw in candidates
-                    ]
-                    known = [r for r in results if r["status"] != "unknown"]
-                    if (
-                        known
-                        and len({(r.get("slug"), r["status"]) for r in known}) == 1
-                        and all(r["status"] != "unknown" for r in results)
-                    ):
-                        packages.append(known[0])
-                    else:
-                        packages.append(
-                            {
-                                "name": c.get("name"),
-                                "status": "unknown",
-                                "coverage": "cpe_context_requires_review",
-                                "cpe_evidence": results,
-                            }
-                        )
-                elif c.get("name"):
-                    packages.append(
-                        {
-                            "name": c["name"],
-                            "status": "unknown",
-                            "coverage": "missing_purl",
-                        }
-                    )
-                walk(c.get("components", []))
-
-        walk(components)
-        result = {
-            "packages": packages,
-            "summary": dict(collections.Counter(r["status"] for r in packages)),
-        }
     print(json.dumps(result, indent=2))
     db.close()
     statuses = [r.get("status", "unknown") for r in result.get("packages", [result])]
-    if args.strict_unknown and "unknown" in statuses:
+    if args.strict_unknown and ("unknown" in statuses or not statuses):
         raise SystemExit(2)
     if args.fail_on_eol and "eol" in statuses:
         raise SystemExit(1)

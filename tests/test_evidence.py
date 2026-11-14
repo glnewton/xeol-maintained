@@ -129,6 +129,61 @@ class RangeTests(unittest.TestCase):
 
 
 class ScopedQueryTests(unittest.TestCase):
+    def test_sbom_version_conflicts_and_malformed_components_are_unknown(self):
+        db = Database(self.path, now=NOW)
+        result = db.sbom(
+            {
+                "components": [
+                    {
+                        "name": "lucene",
+                        "purl": "pkg:maven/org.apache.lucene/lucene-core@8.11.0",
+                        "version": "9.0.0",
+                    },
+                    {"name": "bad", "purl": "not a PURL"},
+                    None,
+                ]
+            }
+        )
+        self.assertEqual(result["summary"], {"unknown": 3})
+        self.assertEqual(result["packages"][0]["coverage"], "conflicting_version")
+        db.close()
+
+    def test_spdx_and_syft_cpe_only_components(self):
+        db = Database(self.path, now=NOW)
+        spdx = db.sbom(
+            {
+                "packages": [
+                    {
+                        "name": "lucene",
+                        "versionInfo": "8.11.0",
+                        "externalRefs": [
+                            {
+                                "referenceType": "cpe23Type",
+                                "referenceLocator": "cpe:2.3:a:apache:lucene:8.11.0:*:*:*:*:*:*:*",
+                            }
+                        ],
+                    }
+                ]
+            }
+        )
+        syft = db.sbom(
+            {
+                "artifacts": [
+                    {
+                        "name": "lucene",
+                        "version": "8.11.0",
+                        "cpes": [
+                            {"cpe": "cpe:2.3:a:apache:lucene:8.11.0:*:*:*:*:*:*:*"}
+                        ],
+                    }
+                ]
+            }
+        )
+        self.assertEqual(spdx["summary"], {"eol": 1})
+        self.assertEqual(syft["summary"], {"eol": 1})
+        self.assertEqual(db.sbom({"components": []})["inventory_status"], "empty")
+        db.close()
+
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.path = pathlib.Path(self.temp.name) / "knowledge.db"

@@ -7,9 +7,32 @@ from unittest.mock import patch
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "src"))
 from refresh import run
 from release_evidence import archive
+from restore import extract, relative_path
 
 
 class ReleaseTests(unittest.TestCase):
+    def test_restore_rejects_traversal_links_and_duplicate_files(self):
+        import io
+        import tarfile
+
+        for name in ["../escape", "/absolute"]:
+            with self.assertRaises(ValueError):
+                relative_path(name)
+        for kinds in [[tarfile.SYMTYPE], [tarfile.REGTYPE, tarfile.REGTYPE]]:
+            with tempfile.TemporaryDirectory() as directory:
+                root = pathlib.Path(directory)
+                source = root / "bad.tar"
+                with tarfile.open(source, "w") as output:
+                    for kind in kinds:
+                        member = tarfile.TarInfo("payload")
+                        member.type = kind
+                        member.linkname = "outside"
+                        output.addfile(member, io.BytesIO())
+                destination = root / "out"
+                destination.mkdir()
+                with self.assertRaises(ValueError):
+                    extract(source, destination)
+
     def test_outside_output_is_rejected_before_fetching(self):
         with tempfile.TemporaryDirectory() as directory, patch(
             "refresh.baseline"
