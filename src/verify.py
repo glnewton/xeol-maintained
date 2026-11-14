@@ -1,15 +1,17 @@
 """Release gates for preservation, parsed evidence, scoped queries and the scanner."""
 
 import collections, hashlib, json, os, pathlib, sqlite3, subprocess
-from core import sha
+from core import sha, parse_purl
 from query import Database
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 
 
-def validate(release, base, sources, scanner=None):
+def validate(release, base, sources, scanner=None, require_scanner=False):
     release, base, sources = map(pathlib.Path, (release, base, sources))
     checks = {}
+    if require_scanner:
+        checks["scanner_required"] = scanner is not None
     dbpath = release / "1/xeol.db"
     db = sqlite3.connect(
         release / "knowledge.db" if (release / "knowledge.db").exists() else dbpath
@@ -168,6 +170,23 @@ def validate(release, base, sources, scanner=None):
             )
             > 0,
         ),
+        (
+            "Exact CPE resolves a policy without inventing a PURL",
+            lambda: q.cpe("cpe:2.3:a:apache:lucene:8.11.0:*:*:*:*:*:*:*")["status"]
+            == "eol",
+        ),
+        (
+            "CPE version conflict rejected",
+            lambda: q.cpe("cpe:/a:apache:lucene:8.11.0", "9.0.0")["status"]
+            == "unknown",
+        ),
+        (
+            "CPE edition constraints not discarded",
+            lambda: q.cpe("cpe:2.3:a:apache:lucene:8.11.0:*:enterprise:*:*:*:*:*")[
+                "status"
+            ]
+            == "unknown",
+        ),
     ]
     for name, fn in tests:
         try:
@@ -189,10 +208,15 @@ def validate(release, base, sources, scanner=None):
             XEOL_CHECK_FOR_APP_UPDATE="false",
             XEOL_API_KEY="",
         )
+        empty_config = testdir / "empty-config.yaml"
+        empty_config.write_text("{}\n")
 
-        def command(args, label):
+        def command(args, label, expected_exit=0):
+            prefix = [str(scanner), "--config", str(empty_config)]
+            if args[0] != "db":
+                prefix += ["--api-key", ""]
             r = subprocess.run(
-                [str(scanner)] + list(map(str, args)),
+                prefix + list(map(str, args)),
                 env=env,
                 capture_output=True,
                 text=True,
@@ -200,17 +224,13 @@ def validate(release, base, sources, scanner=None):
             )
             (testdir / (label + ".stdout")).write_text(r.stdout)
             (testdir / (label + ".stderr")).write_text(r.stderr)
-            if r.returncode:
+            if r.returncode != expected_exit:
                 raise RuntimeError(label + ": " + r.stderr)
             return r
 
         command(["db", "import", release / "xeol-db.tar.gz"], "import")
         command(["db", "status"], "status")
-        fixture = json.loads(
-            (
-                ROOT / "scanner/xeol/pkg/test-fixtures/syft-multiple-ecosystems.json"
-            ).read_text()
-        )
+        fixture = json.loads((ROOT / "examples/inventory.syft.json").read_text())
         cases = [
             ("Django", "2.2.0", "pkg:pypi/django", True),
             ("Caddy", "2.8.4", "pkg:golang/github.com/caddyserver/caddy/v2", False),
@@ -281,11 +301,93 @@ def validate(release, base, sources, scanner=None):
                 indent=2,
             )
         )
+        purls = testdir / "cases.purl"
+        purls.write_text("\n".join(p + "@" + v for n, v, p, w in cases) + "\n")
+
+        def identities(output):
+            return {
+                (p["identity"], p["version"])
+                for match in json.loads(output)["matches"]
+                for p in [parse_purl(match["artifact"]["purl"])]
+            }
+
+        expected = {
+            (parsed["identity"], parsed["version"])
+            for n, v, p, wanted in cases
+            if wanted
+            for parsed in [parse_purl(p + "@" + v)]
+        }
+        purl_result = command(
+            ["purl:" + str(purls), "-o", "json", "-q", "-l", "0d"], "purl-scan"
+        )
+        checks["purl_scanner_cases"] = identities(purl_result.stdout) == expected
+        fail_result = command(
+            [
+                "purl:" + str(purls),
+                "-o",
+                "json",
+                "-q",
+                "-l",
+                "0d",
+                "--fail-on-eol-found",
+            ],
+            "purl-eol-policy",
+            expected_exit=1,
+        )
+        checks["purl_eol_exit_policy"] = identities(fail_result.stdout) == expected
+        clear = testdir / "no-finding.purl"
+        clear.write_text("pkg:golang/github.com/caddyserver/caddy/v2@2.8.4\n")
+        clear_result = command(
+            [
+                "purl:" + str(clear),
+                "-o",
+                "json",
+                "-q",
+                "-l",
+                "0d",
+                "--fail-on-eol-found",
+            ],
+            "purl-no-finding",
+        )
+        checks["purl_no_finding_exit_policy"] = not identities(clear_result.stdout)
+        for label, text in [("empty", ""), ("invalid", "this is not a PURL\n")]:
+            bad = testdir / (label + ".purl")
+            bad.write_text(text)
+            error = command(
+                ["purl:" + str(bad), "-o", "json", "-q"],
+                "purl-" + label,
+                expected_exit=1,
+            )
+            checks["purl_" + label + "_error"] = "panic" not in error.stderr and bool(
+                error.stderr
+            )
+        upload = command(
+            ["purl:" + str(purls), "--api-key", "blocked-no-network-test", "-q"],
+            "purl-upload-rejected",
+            expected_exit=1,
+        )
+        checks["purl_upload_rejected"] = (
+            "PURL-only scans cannot be uploaded" in upload.stderr
+            and "panic" not in upload.stderr
+        )
     result = {
         "passed": all(v is True for v in checks.values()),
         "checks": checks,
         "scoped_query_cases": results,
         "checked_at": __import__("core").now(),
+        "validation_level": "data-and-scanner" if scanner else "data-only",
+        "scanner_validation": {
+            "status": (
+                "passed"
+                if scanner and all(v is True for v in checks.values())
+                else ("failed" if scanner else "skipped")
+            ),
+            "reason": (
+                None
+                if scanner
+                else "No scanner executable was supplied; no CLI checks ran."
+            ),
+        },
     }
     (release / "validation.json").write_text(json.dumps(result, indent=2))
     return result
@@ -299,7 +401,8 @@ if __name__ == "__main__":
     p.add_argument("--base", required=True)
     p.add_argument("--sources", required=True)
     p.add_argument("--scanner")
+    p.add_argument("--require-scanner", action="store_true")
     a = p.parse_args()
-    r = validate(a.release, a.base, a.sources, a.scanner)
+    r = validate(a.release, a.base, a.sources, a.scanner, a.require_scanner)
     print(json.dumps(r, indent=2))
     raise SystemExit(0 if r["passed"] else 1)

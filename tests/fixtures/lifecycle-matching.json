@@ -1,0 +1,18 @@
+[
+  {"version":"1.2.3","cycles":["1","1.2"],"expected":"1.2"},
+  {"version":"1.2.3-rc1","cycles":["1","1.2"],"expected":null},
+  {"version":"1.2.3-rc1","cycles":["1","1.2.3-rc1"],"expected":"1.2.3-rc1"},
+  {"version":"1.21.6-r1","cycles":["1.21"],"expected":null},
+  {"version":"1.23.3-1~bullseye","cycles":["1.23"],"expected":null},
+  {"version":"2.0.4.RELEASE","cycles":["2","2.0","2.0.4"],"expected":"2.0.4"},
+  {"version":"2.5.3p105","cycles":["2.5"],"expected":"2.5"},
+  {"version":"5.0.20.5194","cycles":["5.0.20","5.0.20.5194"],"expected":"5.0.20.5194"},
+  {"version":"5.0.20.5194","cycles":["5.0.20"],"expected":"5.0.20"},
+  {"version":"2018.03","cycles":["2018.03"],"expected":"2018.03"},
+  {"version":"2018.03.1","cycles":["2018.3","2018.03"],"expected":"2018.03"},
+  {"version":"v1.2.3","cycles":["1.2"],"expected":"1.2"},
+  {"version":"1.2.3","cycles":["v1.2"],"expected":null},
+  {"version":"1.2.3","cycles":["~1.2"],"expected":"~1.2"},
+  {"version":"invalid","cycles":["1"],"expected":null},
+  {"version":"invalid","cycles":["invalid"],"expected":"invalid"}
+]

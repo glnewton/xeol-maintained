@@ -67,6 +67,37 @@ def name_key(name):
     return re.sub(r"[^a-z0-9]", "", name.lower().replace("®", "").replace("™", ""))
 
 
+def parse_cpe(raw):
+    """Accept exact simple product identities; reject unsupported CPE constraints."""
+    if raw.startswith("cpe:2.3:"):
+        fields = raw[8:].split(":")
+        maximum = 11
+    elif raw.startswith("cpe:/"):
+        fields = raw[5:].split(":")
+        maximum = 7
+    else:
+        raise ValueError("CPE must use cpe:2.3: or cpe:/ form")
+    if not 3 <= len(fields) <= maximum or fields[0] not in ["a", "o", "h"]:
+        raise ValueError("invalid CPE product identity")
+    if any(not re.fullmatch(r"[a-zA-Z0-9._-]+", s) for s in fields[1:3]):
+        raise ValueError(
+            "wildcard, encoded, or escaped vendor/product CPE forms require further evaluation"
+        )
+    if any(s not in ["", "*"] for s in fields[4:]):
+        raise ValueError(
+            "CPE update, edition, language, or target constraints require explicit policy evaluation"
+        )
+    version = fields[3] if len(fields) > 3 else None
+    if version in ["", "*", "-"]:
+        version = None
+    if version and (
+        "\\" in version or "%" in version or any(c.isspace() for c in version)
+    ):
+        raise ValueError("encoded or escaped CPE versions require further evaluation")
+    product = ":".join(fields[:3])
+    return {"identities": ["cpe:2.3:" + product, "cpe:/" + product], "version": version}
+
+
 def choose_cycle(version, cycles):
     exact = [r for r in cycles if r["release_cycle"] == version]
     if exact:

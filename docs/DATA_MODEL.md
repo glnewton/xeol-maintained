@@ -47,11 +47,11 @@ The query tool's project/package status can be `eol`, `supported`, or `unknown`.
 
 ## Time and provenance
 
-Record retrieval, source generation, publication, mirror packaging, build time, and EOL are different timestamps. Historical provenance uses the base packaging reference without asserting a true original publication date. Current lifecycle queries gate on source age; vendor/registry/distributor paths do not consistently apply the same gate. Source hashes identify bytes, not freshness or publisher authenticity.
+Record retrieval, source generation, publication, mirror packaging, build time, and EOL are different timestamps. Historical provenance uses the base packaging reference without asserting a true original publication date. Python evidence paths share five-day freshness checks: stale policy/advisory inputs do not yield current verdicts, and retained vendor/registry evidence carries explicit usability metadata. Source hashes identify bytes, not freshness or publisher authenticity.
 
 ## Advisory semantics
 
-OSV import keeps records that relate to identities in the project catalog, not every record in every bulk feed. `feed_coverage` records full feed counts and matched counts. Querying a package can yield candidates without proving its version is affected. Explicitly listed versions can be identified; full ecosystem range evaluation is open work. Withdrawn advisories are excluded by the query path.
+OSV import keeps records that relate to identities in the project catalog, not every record in every bulk feed. `feed_coverage` records full feed counts and matched counts. Querying a package can yield candidates without proving its version is affected. Explicit versions and declared SEMVER ranges are evaluated with age checks. ECOSYSTEM/GIT ordering, finite limit constraints and unsupported version forms remain unassessed; full ecosystem evaluation is open work. Withdrawn advisories are excluded by the query path.
 
 Debian uses `dpkg --compare-versions` for relevant version comparisons, including epochs and Debian revisions. Ubuntu OVAL package links locate potentially relevant definitions; the full boolean criteria, release/architecture, and entitlement evaluation is not implemented. The old `vulns` table is preserved historical data and must not be described as a fresh OSV assessment.
 

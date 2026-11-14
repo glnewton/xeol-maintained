@@ -8,7 +8,7 @@ permissions:
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -16,7 +16,7 @@ jobs:
           python-version: '3.12'
       - uses: actions/setup-go@v5
         with:
-          go-version: '1.22.12'
+          go-version: '1.27.4'
       - name: Build maintained scanner from pinned upstream
         run: scripts/build-scanner.sh
       - name: Check data adapters
@@ -36,3 +36,27 @@ jobs:
             releases/**/sources-manifest.json
             releases/**/osv-manifest.json
             releases/**/validation.json
+            releases/**/source-exceptions.json
+            releases/**/resource-backlog-summary.json
+            releases/**/*.csv
+            releases/**/validation/*.json
+            releases/**/validation/*.stdout
+            releases/**/validation/*.stderr
+            releases/**/build-context.json
+            releases/**/evidence-manifest.json
+            releases/**/release-evidence.tar.gz
+            releases/**/source-code.tar.gz
+            releases/**/RESTORE.txt
+      - name: Retain failure diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: failed-xeol-${{ github.run_id }}
+          retention-days: 14
+          if-no-files-found: warn
+          path: |
+            data/sources/**/manifest.json
+            data/sources/**/osv-manifest.json
+            releases/**/validation.json
+            releases/**/source-exceptions.json
+            releases/**/validation/*.stderr

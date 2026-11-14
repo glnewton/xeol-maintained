@@ -1,11 +1,14 @@
 """Offline lifecycle and advisory lookup with explicit scope, age and unknown states."""
 
 import argparse, collections, datetime, json, pathlib, re, sqlite3, subprocess
-from core import parse_purl, choose_cycle, name_key
+from core import parse_purl, parse_cpe, choose_cycle, name_key
+from freshness import evaluate as freshness
+from osv_ranges import assess
 
 
 class Database:
-    def __init__(self, path):
+    def __init__(self, path, now=None):
+        self.now = now or datetime.datetime.now(datetime.timezone.utc)
         self.db = sqlite3.connect(
             "file:" + str(pathlib.Path(path).resolve()) + "?mode=ro", uri=True
         )
@@ -32,18 +35,65 @@ class Database:
             except ValueError:
                 pass
 
+    def age(self, timestamp):
+        return freshness(timestamp, self.now)
+
+    def resource_age(self, name):
+        row = self.db.execute(
+            "select as_of from resources where name=?", (name,)
+        ).fetchone()
+        return self.age(row[0] if row else None)
+
+    def cpe(self, raw, version=None):
+        result = {
+            "cpe": raw,
+            "status": "unknown",
+            "scope": "explicitly declared CPE product; support contract not inferred",
+        }
+        try:
+            parsed = parse_cpe(raw)
+        except ValueError as error:
+            result.update(coverage="unsupported_cpe_context", reason=str(error))
+            return result
+        if version and parsed["version"] and version != parsed["version"]:
+            result.update(
+                coverage="conflicting_version",
+                reason="CPE and component versions disagree",
+            )
+            return result
+        version = version or parsed["version"]
+        owners = self.db.execute(
+            "select distinct p.slug from cpes c join current_products p on p.product_id=c.product_id where c.cpe in (?,?)",
+            parsed["identities"],
+        ).fetchall()
+        if len(owners) != 1 or not version:
+            result.update(
+                coverage="ambiguous" if len(owners) > 1 else "unmapped_or_unversioned",
+                reason="a unique current policy and explicit version are required",
+            )
+            return result
+        result.update(
+            self.product(owners[0][0], version),
+            coverage="current_cpe_mapping",
+            cpe=raw,
+            scope="explicitly declared CPE product; support contract not inferred",
+        )
+        return result
+
     def advisories(self, identity, version):
         rows = self.db.execute(
-            "select a.id,a.modified,a.withdrawn,a.payload from advisory_packages p join advisories a on a.id=p.advisory_id where p.identity=?",
+            "select a.id,a.modified,a.withdrawn,a.payload,a.source from advisory_packages p join advisories a on a.id=p.advisory_id where p.identity=?",
             (identity,),
         ).fetchall()
         exact = []
         candidate = []
+        range_matches = []
+        not_affected = []
         for row in rows:
             if row["withdrawn"]:
                 continue
             data = json.loads(row["payload"])
-            is_exact = False
+            outcomes = []
             for a in data.get("affected", []):
                 name = a.get("package", {}).get("name", "")
                 eco = a.get("package", {}).get("ecosystem")
@@ -65,18 +115,37 @@ class Database:
                     k = parse_purl("pkg:" + kind + "/" + name)["identity"]
                 except ValueError:
                     continue
-                if k == identity and version in a.get("versions", []):
-                    is_exact = True
+                if k == identity:
+                    outcomes.append(assess(version, a, eco))
             record = {
                 "id": row["id"],
                 "modified": row["modified"],
                 "aliases": data.get("aliases", []),
+                "freshness": self.resource_age(row["source"]),
             }
-            (exact if is_exact else candidate).append(record)
+            states = {state for state, _ in outcomes}
+            if not record["freshness"]["usable"]:
+                record["assessment_reason"] = (
+                    "source is stale, missing, or future-dated"
+                )
+                candidate.append(record)
+            elif "explicit" in states:
+                exact.append(record)
+            elif "affected" in states:
+                range_matches.append(record)
+            elif states == {"not_affected"}:
+                not_affected.append(record)
+            else:
+                record["assessment_reason"] = "; ".join(
+                    sorted({reason for _, reason in outcomes})
+                )
+                candidate.append(record)
         return {
             "explicit_version_matches": exact,
             "package_advisories_requiring_range_evaluation": candidate,
-            "note": "Candidates are package-level evidence, not confirmed affected versions. Withdrawn advisories are excluded.",
+            "semver_range_matches": range_matches,
+            "outside_evaluated_ranges": not_affected,
+            "note": "Explicit versions and declared SEMVER ranges are evaluated with source-age checks. ECOSYSTEM, GIT, unsupported limits and invalid versions remain candidates. Applicability is not exploitability or EOL; withdrawn advisories are excluded.",
         }
 
     def package(self, purl, scope="default", distro=None, advisories=True):
@@ -112,6 +181,7 @@ class Database:
                     json.loads(registry["payload"]),
                     source=registry["source"],
                     retrieved_at=registry["as_of"],
+                    freshness=self.age(registry["as_of"]),
                 )
         if not distro and p["qualifiers"].get("distro"):
             context = p["qualifiers"]["distro"]
@@ -175,16 +245,12 @@ class Database:
         else:
             m = maps[0]
             pid = m["product_id"]
-            source_time = datetime.datetime.fromisoformat(
-                m["as_of"].replace("Z", "+00:00")
-            )
             result.update(
                 coverage="current_mapping", source=m["source"], source_as_of=m["as_of"]
             )
-            if (
-                datetime.datetime.now(datetime.timezone.utc) - source_time
-            ).total_seconds() > 5 * 86400:
-                result["reason"] = "source exceeds five-day freshness limit"
+            result["freshness"] = self.age(m["as_of"])
+            if not result["freshness"]["usable"]:
+                result["reason"] = result["freshness"].get("reason")
             elif not p["version"]:
                 result["reason"] = "version is required"
             else:
@@ -272,11 +338,9 @@ class Database:
             result["reason"] = "no verified cycle for this version"
             return result
         result.update(cycle=cycle["release_cycle"], eol_date=cycle["eol"])
-        if (
-            datetime.datetime.now(datetime.timezone.utc)
-            - datetime.datetime.fromisoformat(r["as_of"].replace("Z", "+00:00"))
-        ).total_seconds() > 5 * 86400:
-            result["reason"] = "source exceeds five-day freshness limit"
+        result["freshness"] = self.age(r["as_of"])
+        if not result["freshness"]["usable"]:
+            result["reason"] = result["freshness"].get("reason")
             return result
         if cycle["eol_bool"] == 1:
             result["status"] = "eol"
@@ -331,10 +395,19 @@ class Database:
                     json.loads(r["payload"]),
                     source=r["source"],
                     source_retrieved_at=r["as_of"],
+                    freshness=self.age(r["as_of"]),
                 )
                 for r in rows
             ],
-            "coverage": "official_resource" if rows else "unknown",
+            "coverage": (
+                (
+                    "official_resource"
+                    if all(self.age(r["as_of"])["usable"] for r in rows)
+                    else "stale_or_undated_resource"
+                )
+                if rows
+                else "unknown"
+            ),
             "note": "Edition, service-pack and support-phase conditions remain explicit. Blank dates do not imply support.",
         }
 
@@ -358,6 +431,9 @@ class Database:
                 "support_status": "unknown",
                 "reason": "OVAL criteria and Ubuntu support eligibility require full evaluation; advisory candidates are not EOL evidence",
                 "advisory_candidates": [dict(r) for r in rows],
+                "freshness": {
+                    "source": self.resource_age("ubuntu/" + suite + "-oval.xml.bz2")
+                },
             }
         if family != "debian" or suite not in ["bookworm", "trixie"]:
             return {
@@ -382,12 +458,22 @@ class Database:
             "source_package": source,
             "support_status": "unknown",
             "support_evidence": [],
+            "freshness": {
+                "package_index": self.resource_age("debian/" + suite + "-packages.xz"),
+                "security_index": self.resource_age(
+                    "debian/" + suite + "-security-packages.xz"
+                ),
+            },
         }
         for r in self.db.execute(
             "select * from distro_support where suite=?", (suite,)
         ):
             if re.fullmatch(r["package_pattern"], source):
                 result["support_evidence"].append(dict(r))
+                if not self.age(r["as_of"])["usable"] or not all(
+                    v["usable"] for v in result["freshness"].values()
+                ):
+                    continue
                 if r["status"] == "ended" and p["version"]:
                     cmp = subprocess.run(
                         [
@@ -454,6 +540,10 @@ class Database:
                     }
                 )
             result["security_tracker_as_of"] = row["as_of"]
+            result["security_tracker_freshness"] = self.age(row["as_of"])
+            if not self.age(row["as_of"])["usable"]:
+                for advisory in cves:
+                    advisory["state"] = "unassessed_stale_source"
             result["advisories"] = cves
         return result
 
@@ -464,6 +554,8 @@ class Database:
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("--db", required=True)
+    p.add_argument("--fail-on-eol", action="store_true")
+    p.add_argument("--strict-unknown", action="store_true")
     sub = p.add_subparsers(dest="command", required=True)
     q = sub.add_parser("package")
     q.add_argument("purl")
@@ -473,6 +565,9 @@ if __name__ == "__main__":
     q = sub.add_parser("product")
     q.add_argument("name")
     q.add_argument("version")
+    q = sub.add_parser("cpe")
+    q.add_argument("identifier")
+    q.add_argument("--version")
     q = sub.add_parser("vendor")
     q.add_argument("product")
     q.add_argument("--edition")
@@ -481,13 +576,21 @@ if __name__ == "__main__":
     q.add_argument("file")
     q.add_argument("--scope", choices=["default", "upstream"], default="default")
     q.add_argument("--distro")
-    q.add_argument("--strict-unknown", action="store_true")
+    for command in sub.choices.values():
+        command.add_argument(
+            "--strict-unknown", action="store_true", default=argparse.SUPPRESS
+        )
+        command.add_argument(
+            "--fail-on-eol", action="store_true", default=argparse.SUPPRESS
+        )
     args = p.parse_args()
     db = Database(args.db)
     if args.command == "package":
         result = db.package(args.purl, args.scope, args.distro, not args.no_advisories)
     elif args.command == "product":
         result = db.product(args.name, args.version)
+    elif args.command == "cpe":
+        result = db.cpe(args.identifier, args.version)
     elif args.command == "vendor":
         result = db.vendor(args.product, args.edition, args.release)
     else:
@@ -522,6 +625,28 @@ if __name__ == "__main__":
                             + (hashsep + fragment if hashsep else "")
                         )
                     packages.append(db.package(raw, args.scope, args.distro))
+                elif c.get("cpe") or c.get("cpes"):
+                    candidates = [c["cpe"]] if c.get("cpe") else c["cpes"]
+                    results = [
+                        db.cpe(raw, c.get("version", c.get("versionInfo")))
+                        for raw in candidates
+                    ]
+                    known = [r for r in results if r["status"] != "unknown"]
+                    if (
+                        known
+                        and len({(r.get("slug"), r["status"]) for r in known}) == 1
+                        and all(r["status"] != "unknown" for r in results)
+                    ):
+                        packages.append(known[0])
+                    else:
+                        packages.append(
+                            {
+                                "name": c.get("name"),
+                                "status": "unknown",
+                                "coverage": "cpe_context_requires_review",
+                                "cpe_evidence": results,
+                            }
+                        )
                 elif c.get("name"):
                     packages.append(
                         {
@@ -537,9 +662,10 @@ if __name__ == "__main__":
             "packages": packages,
             "summary": dict(collections.Counter(r["status"] for r in packages)),
         }
-        if args.strict_unknown and any(r["status"] == "unknown" for r in packages):
-            print(json.dumps(result, indent=2))
-            db.close()
-            raise SystemExit(2)
     print(json.dumps(result, indent=2))
     db.close()
+    statuses = [r.get("status", "unknown") for r in result.get("packages", [result])]
+    if args.strict_unknown and "unknown" in statuses:
+        raise SystemExit(2)
+    if args.fail_on_eol and "eol" in statuses:
+        raise SystemExit(1)

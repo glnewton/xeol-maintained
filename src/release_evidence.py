@@ -1,0 +1,176 @@
+"""Retain exact code, runtime, base and raw inputs needed to restore a release."""
+
+import datetime
+import gzip
+import json
+import pathlib
+import platform
+import shutil
+import os
+import sqlite3
+import subprocess
+import sys
+import tarfile
+
+from core import sha
+
+
+def git(root, *args):
+    return subprocess.check_output(
+        ["git", "-C", str(root), *args], text=True, stderr=subprocess.DEVNULL
+    ).strip()
+
+
+def archive(destination, entries):
+    with destination.open("wb") as raw, gzip.GzipFile(
+        filename="", fileobj=raw, mode="wb", mtime=0, compresslevel=6
+    ) as compressed, tarfile.open(fileobj=compressed, mode="w") as output:
+        for label, path in sorted(entries):
+            if (
+                path.is_symlink()
+                or pathlib.PurePosixPath(label).is_absolute()
+                or ".." in pathlib.PurePosixPath(label).parts
+            ):
+                raise ValueError(
+                    "evidence entry must be a regular file at a relative archive path"
+                )
+            info = tarfile.TarInfo(label)
+            info.size = path.stat().st_size
+            info.mode = 0o755 if path.stat().st_mode & 0o111 else 0o644
+            info.mtime = 0
+            with path.open("rb") as stream:
+                output.addfile(info, stream)
+
+
+def retain(root, sources, release, scanner=None):
+    root, sources, release = map(
+        lambda p: pathlib.Path(p).resolve(), (root, sources, release)
+    )
+    revision = None
+    if (root / ".git").exists():
+        revision = git(root, "rev-parse", "HEAD")
+        if git(root, "status", "--porcelain", "--untracked-files=normal"):
+            raise ValueError(
+                "Commit code changes before creating a release evidence bundle"
+            )
+        files = [root / name for name in git(root, "ls-files").splitlines()]
+    else:
+        files = [
+            p
+            for p in root.iterdir()
+            if p.is_file()
+            and p.name
+            in [
+                "LICENSE",
+                "NOTICE.txt",
+                "README.md",
+                "CONTRIBUTING.md",
+                "scanner.patch",
+                "historical-target.json",
+                ".gitignore",
+            ]
+        ]
+        for directory in [
+            "src",
+            "scripts",
+            "tests",
+            "examples",
+            "docs",
+            "licenses",
+            ".github",
+        ]:
+            files.extend(
+                p
+                for p in (root / directory).rglob("*")
+                if p.is_file() and "__pycache__" not in p.parts and p.suffix != ".pyc"
+            )
+    code = release / "source-code.tar.gz"
+    archive(code, [("xeol-maintained/" + str(p.relative_to(root)), p) for p in files])
+    baseline = root / "data/base/baseline.tar.gz"
+    expected = json.loads((root / "historical-target.json").read_text())[
+        "actual_foundation"
+    ]["archive_sha256"]
+    if sha(baseline) != expected:
+        raise ValueError("retained original base archive is missing or has changed")
+    inputs = [("data/base/baseline.tar.gz", baseline)]
+    inputs.extend(
+        ("data/sources/" + sources.name + "/" + str(p.relative_to(sources)), p)
+        for p in sources.rglob("*")
+        if p.is_file()
+    )
+    inputs.append(("source-code.tar.gz", code))
+    if scanner:
+        inputs.append(("bin/xeol", pathlib.Path(scanner).resolve()))
+    context = {
+        "recorded_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        "source_revision": revision,
+        "source_code_sha256": sha(code),
+        "python": sys.version,
+        "sqlite": sqlite3.sqlite_version,
+        "platform": platform.platform(),
+        "scanner_upstream_commit": "ff0412908debe70980a59dd89faf86c9d403b6c8",
+        "scanner_patch_sha256": sha(root / "scanner.patch"),
+        "scanner_binary_sha256": sha(scanner) if scanner else None,
+        "source_snapshot": sources.name,
+        "code_files": {str(p.relative_to(root)): sha(p) for p in files},
+        "input_files": {
+            label: {"sha256": sha(p), "bytes": p.stat().st_size}
+            for label, p in sorted(inputs)
+        },
+        "note": "Hashes record exact retained bytes, not publisher signatures. Rebuilding with a different runtime can change output bytes.",
+    }
+    compiler = os.environ.get("GO_BIN") or (
+        str(root / "toolchain/go1.27.4/go/bin/go")
+        if (root / "toolchain/go1.27.4/go/bin/go").exists()
+        else shutil.which("go")
+    )
+    if scanner and compiler:
+        context["scanner_go_build_info"] = subprocess.check_output(
+            [compiler, "version", "-m", str(scanner)], text=True
+        )
+    context_path = release / "build-context.json"
+    context_path.write_text(json.dumps(context, indent=2) + "\n")
+    inputs.append(("build-context.json", context_path))
+    recipe = release / "RESTORE.txt"
+    recipe.write_text(
+        "Extract this evidence archive into an empty directory.\n"
+        "Extract source-code.tar.gz with --strip-components=1 into that directory.\n"
+        "Verify every build-context.json input_files and code_files hash before use.\n"
+        "Restore data/base/xeol.db from the retained verified baseline.tar.gz using\n"
+        "docs/OPERATIONS.md. No remote source download is needed.\n"
+        "The optional bin/xeol is a Linux amd64 convenience build; rebuild for other platforms.\n"
+        "Run Python 3.12 with the recorded SQLite runtime for byte comparison:\n"
+        "  python src/refresh.py --sources data/sources/"
+        + sources.name
+        + ' --out "$PWD/releases/restored"\n'
+        "Use --data-only if intentionally omitting the scanner; validation records the skip.\n"
+        "Original compressed databases, summaries and validation are distributed alongside\n"
+        "this evidence archive. Compare their hashes after restoring.\n"
+    )
+    inputs.append(("RESTORE.txt", recipe))
+    destination = release / "release-evidence.tar.gz"
+    archive(destination, inputs)
+    return {
+        "file": destination.name,
+        "sha256": sha(destination),
+        "bytes": destination.stat().st_size,
+        "build_context_sha256": sha(context_path),
+    }
+
+
+if __name__ == "__main__":
+    import argparse
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--root", type=pathlib.Path, default=pathlib.Path(__file__).resolve().parents[1]
+    )
+    parser.add_argument("--sources", type=pathlib.Path, required=True)
+    parser.add_argument("--release", type=pathlib.Path, required=True)
+    parser.add_argument("--scanner", type=pathlib.Path)
+    args = parser.parse_args()
+    result = retain(args.root, args.sources, args.release, args.scanner)
+    (args.release / "evidence-manifest.json").write_text(
+        json.dumps(result, indent=2) + "\n"
+    )
+    print(json.dumps(result, indent=2))

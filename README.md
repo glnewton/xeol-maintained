@@ -12,6 +12,7 @@ Build and investigate a Xeol-compatible end-of-life database from a verified his
 | Query a release, build the scanner, or rebuild data | [Getting started](docs/GETTING_STARTED.md) |
 | Understand unresolved discrepancies | [Known issues and acceptance criteria](docs/KNOWN_ISSUES.md) |
 | Compare the maintained data with the recovered July database | [Measured database and scanner comparison](docs/COMPARISON.md) |
+| See current gap-closing work | [November 14 research and robustness update](docs/RESEARCH_PROGRESS.md) |
 | Understand the pipeline and matching rules | [Architecture](docs/ARCHITECTURE.md), [data model](docs/DATA_MODEL.md) |
 | Try small public inputs | [Examples](examples/README.md) |
 | Add a source or verify an artifact mapping | [Sources and evidence requirements](docs/DATA_SOURCES.md) |
@@ -60,18 +61,20 @@ The validated snapshot adds **489 current project policies**, **4,263 vendor res
 
 The resource backlog includes **83,599 historical entries with no established lifecycle policy**. Even the original 90,823-product catalog had only 81 products with both PURLs and release cycles. Raw database row counts substantially overstate useful scanning coverage. The dated [evidence snapshot](docs/evidence/2026-11-13/README.md) explains the denominators and retains machine-readable results.
 
-The last full verification passed eight Python tests, targeted Go packages, 13 scanner cases, and 11 scoped query cases. Two builds from the same retained inputs and runtime produced identical database and compressed-artifact hashes. This does not establish complete correctness or reproducibility across different Python/SQLite versions.
+The November 13 verification passed eight Python tests, targeted Go packages, 13 scanner cases, and 11 scoped query cases. Two builds from the same retained inputs and runtime produced identical database and compressed-artifact hashes. This does not establish complete correctness or reproducibility across different Python/SQLite versions.
 
 ## Limits contributors should know
 
 - Historical data remains historical. The scanner's global database age is deliberately conservative; currentness is tracked by source and record.
 - Package identity, upstream lifecycle, distributor support, vendor edition, registry deprecation, and vulnerability applicability are separate questions.
 - OSV ranges and Ubuntu OVAL criteria are retained, but full applicability evaluation is incomplete. Legacy scanner vulnerability counts are historical.
-- The Python query tool and Go scanner have different version-matching behavior. A scanner report with no finding does not establish support.
-- The inherited direct PURL-file CLI path crashes; the documented Go example uses the working Syft SBOM path. [XEOL-013](docs/KNOWN_ISSUES.md#xeol-013-direct-purl-scans-crash-the-inherited-cli) records the reproduction.
+- The maintained engines share a conservative version-selection contract; a scanner report with no finding still does not establish support.
+- Direct PURL-file scans are fixed in the November 14 scanner patch, with regression checks and explicit rejection of package-only uploads.
 - The prepared refresh workflow is not an active hosted service. No remote repository, public download endpoint, or scheduled deployment has been created by this project.
 
 See the [issue register](docs/KNOWN_ISSUES.md) for evidence, priorities, and completion criteria. Contributions that close one well-defined gap are welcome; [CONTRIBUTING.md](CONTRIBUTING.md) explains how to make them reviewable.
+
+The [November 14 update](docs/RESEARCH_PROGRESS.md) adds CPE-only policy queries, five-day freshness checks across evidence families, declared OSV SEMVER range evaluation, bounded collection retries, explicit scanner-validation levels and complete rebuild-input retention. The scanner is tested with SHA-verified Go 1.27.4. These changes have 24 Python unit tests plus targeted Go and CLI checks; the dated November 13 measurements above remain the original baseline.
 
 ## License and attribution
 

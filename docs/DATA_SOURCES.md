@@ -31,7 +31,7 @@ The sought September 2, 2026 database is still unrecovered. A reported build tim
 
 ## Collection and manifests
 
-The collector uses six workers with at most two requests to a host, 35-second request timeouts, and bounded response sizes. Ordinary resources default to 20 MiB; bulk feeds and selected files have explicit larger limits. It retains download errors rather than manufacturing replacement facts. It does not yet implement generalized retries or `Retry-After` coordination.
+The collector uses six workers with at most two requests to a host, 35-second request timeouts, and bounded response sizes. Ordinary resources default to 20 MiB; bulk feeds and selected files have explicit larger limits. It retains download errors rather than manufacturing replacement facts. It retries transient HTTP/network failures up to three times with shared host cooldown and bounded backoff. `Retry-After` delays above 30 seconds are recorded as a deferred failure rather than retried early.
 
 Each retained source snapshot has `manifest.json`; OSV coverage also has `osv-manifest.json`. The builder checks the recorded SHA-256 for used files and enforces a required-source list. Some requests marked optional during collection become necessary to a complete configured build. A manifest's `required` flag alone is not the full release gate; inspect the required list in `src/build.py` and validation results.
 
@@ -50,4 +50,4 @@ For a date dispute, quote both sources and record their precision and applicable
 
 ## Terms and redistribution
 
-See [NOTICE.txt](../NOTICE.txt). Upstream Xeol code is Apache-2.0; third-party data and documents retain their own terms. This project has not completed a source-by-source redistribution audit. Before publishing a bulk evidence bundle, record applicable licenses/terms, attribution, and any redistribution restrictions for each source family. Hashes and public HTTP access do not establish permission to relicense or redistribute a document.
+See [NOTICE.txt](../NOTICE.txt). Upstream Xeol code is Apache-2.0; third-party data and documents retain their own terms. The [terms inventory](DATA_TERMS.md) records confirmed endoflife.date MIT attribution and unresolved source families; the source-by-source redistribution audit is not complete. Before publishing a bulk evidence bundle, record applicable licenses/terms, attribution, and any redistribution restrictions for each source family. Hashes and public HTTP access do not establish permission to relicense or redistribute a document.

@@ -2,7 +2,7 @@
 
 All commands assume your shell is in the repository root. Use Bash on Linux for the scanner build and shell examples. The Python code uses only the standard library. Python 3.12.14 and SQLite 3.53.1 were used for the recorded November 13 build; the workflow selects Python 3.12, whose bundled SQLite version may differ.
 
-The tested scanner toolchain is Git plus Go 1.22.12. The Debian context evaluator also invokes the system `dpkg --compare-versions`. Docker and a HeroDevs account are not required for building data, querying SBOMs, or running the Python checks. Image scanning may require a compatible image source; see `bin/xeol --help` after building.
+The current tested scanner toolchain is Git plus Go 1.27.4; the original November 13 build used Go 1.22.12. The Debian context evaluator also invokes the system `dpkg --compare-versions`. Docker and a HeroDevs account are not required for building data, querying SBOMs, or running the Python checks. Image scanning may require a compatible image source; see `bin/xeol --help` after building.
 
 ## Source-only setup
 
@@ -49,12 +49,12 @@ The exclusive `xb` mode prevents overwriting an existing database. To repeat a q
 
 The query tool returns JSON. Package/product lifecycle states are `eol`, `supported`, or `unknown`; coverage and reason explain what evidence was available. An explicit source statement that a cycle is not EOL may yield `supported` without a deadline. An absent date by itself does not establish support.
 
-- A successful package, product, or vendor command normally exits **0**, including when it reports EOL or unknown. There is no general Python `--fail-on-eol` option.
-- SBOM queries with `--strict-unknown` exit **2** when at least one component is unknown. They still print the JSON report. This is expected for the example inventory, which includes an unresolved ZIO identity.
+- By default, successful query commands exit **0** even for EOL/unknown. Add `--fail-on-eol` to exit **1** on EOL, or `--strict-unknown` to exit **2** on unknown. Both options work before or after the subcommand; unknown takes precedence when both apply.
+- Queries with `--strict-unknown` exit **2** when at least one component is unknown. They still print the JSON report. This is expected for the example inventory, which includes an unresolved ZIO identity.
 - Invalid input, missing files, and other execution errors can exit nonzero independently of those policy results.
 - `--db` must refer to `knowledge.db`. The compact export is rejected because required evidence tables were deliberately removed.
 
-The package/product lifecycle paths enforce a five-day source freshness limit. Vendor, registry, and distributor paths expose timestamps but do not uniformly enforce that gate. Inspect freshness for each result; do not infer a universal freshness guarantee.
+The Python query paths share a five-day freshness policy. Stale/missing/future lifecycle and advisory evidence cannot produce a current verdict; registry/vendor rows retain their evidence with `freshness.usable=false`, and stale distributor policy cannot establish support. This does not make a legacy Go report equivalent to the Python evidence interface.
 
 Distributor example, requiring `dpkg` on the machine running the query:
 
@@ -94,13 +94,13 @@ The age override is necessary for this **mixed-age research database**: metadata
 
 The Go scanner defaults to a one-year lookahead; `-l 0d` selects EOL through today. Its `--fail-on-eol-found` flag exits 1 on a finding. A report with no finding can mean supported, unmapped, withheld, or unmatched version. Use the Python query for an explicit unknown state and scoped evidence. The scanner's `--show-vuln-count` uses retained historical rows, not the current OSV evidence database.
 
-Use the tested `sbom:` input path for this example. The inherited CLI's direct `purl:` mode currently crashes when it dereferences an absent SBOM; the [known-issues register](KNOWN_ISSUES.md#xeol-013-direct-purl-scans-crash-the-inherited-cli) retains a reproduction. The Python query also accepts CycloneDX and SPDX inventories; that does not establish identical input support in the pinned Go CLI.
+Both `sbom:` and `purl:` input paths work in the maintained November 14 scanner. For example, `bin/xeol purl:examples/packages.purl -o json -l 0d`. Package-only uploads with an API key are explicitly rejected before network access; the [resolved issue](KNOWN_ISSUES.md#xeol-013-direct-purl-scans-crash-the-inherited-cli) retains the history. The Python query also accepts CycloneDX and SPDX inventories; that does not establish identical input support in the pinned Go CLI.
 
 ## Fetch and build current data
 
-Allow network access and enough local disk for both inputs and outputs. The recorded source snapshot is about 620 MiB, the complete release directory about 1.5 GiB, and the Go toolchain, modules, compiler cache, and temporary database copies add more. Reserve **at least 6 GiB free**, preferably more when retaining multiple releases. Exact usage and duration grow with upstream feeds; the workflow's 45-minute timeout is a limit, not a completion guarantee.
+Allow network access and enough local disk for both inputs and outputs. The recorded source snapshot is about 620 MiB, the complete release directory about 1.5 GiB, and the Go toolchain, modules, compiler cache, and temporary database copies add more. Reserve **at least 6 GiB free**, preferably more when retaining multiple releases. Exact usage and duration grow with upstream feeds; the workflow's 60-minute timeout is a limit, not a completion guarantee.
 
-For full scanner validation, build the scanner first. A Python-only build can omit it, but then does not run the scanner cases.
+For full scanner validation, build the scanner first. To allow a build without it, select `python src/refresh.py --data-only`; the validation report explicitly records the skip.
 
 ```bash
 scripts/build-scanner.sh
@@ -135,6 +135,6 @@ python src/refresh.py --sources data/sources/2026-11-13 \
   --out "$PWD/releases/local-rebuild"
 ```
 
-Choose a previously unused output directory **inside the repository root**; custom `--out` paths outside `--root` are not supported by local pointer generation. A reused output is rejected. Without `data/base/xeol.db`, `refresh.py` attempts a network download even if a base archive is already on disk. Restore the verified base first for an offline run. Scanner tests additionally need the built binary and its upstream checkout/fixture; the binary alone is insufficient for those tests.
+Choose a previously unused output directory **inside the repository root**; custom `--out` paths outside `--root` are not supported by local pointer generation. A reused output is rejected. Without `data/base/xeol.db`, `refresh.py` attempts a network download even if a base archive is already on disk. Restore the verified base first for an offline run. CLI validation now uses the project's included public Syft fixture and a built binary; it no longer requires the upstream checkout. Building the binary still needs the pinned source.
 
 Exact output-byte equality is established only for retained inputs and the tested Python/SQLite runtime. New collection times, changed upstream data, runtime versions, or intentionally changed source code can change hashes. See [reproducibility](OPERATIONS.md#reproducibility).

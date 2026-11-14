@@ -6,6 +6,9 @@ https://github.com/xeol-io/xeol
 Lifecycle source: endoflife.date (source URL, retrieval time, payload hash and
 record evidence are retained). Historical foundation: hellonico/xeol-open-db
 July 23 mirror. Its packaging date does not establish source freshness.
+endoflife.date data is provided under the MIT License; its notice is retained in
+licenses/endoflife-date-MIT.txt. This does not determine the terms of the
+historical aggregate or the separate vendor/registry/advisory inputs.
 
 Additional sources: Microsoft Learn lifecycle export and .NET release metadata;
 Adobe product support matrix; Broadcom product-date and Symantec DLP advisories;

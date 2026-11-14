@@ -1,0 +1,137 @@
+{
+  "checked_at": "2026-11-14T06:34:17.775402+00:00",
+  "target_database_recovered": false,
+  "http_requests": [
+    {
+      "name": "mirror-listing-v1.json",
+      "url": "https://hellonico.github.io/xeol-open-db/xeol/databases/listing.json",
+      "required": false,
+      "retrieved_at": "2026-11-14T06:14:44.180485+00:00",
+      "attempts": [
+        {
+          "number": 1,
+          "error": "HTTP Error 404: Not Found",
+          "status": 404
+        }
+      ],
+      "status": 404,
+      "error": "HTTP Error 404: Not Found"
+    },
+    {
+      "name": "mirror-listing.json",
+      "url": "https://hellonico.github.io/xeol-open-db/listing.json",
+      "required": false,
+      "retrieved_at": "2026-11-14T06:14:44.179040+00:00",
+      "attempts": [
+        {
+          "number": 1,
+          "status": 200
+        }
+      ],
+      "status": 200,
+      "final_url": "https://hellonico.github.io/xeol-open-db/listing.json",
+      "content_type": "application/json; charset=utf-8",
+      "last_modified": "Thu, 23 Jul 2026 02:52:55 GMT",
+      "bytes": 309,
+      "sha256": "cc84e9558d2c108b221ef1bf8f666636b331506a06353daac62f6d8aa6386273",
+      "file": "mirror-listing.json"
+    },
+    {
+      "name": "official-listing.json",
+      "url": "https://data.xeol.io/xeol/databases/listing.json",
+      "required": false,
+      "retrieved_at": "2026-11-14T06:14:44.176936+00:00",
+      "attempts": [
+        {
+          "number": 1,
+          "error": "<urlopen error Tunnel connection failed: 403 Forbidden>",
+          "status": null,
+          "retry_delay_seconds": 1
+        },
+        {
+          "number": 2,
+          "error": "<urlopen error Tunnel connection failed: 403 Forbidden>",
+          "status": null,
+          "retry_delay_seconds": 2
+        },
+        {
+          "number": 3,
+          "error": "<urlopen error Tunnel connection failed: 403 Forbidden>",
+          "status": null
+        }
+      ],
+      "error": "<urlopen error Tunnel connection failed: 403 Forbidden>"
+    },
+    {
+      "name": "wayback-available.json",
+      "url": "https://archive.org/wayback/available?url=data.xeol.io%2Fxeol%2Fdatabases%2Flisting.json&timestamp=20260902",
+      "required": false,
+      "retrieved_at": "2026-11-14T06:14:44.177212+00:00",
+      "attempts": [
+        {
+          "number": 1,
+          "status": 200
+        }
+      ],
+      "status": 200,
+      "final_url": "https://archive.org/wayback/available?url=data.xeol.io%2Fxeol%2Fdatabases%2Flisting.json&timestamp=20260902",
+      "content_type": "application/json",
+      "last_modified": null,
+      "bytes": 102,
+      "sha256": "e09c7189f96f34a1cd790273894d76dec57e6b59463251384d1ac1c53a778ebe",
+      "file": "wayback-available.json"
+    },
+    {
+      "name": "wayback-cdx.json",
+      "url": "https://web.archive.org/cdx/search/cdx?url=data.xeol.io/xeol/databases/*&output=json&filter=statuscode:200&collapse=digest&from=2026&to=2026&limit=100",
+      "required": false,
+      "retrieved_at": "2026-11-14T06:14:44.178250+00:00",
+      "attempts": [
+        {
+          "number": 1,
+          "status": 200
+        }
+      ],
+      "status": 200,
+      "final_url": "https://web.archive.org/cdx/search/cdx?url=data.xeol.io/xeol/databases/*&output=json&filter=statuscode:200&collapse=digest&from=2026&to=2026&limit=100",
+      "content_type": "application/json",
+      "last_modified": null,
+      "bytes": 3,
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "file": "wayback-cdx.json"
+    }
+  ],
+  "mirror_source_files": {
+    "mirror-workflow.yml": {
+      "sha256": "bb7069cfdb24b058a214f0a64b5516e10667a0a5df8a2f2ea5fe21c85d8e37e5",
+      "bytes": 1079
+    },
+    "mirror-custom-rules.yaml": {
+      "sha256": "44f0279baccadc54640409e467d04f488832ec921d06e22a52640b58f4c5d4d3",
+      "bytes": 576
+    },
+    "mirror-main.go": {
+      "sha256": "789fd51264973a819959b8ed499fa8a1ac4c6a5623209909ada83b70f9387589",
+      "bytes": 8725
+    }
+  },
+  "github_search": {
+    "snapshot_filename_results": 0,
+    "repository_query_results": 0,
+    "queries": [
+      "xeol-db_v1_2026-09-02",
+      "xeol database"
+    ]
+  },
+  "primary_sources": [
+    "https://github.com/hellonico/xeol-open-db/blob/main/main.go",
+    "https://github.com/hellonico/xeol-open-db/blob/main/custom-rules.yaml",
+    "https://github.com/xeol-io/xeol/issues/607"
+  ],
+  "findings": [
+    "Mirror listing retains the pinned July archive only.",
+    "Queried Internet Archive listing availability and archive-pattern CDX searches returned no captures.",
+    "The mirror builder rewrites timestamps and injects static Terraform AWS provider dates.",
+    "No September database bytes were recovered."
+  ]
+}

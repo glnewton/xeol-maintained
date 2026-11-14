@@ -50,7 +50,7 @@ Python code uses the standard library and four-space indentation. Existing Pytho
 
 ## Scanner changes
 
-The ignored `scanner/` directory is a disposable upstream checkout, not a tracked submodule. `scripts/build-scanner.sh` checks out the pinned upstream commit, applies `scanner.patch`, runs targeted Go tests, and builds `bin/xeol`. Use Go 1.22.12 for the currently tested baseline:
+The ignored `scanner/` directory is a disposable upstream checkout, not a tracked submodule. `scripts/build-scanner.sh` checks out and verifies the pinned upstream commit, applies `scanner.patch`, runs targeted Go tests, and builds `bin/xeol`. Go 1.27.4 is the current tested toolchain; the November 13 baseline used Go 1.22.12:
 
 ```bash
 GO_BIN=/absolute/path/to/go scripts/build-scanner.sh
@@ -62,11 +62,11 @@ When editing the scanner, keep any new Go regression tests in the patch. Export 
 git -C scanner diff ff0412908debe70980a59dd89faf86c9d403b6c8 --binary > scanner.patch
 ```
 
-That command includes tracked-file changes. Add new intended scanner files to the scanner checkout's Git index first so they appear in the diff. Do not include build outputs or unrelated scanner edits. The build script checks whether the patch applies or is already applied; inspect `git -C scanner rev-parse HEAD` yourself when reusing a checkout, because it does not separately enforce the HEAD pin on an existing directory.
+That command includes tracked-file changes. Add new intended scanner files to the scanner checkout's Git index first so they appear in the diff. Do not include build outputs or unrelated scanner edits. The build script checks whether the patch applies or is already applied; it also rejects an unexpected checkout HEAD. Shared matching tests use the parent project's `tests/fixtures/lifecycle-matching.json`; keep the documented project layout.
 
 ## Review and validation
 
-The [PR template](.github/pull_request_template.md) asks for the problem, resulting behavior, evidence, validation, and open limits. State which checks actually ran. A data-only `validation.json` can pass while omitting `scanner_cases`; it must not be described as full scanner validation.
+The [PR template](.github/pull_request_template.md) asks for the problem, resulting behavior, evidence, validation, and open limits. State which checks actually ran. Validation records `validation_level` and `scanner_validation.status`. Full refresh requires the scanner unless explicitly run with `--data-only`. Older reports without these fields can omit scanner checks and must not be described as full validation.
 
 For a data change, rebuild into a **new** release directory, inspect the source exceptions, validation, provenance, and backlog delta, then compare affected positive and negative cases. Do not modify a published database by hand or overwrite the recovered base. See [operations](docs/OPERATIONS.md) for gate and promotion behavior.
 

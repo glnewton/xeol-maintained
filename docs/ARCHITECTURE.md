@@ -33,7 +33,9 @@ The base on disk is never edited. All original product, cycle, and historical vu
 | `src/refresh.py` | Base recovery, collection orchestration, release validation and local promotion |
 | `src/adapters.py` | Vendor tables, dates, distributor indexes, registry/OVAL parsing |
 | `src/build.py` | Base verification, identity overlays, historical quarantine, evidence imports |
-| `src/core.py` | Hashing, PURL identity parsing, conservative Python cycle selection |
+| `src/core.py` | Hashing, PURL/CPE parsing and conservative lifecycle cycle selection |
+| `src/freshness.py`, `src/osv_ranges.py` | Shared source-age policy and conservative declared SEMVER range evaluation |
+| `src/release_evidence.py` | Exact code/runtime/input retention and restoration archive |
 | `src/package_release.py` | Full/compact database split, deterministic compressed artifacts |
 | `src/verify.py` | Preservation, relationship, evidence, query and scanner gates |
 | `src/backlog.py` | Classify unresolved source and identity work |
@@ -59,7 +61,7 @@ The base on disk is never edited. All original product, cycle, and historical vu
 
 The patch targets Xeol v0.10.8 at `ff0412908debe70980a59dd89faf86c9d403b6c8`. It preserves Go path case and PURL qualifiers, handles scoped npm and PyPI/NuGet identity normalization, ignores supported zero dates and invalid cycle labels, selects specific cycles, treats date boundaries inclusively, and deduplicates without collapsing separate package identities.
 
-Those fixes improve matching but do not make the Go and Python engines equivalent. Python uses conservative numeric cycle matching; Go uses broader SemVer behavior and additional normalization. Missing Go findings cannot distinguish all the Python tool's unknown states. [XEOL-008](KNOWN_ISSUES.md#xeol-008-matching-and-cli-contracts-differ) tracks this discrepancy.
+The maintained engines now share conservative exact-label/numeric-prefix selection with a sixteen-case contract fixture. This aligns supported lifecycle forms but does not make their entire query/report interfaces equivalent. Missing Go findings cannot distinguish all the Python tool's unknown states. [XEOL-008](KNOWN_ISSUES.md#xeol-008-matching-and-cli-contracts-differ) tracks this discrepancy.
 
 ## Repository and generated files
 

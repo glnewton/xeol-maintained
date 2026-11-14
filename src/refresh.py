@@ -167,9 +167,19 @@ def baseline(root):
     return path
 
 
-def run(root, source=None, release=None):
-    root = pathlib.Path(root)
+def run(root, source=None, release=None, require_scanner=True):
+    root = pathlib.Path(root).resolve()
     stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H%M%SZ")
+    release = pathlib.Path(release).resolve() if release else root / "releases" / stamp
+    if not release.is_relative_to(root) or release == root:
+        raise ValueError("release output must be inside the project root")
+    if release.exists():
+        raise ValueError("release already exists")
+    scanner = root / "bin/xeol"
+    if require_scanner and not scanner.is_file():
+        raise ValueError(
+            "Build bin/xeol first, or explicitly select --data-only validation"
+        )
     base = baseline(root)
     if source:
         source = pathlib.Path(source)
@@ -192,7 +202,6 @@ def run(root, source=None, release=None):
             ]
         )
         c.save()
-    release = pathlib.Path(release) if release else root / "releases" / stamp
     summary = build(base, source, release)
     from package_release import package
 
@@ -203,11 +212,16 @@ def run(root, source=None, release=None):
         release,
         base,
         source,
-        root / "bin/xeol" if (root / "bin/xeol").exists() else None,
+        scanner if scanner.exists() else None,
+        require_scanner=require_scanner,
     )
     from backlog import analyze
 
     analyze(base, source, release)
+    from release_evidence import retain
+
+    evidence = retain(root, source, release, scanner if scanner.exists() else None)
+    (release / "evidence-manifest.json").write_text(json.dumps(evidence, indent=2))
     if not validation["passed"]:
         raise RuntimeError(
             "candidate validation failed; latest pointer was not changed"
@@ -218,6 +232,8 @@ def run(root, source=None, release=None):
         "source_generated_at": summary["source_generated_at"],
         "archive_sha256": sha(release / "xeol-db.tar.gz"),
         "validated": True,
+        "validation_level": validation["validation_level"],
+        "release_evidence_sha256": evidence["sha256"],
     }
     root.mkdir(exist_ok=True)
     temp = root / "latest.json.tmp"
@@ -231,5 +247,10 @@ if __name__ == "__main__":
     a.add_argument("--root", type=pathlib.Path, default=ROOT)
     a.add_argument("--sources", type=pathlib.Path)
     a.add_argument("--out", type=pathlib.Path)
+    a.add_argument(
+        "--data-only",
+        action="store_true",
+        help="Explicitly allow skipping scanner validation",
+    )
     v = a.parse_args()
-    print(json.dumps(run(v.root, v.sources, v.out), indent=2))
+    print(json.dumps(run(v.root, v.sources, v.out, not v.data_only), indent=2))

@@ -1,6 +1,6 @@
 # Known issues and remaining discrepancies
 
-This is the explicit issue register for the November 13, 2026 baseline. IDs below are documentation references, not existing hosted tickets. **Open** means the limit remains; **mitigated** means unsafe inference is blocked but the underlying coverage gap remains. P1 affects interpretation or trustworthy releases; P2 is important improvement work. Numbers are dated measurements, not promises about future feeds.
+This register starts with the November 13 baseline and includes November 14 implementation updates. See [research progress](RESEARCH_PROGRESS.md) for current implementation details. IDs below are documentation references, not existing hosted tickets. **Open** means the limit remains; **mitigated** means unsafe inference is blocked but the underlying coverage gap remains. P1 affects interpretation or trustworthy releases; P2 is important improvement work. Numbers are dated measurements, not promises about future feeds.
 
 | ID | State | Priority | Work |
 | --- | --- | --- | --- |
@@ -9,14 +9,14 @@ This is the explicit issue register for the November 13, 2026 baseline. IDs belo
 | [XEOL-003](#xeol-003-unsafe-historical-identities-withheld) | Mitigated | P1 | Resolve 156 withheld historical PURL rows |
 | [XEOL-004](#xeol-004-vendor-resources-need-contract-context) | Open | P1 | Apply vendor edition, phase and entitlement rules |
 | [XEOL-005](#xeol-005-distributor-context-is-partial) | Open | P1 | Complete distributor applicability/support evaluators |
-| [XEOL-006](#xeol-006-advisory-applicability-is-incomplete) | Open | P1 | Evaluate OSV ranges and replace historical scanner counts |
-| [XEOL-007](#xeol-007-freshness-gates-are-not-uniform) | Open | P1 | Define and enforce age by evidence type |
-| [XEOL-008](#xeol-008-matching-and-cli-contracts-differ) | Open | P1 | Align version semantics and explicit unknown handling |
-| [XEOL-009](#xeol-009-source-exceptions-and-feed-drift) | Open | P2 | Recover resources and harden collection/parsing |
-| [XEOL-010](#xeol-010-runtime-and-scanner-validation-limits) | Open | P2 | Modernize and broaden tested runtimes/scanner coverage |
-| [XEOL-011](#xeol-011-release-operation-and-evidence-retention) | Open | P1 | Establish hosted releases and preserve all rebuild inputs |
+| [XEOL-006](#xeol-006-advisory-applicability-is-incomplete) | Mitigated; work remains | P1 | Evaluate OSV ranges and replace historical scanner counts |
+| [XEOL-007](#xeol-007-freshness-gates-are-not-uniform) | Mitigated; work remains | P1 | Define and enforce age by evidence type |
+| [XEOL-008](#xeol-008-matching-and-cli-contracts-differ) | Mitigated; work remains | P1 | Align version semantics and explicit unknown handling |
+| [XEOL-009](#xeol-009-source-exceptions-and-feed-drift) | Mitigated; work remains | P2 | Recover resources and harden collection/parsing |
+| [XEOL-010](#xeol-010-runtime-and-scanner-validation-limits) | Mitigated; work remains | P2 | Modernize and broaden tested runtimes/scanner coverage |
+| [XEOL-011](#xeol-011-release-operation-and-evidence-retention) | Mitigated; work remains | P1 | Establish hosted releases and preserve all rebuild inputs |
 | [XEOL-012](#xeol-012-third-party-redistribution-review) | Open | P1 | Document source-by-source redistribution terms |
-| [XEOL-013](#xeol-013-direct-purl-scans-crash-the-inherited-cli) | Open; workaround documented | P1 | Fix direct PURL-file scanner input |
+| [XEOL-013](#xeol-013-direct-purl-scans-crash-the-inherited-cli) | Resolved November 14 | P1 | Fix direct PURL-file scanner input |
 
 ## XEOL-001 September database unrecovered
 
@@ -87,6 +87,8 @@ Other documented identity discrepancies include an Angular PURL containing a lit
 
 ## XEOL-006 Advisory applicability is incomplete
 
+**November 14 update:** Explicit versions and declared OSV SEMVER ranges now have source-age-aware applicability checks. Fixed/last-affected boundaries, multiple intervals, prerelease precedence, build metadata and withdrawal have regression tests. ECOSYSTEM/GIT ordering and finite limit constraints remain unassessed; legacy scanner vulnerability counts remain historical.
+
 **Evidence:** Eight bulk feeds produce 19,988 catalog-linked advisory records and 23,271 package/advisory links. Raw affected ranges are retained; the query excludes withdrawn advisories and can identify explicitly listed affected versions. It does not implement complete ecosystem-specific range semantics. The original 123,203 `vulns` rows remain unchanged.
 
 **Impact:** A package-level candidate is not a confirmed affected installed version, exploitability statement, or EOL fact. The scanner's legacy vulnerability count is historical even when the separate OSV snapshot is current.
@@ -94,6 +96,8 @@ Other documented identity discrepancies include an Angular PURL containing a lit
 **Acceptance:** Add ecosystem-specific range evaluation with introduced/fixed/last-affected boundaries, prerelease, aliases, withdrawal and version-format cases. Return candidate/unassessed when semantics cannot be evaluated. Either connect the scanner to that evaluated evidence or clearly replace its historical count behavior.
 
 ## XEOL-007 Freshness gates are not uniform
+
+**November 14 update:** All Python evidence families now use a shared five-day freshness policy. Stale/missing/future lifecycle and advisory evidence cannot produce current verdicts; vendor/registry evidence carries explicit usability metadata, and stale distributor evidence cannot establish support. The old evidence paragraph below describes the baseline. Global mixed-age Go metadata and the difference between lookup evidence and a contract verdict still need care.
 
 **Evidence:** Python package/product lifecycle queries enforce a five-day source age limit. Vendor, registry and distributor paths expose timestamps but do not all apply the same limit. Global scanner metadata intentionally keeps historical age. The November 13 source recheck was byte-identical to the built lifecycle API snapshot; it was not a recheck of every feed.
 
@@ -103,6 +107,8 @@ Other documented identity discrepancies include an Angular PURL containing a lit
 
 ## XEOL-008 Matching and CLI contracts differ
 
+**November 14 update:** Go/Python lifecycle selection now shares sixteen contract cases and conservative exact/numeric-prefix semantics; implicit prerelease and distro-revision matches are rejected. All Python query commands accept EOL/unknown policy exit flags. The Go report still conflates supported/unmapped/unknown no-findings, so complete reporting equivalence remains open. The paragraph below describes the original baseline.
+
 **Evidence:** Python chooses exact labels or conservative numeric-prefix cycles and rejects many prereleases. Go SemVer matching accepts a broader set and normalizes some Ruby/four-component versions. Python SBOM `--strict-unknown` exits 2 for unknowns; ordinary package/vendor/product commands exit 0 on successful execution even for EOL/unknown. Go has an EOL failure flag, but no-finding output conflates several states.
 
 **Impact:** The same package/version can produce different matching coverage in the two interfaces. Treating exit 0 or an empty scanner report as “supported” is incorrect. No complete all-ecosystem equivalence suite exists.
@@ -110,6 +116,8 @@ Other documented identity discrepancies include an Angular PURL containing a lit
 **Acceptance:** Define a shared behavior matrix by ecosystem/version/scope, retain differential fixtures, and implement or explicitly document each remaining divergence. Add an explicit policy interface for unknown/EOL failure modes without conflating execution errors with policy outcomes.
 
 ## XEOL-009 Source exceptions and feed drift
+
+**November 14 update:** Collection now retries transient failures with shared host cooldown and bounded Retry-After handling. The new collection has 586 successes and 14 errors/fallbacks, versus 584/18 at baseline. Unreachable policies, unsupported image context, layout drift and large metadata remain research work.
 
 **Evidence:** The [source exception file](evidence/2026-11-13/source-exceptions.json) records 18 failures/fallbacks: unreachable policy/image endpoints, superseded Debian/Red Hat paths, an invalid Grails coordinate, and npm next/renovate documents exceeding the bound with latest-only fallback. Earlier alternate Xeol/endoflife.ai endpoints also returned 403 in this environment; those failures do not establish that every other environment will fail.
 
@@ -119,6 +127,8 @@ Other documented identity discrepancies include an Angular PURL containing a lit
 
 ## XEOL-010 Runtime and scanner validation limits
 
+**November 14 update:** Scanner builds enforce the reused checkout HEAD pin and pass targeted tests on SHA-verified Go 1.27.4. Validation explicitly records scanner status and level, CLI tests use the project fixture rather than an upstream-only file, and full refresh requires a scanner unless --data-only is selected. There are now 24 Python tests, fourteen scoped queries, thirteen SBOM cases plus thirteen corresponding PURL cases and policy/error/upload checks. Full dependency/security review and broad integration coverage remain open; the paragraph below describes baseline limitations.
+
 **Evidence:** The maintained scanner pins v0.10.8 and was tested with Go 1.22.12. Only targeted upstream Go packages and 13 CLI cases were run; the full upstream test suite and a dependency/security audit were not completed. Python has eight focused tests and 11 data-dependent query cases. If no scanner binary exists, validation can pass without a `scanner_cases` check; that skip is not currently an explicit field. An existing scanner checkout's HEAD is not separately pinned by the build script.
 
 **Impact:** A green data-only report is not full scanner validation. Reusing a divergent checkout or modern runtime may have untested behavior. Code version `0.10.8-maintained.20261113` is not database age. Minimum row counts detect some regressions, not completeness.
@@ -126,6 +136,8 @@ Other documented identity discrepancies include an Angular PURL containing a lit
 **Acceptance:** Enforce/review the source pin for reused checkouts, report skipped gates explicitly, broaden meaningful integration tests and supported runtime coverage, and modernize dependencies/toolchain with documented compatibility. Do not represent these steps as already audited.
 
 ## XEOL-011 Release operation and evidence retention
+
+**November 14 update:** Full refresh now creates a checksummed restoration archive containing the verified base, complete raw source snapshot, exact code archive, code/input hashes, runtime/build context and optional scanner. The workflow retains it, CSVs and diagnostics; invalid output paths fail early. Hosted deployment, permanent storage and cross-runtime reproducibility remain open. Earlier baseline retention limits below describe the prior workflow.
 
 **Evidence:** The local full snapshot was byte-reproducible in two runs using the same Python/SQLite runtime and input bytes. Cross-runtime equality is unproven. The refresh workflow currently uploads compressed databases, summaries, manifests and validation, **but not the raw source snapshot, base archive, complete backlog CSVs or scanner binary**. Hashes alone cannot restore mutable remote inputs. The prepared schedule is not an established hosted service; no remote repository or public release publisher is configured.
 
@@ -142,6 +154,8 @@ Other documented identity discrepancies include an Angular PURL containing a lit
 **Acceptance:** Record license/terms URL, version/date, attribution and redistribution constraints per input family, resolve uncertain historical database terms, and distinguish a code release from a data/evidence release. Include appropriate attribution in distributed artifacts. Checksum files remain useful for integrity but are not signatures.
 
 ## XEOL-013 Direct PURL scans crash the inherited CLI
+
+**Resolved November 14:** The maintained CLI guards package-only context, rejects API upload before network access, and passes local PURL scans, EOL/no-finding exit checks, empty/invalid input checks and upload rejection tests. The following reproduction describes the old November 13 binary; it now succeeds with the maintained November 14 build.
 
 **Evidence:** Testing the contributor setup commands against the maintained binary reproduced a nil-pointer panic in upstream `cmd/xeol/cli/commands/root.go:192`. `pkg.Provide` returns packages with a nil SBOM for PURL input, and the CLI unconditionally reads `s.Source.Metadata`. Reproduce after the [documented import/environment setup](GETTING_STARTED.md#build-and-use-the-patched-scanner):
 

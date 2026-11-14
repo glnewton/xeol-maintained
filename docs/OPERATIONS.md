@@ -32,9 +32,9 @@ python src/backlog.py --base data/base/xeol.db \
   --source data/sources/2026-11-13 --release releases/review-candidate
 ```
 
-Build the scanner first so its upstream checkout/fixture exists. These individual commands do not update `latest.json`. Packaging is a one-time stage; running it again against an already packaged release is rejected. A failed build or validation can leave a candidate directory for diagnosis. Review or remove that directory deliberately before trying a new name; do not turn off base/hash validation.
+Build the scanner first; CLI validation uses the public fixture included in this project. These individual commands do not update `latest.json`. Packaging is a one-time stage; running it again against an already packaged release is rejected. A failed build or validation can leave a candidate directory for diagnosis. Review or remove that directory deliberately before trying a new name; do not turn off base/hash validation.
 
-For a data-only investigation, omit `--scanner` from `verify.py`, and report that limitation. A passing file without `checks.scanner_cases` did not run scanner integration checks. Do not publish that as a full scanner-validated release.
+For a data-only investigation, omit `--scanner` from `verify.py`; the report explicitly records the skip. Full refresh requires a scanner unless `--data-only` is selected. A passing file without `checks.scanner_cases` did not run scanner integration checks. Do not publish that as a full scanner-validated release.
 
 ## What to review
 
@@ -48,7 +48,7 @@ For a data-only investigation, omit `--scanner` from `verify.py`, and report tha
 | `resource-backlog.csv`, `backlog.csv`, `review-actions.csv` | Which gaps closed or grew? Did a label match get mistaken for a verified mapping? |
 | Full evidence database | Are provenance, precision, phases, quarantine and scoped query results preserved? |
 
-The validator checks preservation of original products/cycles/vulnerabilities and original PURL strings; reversible quarantine; active provenance; SQLite integrity and relationships; source-cycle agreement; hashes; conservative age; selected evidence volumes; 11 scoped queries; and, when enabled, 13 scanner cases. Dated expectations and numerical minima can require legitimate updates when policies or feeds change. Investigate and explain the source change rather than weakening checks to make a release pass.
+The validator checks preservation of original products/cycles/vulnerabilities and original PURL strings; reversible quarantine; active provenance; SQLite integrity and relationships; source-cycle agreement; hashes; conservative age; selected evidence volumes; 14 scoped queries; and, when enabled, 13 SBOM scanner cases, 13 corresponding PURL cases and policy/error/upload rejection checks. Dated expectations and numerical minima can require legitimate updates when policies or feeds change. Investigate and explain the source change rather than weakening checks to make a release pass.
 
 ## Promote or roll back a reviewed local release
 
@@ -144,6 +144,6 @@ To compare your own pair, use new output directories and retain the same code/ru
 
 `.github/workflows/checks.yml` runs source-only checks on pushes and PRs. `.github/workflows/refresh.yml` can be manually dispatched and has a daily `03:00 UTC` schedule after this code is installed in a GitHub repository with Actions enabled. Scheduled workflows use the default branch and follow GitHub's scheduling/availability rules. Local files do not create a repository or activate a hosted job.
 
-The refresh job installs Python 3.12 and Go 1.22.12, builds the scanner, runs Python tests, and performs a network refresh with a 45-minute job timeout. It uploads selected outputs as a 90-day Actions artifact; it does not publish GitHub Releases, a database listing, or a signed update endpoint.
+The refresh job installs Python 3.12 and Go 1.27.4, builds the scanner, runs Python tests, and performs a network refresh with a 60-minute job timeout. It uploads selected outputs as a 90-day Actions artifact; it does not publish GitHub Releases, a database listing, or a signed update endpoint.
 
-**Current retention discrepancy:** that workflow does not retain raw source snapshots, the base archive, full backlog CSVs, or the scanner binary. Configure durable storage for the complete handoff above before treating it as a reproducible public release pipeline. [XEOL-011](KNOWN_ISSUES.md#xeol-011-release-operation-and-evidence-retention) remains open. Keep the first hosted run manual, inspect its results, and then confirm scheduled runs and storage/retention actually work.
+**Retention update:** full refresh now creates `release-evidence.tar.gz` containing the verified base archive, complete raw snapshot, exact source archive, runtime/input hashes and optional scanner. The workflow retains it with backlog CSVs and diagnostics. `build-context.json` records the source revision and runtime; a dirty Git checkout is rejected for this release handoff. Configure durable storage beyond Actions retention before relying on it as a permanent public release pipeline. [XEOL-011](KNOWN_ISSUES.md#xeol-011-release-operation-and-evidence-retention) remains open. Keep the first hosted run manual, inspect its results, and then confirm scheduled runs and storage/retention actually work.

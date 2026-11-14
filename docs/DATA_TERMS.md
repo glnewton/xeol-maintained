@@ -1,0 +1,16 @@
+# Data terms and attribution inventory
+
+This inventory records identified evidence and unresolved redistribution questions. It does not grant one license to every collected document. Preserve source attribution with data artifacts.
+
+| Family | Evidence | Treatment |
+| --- | --- | --- |
+| Repository/scanner code | [Apache-2.0](../LICENSE), [NOTICE](../NOTICE.txt) | Retain license and upstream attribution |
+| endoflife.date data | Project [MIT license](https://github.com/endoflife-date/endoflife.date/blob/master/LICENSE), [maintainer data-license discussion](https://github.com/endoflife-date/endoflife.date/discussions/5254) | Notice included at [licenses/endoflife-date-MIT.txt](../licenses/endoflife-date-MIT.txt) |
+| Historical aggregate | Inspected [mirror repository](https://github.com/hellonico/xeol-open-db) metadata declares no license; its builder downloads an upstream aggregate and adds records | Preserve exact research bytes; public aggregate redistribution terms remain unresolved |
+| OSV ZIPs | Official [contributor/license inventory](https://google.github.io/osv.dev/data/) lists different licenses per source | Preserve advisory origins; do not label the combined feed Apache-2.0 or MIT |
+| Vendor documents | Original Microsoft, Adobe, Broadcom and Red Hat URLs/hashes in source manifests | Publisher-specific terms and redistribution scope still need recording |
+| Debian indexes, support files and tracker | Distinct archive, source-package and security-tracker materials | Preserve package/publisher attribution; assess each family separately |
+| Canonical OVAL | Original Canonical resources and Ubuntu-derived source context in the OSV inventory | Do not assume one license for all pages, feeds and entitlement policies |
+| Registry/repository metadata | Original registry/repository URL and payload hash | Metadata access does not relicense associated documents/code |
+
+Before public bulk data distribution, record exact terms URLs, dates/versions, attribution requirements and unresolved restrictions per family. A restoration archive includes raw third-party material; code-only packages exclude that bulk archive. [XEOL-012](KNOWN_ISSUES.md#xeol-012-third-party-redistribution-review) remains open for unresolved families.
