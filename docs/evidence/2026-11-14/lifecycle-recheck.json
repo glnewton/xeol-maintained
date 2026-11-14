@@ -1,0 +1,13 @@
+{
+  "checked_at": "2026-11-14T08:06:00.630988+00:00",
+  "url": "https://endoflife.date/api/v1/products/full/",
+  "generated_at": "2026-11-13T00:09:58+00:00",
+  "product_count": 489,
+  "headers": {
+    "date": "Sat, 14 Nov 2026 08:06:00 GMT",
+    "age": "12318",
+    "last-modified": null,
+    "etag": "\"4199d2b3628d89fcb0ef5154db6703f7-ssl\"",
+    "cache-control": "public,max-age=0,must-revalidate"
+  }
+}

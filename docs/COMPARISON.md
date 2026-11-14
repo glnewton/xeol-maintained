@@ -1,5 +1,7 @@
 # Recovered July snapshot versus maintained November release
 
+The [November 14 evidence](evidence/2026-11-14/README.md) repeats the database/scanner comparison for the hardened release. Core lifecycle/PURL coverage and the six changed scanner cases remain the same; advisory and Ubuntu/Debian evidence has refreshed. The detailed measurements below retain their original November 13 baseline.
+
 The maintained database is an additive reconstruction with revised package mappings and additional evidence, not a recovered copy of a later official Xeol release. This comparison measures the actual July mirror database against `releases/verified-2026-11-13`, using read-only SQL and the same maintained scanner binary on both datasets.
 
 The September 2 database remains unrecovered. Its reported fingerprint is a research lead, not bytes available for this comparison. July 23 is the recovered mirror's packaging date; it does not establish when every underlying record was last updated. [Historical target and foundation](../historical-target.json) documents both cases.

@@ -46,6 +46,8 @@ The bundle preserves the existing license and development history; it does not s
 
 ## Data handoff
 
+The current hardened release is `releases/hardened-2026-11-14`. Its [dated evidence](evidence/2026-11-14/README.md) records validation, hashes, a repeated July comparison and a passing clean-directory restoration. Supply its scanner archive (23 MiB), `knowledge.db.gz` (127 MiB), matching summaries/manifests/diagnostics and `release-evidence.tar.gz` (359 MiB). The evidence archive includes the base, raw snapshot, exact code, runtime context, scanner and matching audit reports. The optional current binary archive is `artifacts/xeol-maintained-linux-amd64-2026-11-14.tar.gz`; it includes Apache/MIT notices. Keep that dated binary distinct from the older baseline binary below.
+
 For the November 13 baseline, the already generated local set consists of:
 
 | Artifact | Approximate compressed size | Purpose |

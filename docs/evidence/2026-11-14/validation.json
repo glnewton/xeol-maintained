@@ -1,0 +1,51 @@
+{
+  "passed": true,
+  "checks": {
+    "scanner_required": true,
+    "all_base_products_rows_retained": true,
+    "all_base_cycles_rows_retained": true,
+    "all_base_vulns_rows_retained": true,
+    "all_historical_purl_strings_preserved": true,
+    "quarantined_rows_reversible": true,
+    "active_rows_have_provenance": true,
+    "integrity": true,
+    "logical_relationships": true,
+    "all_eight_advisory_feeds": true,
+    "vendor_export_not_empty": true,
+    "ubuntu_criteria_have_package_links": true,
+    "debian_binary_source_index": true,
+    "published_current_cycles_match_evidence": true,
+    "inner_checksum": true,
+    "historical_freshness_not_reset": true,
+    "scoped_query_cases": true,
+    "scanner_cases": true,
+    "purl_scanner_cases": true,
+    "purl_eol_exit_policy": true,
+    "purl_no_finding_exit_policy": true,
+    "purl_empty_error": true,
+    "purl_invalid_error": true,
+    "purl_upload_rejected": true
+  },
+  "scoped_query_cases": {
+    "Django current lifecycle": true,
+    "Caddy undated supported": true,
+    "ZIO contamination withheld": true,
+    "Laravel dependency not guessed": true,
+    "request deprecation remains a separate signal": true,
+    "Microsoft export retains extended phase": true,
+    "DLP companion dates not mixed": true,
+    "Debian package maps to actual source": true,
+    "Debian support exception applies": true,
+    "Conflicting distro context rejected": true,
+    "Ubuntu OVAL criteria linked to package": true,
+    "Exact CPE resolves a policy without inventing a PURL": true,
+    "CPE version conflict rejected": true,
+    "CPE edition constraints not discarded": true
+  },
+  "checked_at": "2026-11-14T08:07:06.552521+00:00",
+  "validation_level": "data-and-scanner",
+  "scanner_validation": {
+    "status": "passed",
+    "reason": null
+  }
+}

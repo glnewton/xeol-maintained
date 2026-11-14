@@ -19,6 +19,7 @@ Build and investigate a Xeol-compatible end-of-life database from a verified his
 | Refresh, validate, preserve evidence, or roll back | [Operations](docs/OPERATIONS.md) |
 | Share the code or prepare a data release | [Sharing and releases](docs/SHARING.md) |
 | Inspect the measured baseline and checksums | [November 13 evidence snapshot](docs/evidence/2026-11-13/README.md) |
+| Inspect the current release and restoration proof | [November 14 evidence snapshot](docs/evidence/2026-11-14/README.md) |
 
 Run these commands from the repository root with Python 3.12:
 
@@ -46,10 +47,10 @@ The compact database omits large advisory, vendor, registry, and distributor tab
 Example, after installing a release as described in the getting-started guide:
 
 ```bash
-python src/query.py --db releases/verified-2026-11-13/knowledge.db \
+python src/query.py --db releases/hardened-2026-11-14/knowledge.db \
   package 'pkg:pypi/django@4.2.0'
 
-python src/query.py --db releases/verified-2026-11-13/knowledge.db \
+python src/query.py --db releases/hardened-2026-11-14/knowledge.db \
   sbom examples/inventory.cdx.json --strict-unknown
 ```
 

@@ -5,8 +5,9 @@ https://github.com/xeol-io/xeol
 
 The scanner patch includes a maintained copy of github.com/blakesmith/ar at
 v0.0.0-20190502131153-809d4375e1fb, copyright 2013 Blake Smith, under the MIT
-License. Original terms are retained in scanner/third_party/ar/COPYING after
-applying the patch. Local malformed-header guards mitigate GO-2026-6905;
+License. Original terms are retained in licenses/blakesmith-ar-MIT.txt and
+scanner/third_party/ar/COPYING after applying the patch. Local malformed-header
+guards mitigate GO-2026-6905;
 there is no published upstream fixed version claimed by this project.
 
 Lifecycle source: endoflife.date (source URL, retrieval time, payload hash and
