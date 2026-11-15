@@ -605,7 +605,8 @@ class Database:
         if (
             source_query
             and self.db.execute(
-                "select 1 from distro_security where package=?", (package,)
+                "select 1 from distro_security where package=? union all select 1 from distro_packages where suite=? and source_package=? limit 1",
+                (package, suite, package),
             ).fetchone()
         ):
             sources = {package}

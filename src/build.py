@@ -123,6 +123,7 @@ CREATE TABLE vendor_bridges(legacy_id INTEGER,vendor TEXT,product TEXT,method TE
 CREATE TABLE distro_security(package TEXT PRIMARY KEY,payload TEXT,source TEXT,as_of TEXT);
 CREATE TABLE distro_support(suite TEXT,package_pattern TEXT,status TEXT,version TEXT,end_date TEXT,reason TEXT,source TEXT,as_of TEXT);
 CREATE TABLE distro_packages(suite TEXT,package TEXT,version TEXT,source_package TEXT,source_version TEXT,architecture TEXT,source TEXT,PRIMARY KEY(suite,package,version));
+CREATE INDEX distro_source ON distro_packages(suite,source_package);
 CREATE TABLE registry_resources(identity TEXT PRIMARY KEY,latest_version TEXT,payload TEXT,source TEXT,as_of TEXT);
 CREATE TABLE ubuntu_oval(suite TEXT,id TEXT,title TEXT,cves TEXT,criteria_xml TEXT,source TEXT,as_of TEXT,PRIMARY KEY(suite,id));
 CREATE TABLE ubuntu_oval_packages(suite TEXT,id TEXT,package TEXT,PRIMARY KEY(suite,id,package));

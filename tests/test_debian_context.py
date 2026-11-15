@@ -92,6 +92,23 @@ class DebianContextTests(unittest.TestCase):
         self.assertTrue(result["relationship_verified"])
         self.assertEqual(result["support_status"], "ended")
 
+    def test_source_index_can_establish_identity_without_any_advisory(self):
+        c = sqlite3.connect(self.path)
+        c.execute(
+            "insert into distro_packages values ('bookworm','sqv','1.3.0-3','rust-sequoia-sqv','1.3.0-3','amd64','index')"
+        )
+        c.execute(
+            "insert into distro_support values ('bookworm','rust-sequoia-sqv','supported',null,null,'explicit publisher exception','support',?)",
+            (NOW.isoformat(),),
+        )
+        c.commit()
+        c.close()
+        result = self.lookup("pkg:deb/debian/rust-sequoia-sqv@1.3.0-3?arch=source")
+        self.assertTrue(result["relationship_verified"])
+        self.assertEqual(result["source_package"], "rust-sequoia-sqv")
+        self.assertEqual(result["support_status"], "supported")
+        self.assertFalse(result["advisories"])
+
     def test_conflicting_purl_and_host_distribution_contexts_are_rejected(self):
         result = self.lookup(
             "pkg:deb/debian/example-bin@1.0+b1?arch=amd64&distro=debian-13"
