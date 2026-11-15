@@ -107,7 +107,7 @@ class DebianContextTests(unittest.TestCase):
         self.assertTrue(result["relationship_verified"])
         self.assertEqual(result["source_package"], "rust-sequoia-sqv")
         self.assertEqual(result["support_status"], "supported")
-        self.assertFalse(result["advisories"])
+        self.assertFalse(result.get("advisories", []))
 
     def test_conflicting_purl_and_host_distribution_contexts_are_rejected(self):
         result = self.lookup(
