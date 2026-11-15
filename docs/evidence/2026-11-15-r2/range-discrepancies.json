@@ -1,0 +1,938 @@
+[
+  {
+    "advisory": "GHSA-23px-mw2p-46qm",
+    "package": {
+      "name": "github.com/cosmos/cosmos-sdk",
+      "ecosystem": "Go",
+      "purl": "pkg:golang/github.com/cosmos/cosmos-sdk"
+    },
+    "range": {
+      "type": "ECOSYSTEM",
+      "events": [
+        {
+          "introduced": "0"
+        },
+        {
+          "fixed": "0.46"
+        }
+      ]
+    },
+    "reason": "not a strict SemVer version"
+  },
+  {
+    "advisory": "GHSA-3h52-269p-cp9r",
+    "package": {
+      "name": "next",
+      "ecosystem": "npm",
+      "purl": "pkg:npm/next"
+    },
+    "range": {
+      "type": "ECOSYSTEM",
+      "events": [
+        {
+          "introduced": "13.0"
+        },
+        {
+          "fixed": "14.2.30"
+        }
+      ]
+    },
+    "reason": "not a strict SemVer version"
+  },
+  {
+    "advisory": "GHSA-5844-q3fc-56rh",
+    "package": {
+      "name": "pubnub",
+      "ecosystem": "Pub",
+      "purl": "pkg:pub/pubnub"
+    },
+    "range": {
+      "type": "ECOSYSTEM",
+      "events": [
+        {
+          "introduced": "0"
+        },
+        {
+          "fixed": "4.3.0"
+        }
+      ]
+    },
+    "reason": "unsupported ECOSYSTEM ordering: Pub"
+  },
+  {
+    "advisory": "GHSA-6hwg-w5jg-9c6x",
+    "package": {
+      "name": "github.com/moby/moby",
+      "ecosystem": "Go",
+      "purl": "pkg:golang/github.com/moby/moby"
+    },
+    "range": {
+      "type": "ECOSYSTEM",
+      "events": [
+        {
+          "introduced": "0"
+        },
+        {
+          "fixed": "19.03.9"
+        }
+      ]
+    },
+    "reason": "not a strict SemVer version"
+  },
+  {
+    "advisory": "GHSA-6hwg-w5jg-9c6x",
+    "package": {
+      "name": "github.com/docker/docker",
+      "ecosystem": "Go",
+      "purl": "pkg:golang/github.com/docker/docker"
+    },
+    "range": {
+      "type": "ECOSYSTEM",
+      "events": [
+        {
+          "introduced": "0"
+        },
+        {
+          "fixed": "19.03.9"
+        }
+      ]
+    },
+    "reason": "not a strict SemVer version"
+  },
+  {
+    "advisory": "GHSA-6vhp-hp77-6w52",
+    "package": {
+      "name": "trac",
+      "ecosystem": "PyPI",
+      "purl": "pkg:pypi/trac"
+    },
+    "range": {
+      "type": "ECOSYSTEM",
+      "events": [
+        {
+          "introduced": "0"
+        },
+        {
+          "fixed": "0.9-stable"
+        }
+      ]
+    },
+    "reason": "Invalid version: '0.9-stable'"
+  },
+  {
+    "advisory": "GHSA-8m45-2rjm-j347",
+    "package": {
+      "name": "@solana/web3.js",
+      "ecosystem": "npm",
+      "purl": "pkg:npm/%40solana/web3.js"
+    },
+    "range": {
+      "type": "ECOSYSTEM",
+      "events": [
+        {
+          "introduced": "1.90"
+        },
+        {
+          "fixed": "1.90.2"
+        }
+      ]
+    },
+    "reason": "not a strict SemVer version"
+  },
+  {
+    "advisory": "GHSA-8m45-2rjm-j347",
+    "package": {
+      "name": "@solana/web3.js",
+      "ecosystem": "npm",
+      "purl": "pkg:npm/%40solana/web3.js"
+    },
+    "range": {
+      "type": "ECOSYSTEM",
+      "events": [
+        {
+          "introduced": "1.89"
+        },
+        {
+          "fixed": "1.89.2"
+        }
+      ]
+    },
+    "reason": "not a strict SemVer version"
+  },
+  {
+    "advisory": "GHSA-8m45-2rjm-j347",
+    "package": {
+      "name": "@solana/web3.js",
+      "ecosystem": "npm",
+      "purl": "pkg:npm/%40solana/web3.js"
+    },
+    "range": {
+      "type": "ECOSYSTEM",
+      "events": [
+        {
+          "introduced": "1.78"
+        },
+        {
+          "fixed": "1.78.8"
+        }
+      ]
+    },
+    "reason": "not a strict SemVer version"
+  },
+  {
+    "advisory": "GHSA-8m45-2rjm-j347",
+    "package": {
+      "name": "@solana/web3.js",
+      "ecosystem": "npm",
+      "purl": "pkg:npm/%40solana/web3.js"
+    },
+    "range": {
+      "type": "ECOSYSTEM",
+      "events": [
+        {
+          "introduced": "1.77"
+        },
+        {
+          "fixed": "1.77.4"
+        }
+      ]
+    },
+    "reason": "not a strict SemVer version"
+  },
+  {
+    "advisory": "GHSA-92cp-5422-2mw7",
+    "package": {
+      "name": "github.com/redis/go-redis/v9",
+      "ecosystem": "Go",
+      "purl": "pkg:golang/github.com/redis/go-redis/v9"
+    },
+    "range": {
+      "type": "ECOSYSTEM",
+      "events": [
+        {
+          "introduced": "9.6.0b1"
+        },
+        {
+          "fixed": "9.6.3"
+        }
+      ]
+    },
+    "reason": "not a strict SemVer version"
+  },
+  {
+    "advisory": "GHSA-fw5f-7c6c-3vmv",
+    "package": {
+      "name": "primefaces",
+      "ecosystem": "npm",
+      "purl": "pkg:npm/primefaces"
+    },
+    "range": {
+      "type": "ECOSYSTEM",
+      "events": [
+        {
+          "introduced": "0"
+        },
+        {
+          "fixed": "8.0"
+        }
+      ]
+    },
+    "reason": "not a strict SemVer version"
+  },
+  {
+    "advisory": "GHSA-hvxr-2fvv-c3wq",
+    "package": {
+      "name": "neutron",
+      "ecosystem": "PyPI",
+      "purl": "pkg:pypi/neutron"
+    },
+    "range": {
+      "type": "ECOSYSTEM",
+      "events": [
+        {
+          "introduced": "0"
+        },
+        {
+          "fixed": "7.2.0-12.1"
+        }
+      ]
+    },
+    "reason": "Invalid version: '7.2.0-12.1'"
+  },
+  {
+    "advisory": "GHSA-hvxr-2fvv-c3wq",
+    "package": {
+      "name": "neutron",
+      "ecosystem": "PyPI",
+      "purl": "pkg:pypi/neutron"
+    },
+    "range": {
+      "type": "ECOSYSTEM",
+      "events": [
+        {
+          "introduced": "8.0.0"
+        },
+        {
+          "fixed": "8.3.0-11.1"
+        }
+      ]
+    },
+    "reason": "Invalid version: '8.3.0-11.1'"
+  },
+  {
+    "advisory": "GHSA-hvxr-2fvv-c3wq",
+    "package": {
+      "name": "neutron",
+      "ecosystem": "PyPI",
+      "purl": "pkg:pypi/neutron"
+    },
+    "range": {
+      "type": "ECOSYSTEM",
+      "events": [
+        {
+          "introduced": "9.0.0"
+        },
+        {
+          "fixed": "9.3.1-2.1"
+        }
+      ]
+    },
+    "reason": "Invalid version: '9.3.1-2.1'"
+  },
+  {
+    "advisory": "GHSA-hvxr-2fvv-c3wq",
+    "package": {
+      "name": "neutron",
+      "ecosystem": "PyPI",
+      "purl": "pkg:pypi/neutron"
+    },
+    "range": {
+      "type": "ECOSYSTEM",
+      "events": [
+        {
+          "introduced": "10.0.0"
+        },
+        {
+          "fixed": "10.0.2-1.1"
+        }
+      ]
+    },
+    "reason": "Invalid version: '10.0.2-1.1'"
+  },
+  {
+    "advisory": "GHSA-j249-ghv5-7mxv",
+    "package": {
+      "name": "github.com/docker/docker",
+      "ecosystem": "Go",
+      "purl": "pkg:golang/github.com/docker/docker"
+    },
+    "range": {
+      "type": "ECOSYSTEM",
+      "events": [
+        {
+          "introduced": "0"
+        },
+        {
+          "fixed": "18.09.8"
+        }
+      ]
+    },
+    "reason": "not a strict SemVer version"
+  },
+  {
+    "advisory": "GHSA-jqqh-999x-w26w",
+    "package": {
+      "name": "buildbot",
+      "ecosystem": "PyPI",
+      "purl": "pkg:pypi/buildbot"
+    },
+    "range": {
+      "type": "ECOSYSTEM",
+      "events": [
+        {
+          "introduced": "0.7.6"
+        },
+        {
+          "fixed": "0.7.11p3"
+        }
+      ]
+    },
+    "reason": "Invalid version: '0.7.11p3'"
+  },
+  {
+    "advisory": "GHSA-mj3x-wprp-mvj9",
+    "package": {
+      "name": "buildbot",
+      "ecosystem": "PyPI",
+      "purl": "pkg:pypi/buildbot"
+    },
+    "range": {
+      "type": "ECOSYSTEM",
+      "events": [
+        {
+          "introduced": "0.7.6"
+        },
+        {
+          "fixed": "0.7.11p3"
+        }
+      ]
+    },
+    "reason": "Invalid version: '0.7.11p3'"
+  },
+  {
+    "advisory": "GHSA-qrqr-3x5j-2xw9",
+    "package": {
+      "name": "github.com/docker/docker",
+      "ecosystem": "Go",
+      "purl": "pkg:golang/github.com/docker/docker"
+    },
+    "range": {
+      "type": "ECOSYSTEM",
+      "events": [
+        {
+          "introduced": "0"
+        },
+        {
+          "fixed": "17.06.0-ce"
+        }
+      ]
+    },
+    "reason": "not a strict SemVer version"
+  },
+  {
+    "advisory": "GHSA-v23v-6jw2-98fq",
+    "package": {
+      "name": "github.com/docker/docker",
+      "ecosystem": "Go",
+      "purl": "pkg:golang/github.com/docker/docker"
+    },
+    "range": {
+      "type": "ECOSYSTEM",
+      "events": [
+        {
+          "introduced": "19.03.0"
+        },
+        {
+          "fixed": "23.0.15"
+        }
+      ]
+    },
+    "reason": "not a strict SemVer version"
+  },
+  {
+    "advisory": "GHSA-v2cv-wwxq-qq97",
+    "package": {
+      "name": "github.com/docker/docker",
+      "ecosystem": "Go",
+      "purl": "pkg:golang/github.com/docker/docker"
+    },
+    "range": {
+      "type": "ECOSYSTEM",
+      "events": [
+        {
+          "introduced": "19.03.0"
+        },
+        {
+          "fixed": "19.03.1"
+        }
+      ]
+    },
+    "reason": "not a strict SemVer version"
+  },
+  {
+    "advisory": "PYSEC-2019-125",
+    "package": {
+      "name": "steam",
+      "ecosystem": "PyPI",
+      "purl": "pkg:pypi/steam"
+    },
+    "range": {
+      "type": "ECOSYSTEM",
+      "events": [
+        {
+          "introduced": "0"
+        },
+        {
+          "fixed": "2019-09-12"
+        }
+      ]
+    },
+    "reason": "Invalid version: '2019-09-12'"
+  },
+  {
+    "advisory": "PYSEC-2019-55",
+    "package": {
+      "name": "steam",
+      "ecosystem": "PyPI",
+      "purl": "pkg:pypi/steam"
+    },
+    "range": {
+      "type": "ECOSYSTEM",
+      "events": [
+        {
+          "introduced": "0"
+        },
+        {
+          "fixed": "2019-09-12"
+        }
+      ]
+    },
+    "reason": "Invalid version: '2019-09-12'"
+  },
+  {
+    "advisory": "PYSEC-2024-264",
+    "package": {
+      "name": "apache-airflow",
+      "ecosystem": "PyPI",
+      "purl": "pkg:pypi/apache-airflow"
+    },
+    "range": {
+      "type": "ECOSYSTEM",
+      "events": [
+        {
+          "introduced": "0"
+        },
+        {
+          "last_affected": "2.9.0-NA"
+        },
+        {
+          "last_affected": "2.9.0-beta1"
+        },
+        {
+          "last_affected": "2.9.0-beta2"
+        },
+        {
+          "last_affected": "2.9.0-rc1"
+        },
+        {
+          "last_affected": "2.9.0-rc2"
+        },
+        {
+          "last_affected": "2.9.0-rc3"
+        }
+      ]
+    },
+    "reason": "Invalid version: '2.9.0-NA'"
+  },
+  {
+    "advisory": "PYSEC-2024-266",
+    "package": {
+      "name": "apache-airflow",
+      "ecosystem": "PyPI",
+      "purl": "pkg:pypi/apache-airflow"
+    },
+    "range": {
+      "type": "ECOSYSTEM",
+      "events": [
+        {
+          "introduced": "0"
+        },
+        {
+          "last_affected": "2.10.0-NA"
+        }
+      ]
+    },
+    "reason": "Invalid version: '2.10.0-NA'"
+  },
+  {
+    "advisory": "PYSEC-2024-325",
+    "package": {
+      "name": "pynetbox",
+      "ecosystem": "PyPI",
+      "purl": "pkg:pypi/pynetbox"
+    },
+    "range": {
+      "type": "ECOSYSTEM",
+      "events": [
+        {
+          "introduced": "0"
+        },
+        {
+          "last_affected": "4.1.0-NA"
+        }
+      ]
+    },
+    "reason": "Invalid version: '4.1.0-NA'"
+  },
+  {
+    "advisory": "PYSEC-2025-117",
+    "package": {
+      "name": "gdal",
+      "ecosystem": "PyPI",
+      "purl": "pkg:pypi/gdal"
+    },
+    "range": {
+      "type": "ECOSYSTEM",
+      "events": [
+        {
+          "introduced": "0"
+        },
+        {
+          "last_affected": "3.10.2-NA"
+        }
+      ]
+    },
+    "reason": "Invalid version: '3.10.2-NA'"
+  },
+  {
+    "advisory": "PYSEC-2025-146",
+    "package": {
+      "name": "ollama",
+      "ecosystem": "PyPI",
+      "purl": "pkg:pypi/ollama"
+    },
+    "range": {
+      "type": "ECOSYSTEM",
+      "events": [
+        {
+          "introduced": "0"
+        },
+        {
+          "last_affected": "0.1.33-NA"
+        }
+      ]
+    },
+    "reason": "Invalid version: '0.1.33-NA'"
+  },
+  {
+    "advisory": "PYSEC-2025-147",
+    "package": {
+      "name": "ollama",
+      "ecosystem": "PyPI",
+      "purl": "pkg:pypi/ollama"
+    },
+    "range": {
+      "type": "ECOSYSTEM",
+      "events": [
+        {
+          "introduced": "0"
+        },
+        {
+          "last_affected": "0.6.7-NA"
+        }
+      ]
+    },
+    "reason": "Invalid version: '0.6.7-NA'"
+  },
+  {
+    "advisory": "PYSEC-2025-189",
+    "package": {
+      "name": "torch",
+      "ecosystem": "PyPI",
+      "purl": "pkg:pypi/torch"
+    },
+    "range": {
+      "type": "ECOSYSTEM",
+      "events": [
+        {
+          "introduced": "0"
+        },
+        {
+          "last_affected": "2.6.0-cu124"
+        }
+      ]
+    },
+    "reason": "Invalid version: '2.6.0-cu124'"
+  },
+  {
+    "advisory": "PYSEC-2025-190",
+    "package": {
+      "name": "torch",
+      "ecosystem": "PyPI",
+      "purl": "pkg:pypi/torch"
+    },
+    "range": {
+      "type": "ECOSYSTEM",
+      "events": [
+        {
+          "introduced": "0"
+        },
+        {
+          "last_affected": "2.6.0-cu124"
+        }
+      ]
+    },
+    "reason": "Invalid version: '2.6.0-cu124'"
+  },
+  {
+    "advisory": "PYSEC-2025-192",
+    "package": {
+      "name": "torch",
+      "ecosystem": "PyPI",
+      "purl": "pkg:pypi/torch"
+    },
+    "range": {
+      "type": "ECOSYSTEM",
+      "events": [
+        {
+          "introduced": "0"
+        },
+        {
+          "last_affected": "2.6.0-NA"
+        }
+      ]
+    },
+    "reason": "Invalid version: '2.6.0-NA'"
+  },
+  {
+    "advisory": "PYSEC-2025-193",
+    "package": {
+      "name": "torch",
+      "ecosystem": "PyPI",
+      "purl": "pkg:pypi/torch"
+    },
+    "range": {
+      "type": "ECOSYSTEM",
+      "events": [
+        {
+          "introduced": "0"
+        },
+        {
+          "last_affected": "2.6.0-NA"
+        }
+      ]
+    },
+    "reason": "Invalid version: '2.6.0-NA'"
+  },
+  {
+    "advisory": "PYSEC-2025-194",
+    "package": {
+      "name": "torch",
+      "ecosystem": "PyPI",
+      "purl": "pkg:pypi/torch"
+    },
+    "range": {
+      "type": "ECOSYSTEM",
+      "events": [
+        {
+          "introduced": "0"
+        },
+        {
+          "last_affected": "2.6.0-NA"
+        }
+      ]
+    },
+    "reason": "Invalid version: '2.6.0-NA'"
+  },
+  {
+    "advisory": "PYSEC-2025-195",
+    "package": {
+      "name": "torch",
+      "ecosystem": "PyPI",
+      "purl": "pkg:pypi/torch"
+    },
+    "range": {
+      "type": "ECOSYSTEM",
+      "events": [
+        {
+          "introduced": "0"
+        },
+        {
+          "last_affected": "2.6.0-NA"
+        }
+      ]
+    },
+    "reason": "Invalid version: '2.6.0-NA'"
+  },
+  {
+    "advisory": "PYSEC-2025-196",
+    "package": {
+      "name": "torch",
+      "ecosystem": "PyPI",
+      "purl": "pkg:pypi/torch"
+    },
+    "range": {
+      "type": "ECOSYSTEM",
+      "events": [
+        {
+          "introduced": "0"
+        },
+        {
+          "last_affected": "2.6.0-NA"
+        }
+      ]
+    },
+    "reason": "Invalid version: '2.6.0-NA'"
+  },
+  {
+    "advisory": "PYSEC-2025-197",
+    "package": {
+      "name": "torch",
+      "ecosystem": "PyPI",
+      "purl": "pkg:pypi/torch"
+    },
+    "range": {
+      "type": "ECOSYSTEM",
+      "events": [
+        {
+          "introduced": "0"
+        },
+        {
+          "last_affected": "2.6.0-NA"
+        }
+      ]
+    },
+    "reason": "Invalid version: '2.6.0-NA'"
+  },
+  {
+    "advisory": "PYSEC-2025-210",
+    "package": {
+      "name": "torch",
+      "ecosystem": "PyPI",
+      "purl": "pkg:pypi/torch"
+    },
+    "range": {
+      "type": "ECOSYSTEM",
+      "events": [
+        {
+          "introduced": "0"
+        },
+        {
+          "last_affected": "2.5.0-NA"
+        },
+        {
+          "last_affected": "2.7.1-NA"
+        }
+      ]
+    },
+    "reason": "Invalid version: '2.5.0-NA'"
+  },
+  {
+    "advisory": "PYSEC-2025-85",
+    "package": {
+      "name": "apache-airflow",
+      "ecosystem": "PyPI",
+      "purl": "pkg:pypi/apache-airflow"
+    },
+    "range": {
+      "type": "ECOSYSTEM",
+      "events": [
+        {
+          "introduced": "0"
+        },
+        {
+          "last_affected": "3.0.3-NA"
+        }
+      ]
+    },
+    "reason": "Invalid version: '3.0.3-NA'"
+  },
+  {
+    "advisory": "PYSEC-2026-101",
+    "package": {
+      "name": "ollama",
+      "ecosystem": "PyPI",
+      "purl": "pkg:pypi/ollama"
+    },
+    "range": {
+      "type": "ECOSYSTEM",
+      "events": [
+        {
+          "introduced": "0"
+        },
+        {
+          "last_affected": "0.12.10-NA"
+        }
+      ]
+    },
+    "reason": "Invalid version: '0.12.10-NA'"
+  },
+  {
+    "advisory": "PYSEC-2026-102",
+    "package": {
+      "name": "ollama",
+      "ecosystem": "PyPI",
+      "purl": "pkg:pypi/ollama"
+    },
+    "range": {
+      "type": "ECOSYSTEM",
+      "events": [
+        {
+          "introduced": "0"
+        },
+        {
+          "last_affected": "0.12.10-NA"
+        }
+      ]
+    },
+    "reason": "Invalid version: '0.12.10-NA'"
+  },
+  {
+    "advisory": "PYSEC-2026-3450",
+    "package": {
+      "name": "ollama",
+      "ecosystem": "PyPI",
+      "purl": "pkg:pypi/ollama"
+    },
+    "range": {
+      "type": "ECOSYSTEM",
+      "events": [
+        {
+          "introduced": "0"
+        },
+        {
+          "last_affected": "0.7.1-NA"
+        }
+      ]
+    },
+    "reason": "Invalid version: '0.7.1-NA'"
+  },
+  {
+    "advisory": "PYSEC-2026-4016",
+    "package": {
+      "name": "monai",
+      "ecosystem": "PyPI",
+      "purl": "pkg:pypi/monai"
+    },
+    "range": {
+      "type": "ECOSYSTEM",
+      "events": [
+        {
+          "introduced": "0"
+        },
+        {
+          "last_affected": "1.6.0-NA"
+        }
+      ]
+    },
+    "reason": "Invalid version: '1.6.0-NA'"
+  },
+  {
+    "advisory": "PYSEC-2026-686",
+    "package": {
+      "name": "neutron",
+      "ecosystem": "PyPI",
+      "purl": "pkg:pypi/neutron"
+    },
+    "range": {
+      "type": "ECOSYSTEM",
+      "events": [
+        {
+          "introduced": "0"
+        },
+        {
+          "fixed": "7.2.0-12.1"
+        },
+        {
+          "introduced": "8.0.0"
+        },
+        {
+          "fixed": "8.3.0-11.1"
+        },
+        {
+          "introduced": "9.0.0"
+        },
+        {
+          "fixed": "9.3.1-2.1"
+        },
+        {
+          "introduced": "10.0.0"
+        },
+        {
+          "fixed": "10.0.2-1.1"
+        }
+      ]
+    },
+    "reason": "Invalid version: '7.2.0-12.1'"
+  }
+]

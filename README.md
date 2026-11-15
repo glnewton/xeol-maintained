@@ -4,6 +4,8 @@ Build and investigate a Xeol-compatible end-of-life database from a verified his
 
 **Status: community reconstruction, with mixed-age data and incomplete coverage.** The foundation is the recovered July 23, 2026 mirror. The September 2 database has **not** been recovered. July 23 is the mirror's packaging date, not proof that its contents were current that day. This project is independent of Xeol and HeroDevs; it is not their original production database builder.
 
+The latest [validated release and comparison](docs/evidence/2026-11-15-r2/README.md) covers **368 policies through artifact mappings** (211 with scanner PURLs), up from 356. It adds Debian 13 support exceptions and passes 73 Python tests, 30 release gates and 34 scoped queries. All 489 policies support explicit project/version lookup; 121 still lack a verified artifact mapping.
+
 ## Start here
 
 | Goal | Guide |
@@ -12,7 +14,7 @@ Build and investigate a Xeol-compatible end-of-life database from a verified his
 | Query a release, build the scanner, or rebuild data | [Getting started](docs/GETTING_STARTED.md) |
 | Understand unresolved discrepancies | [Known issues and acceptance criteria](docs/KNOWN_ISSUES.md) |
 | Compare the maintained data with the recovered July database | [Measured database and scanner comparison](docs/COMPARISON.md) |
-| See current gap-closing work | [November 14 research and robustness update](docs/RESEARCH_PROGRESS.md) |
+| See current gap-closing work | [Latest identity, distributor and evidence results](docs/evidence/2026-11-15-r2/README.md) |
 | Evaluate native advisory ranges, host OVAL, vendor phases and explicit Go statuses | [Applicability and policy assessment](docs/APPLICABILITY.md) |
 | Understand the pipeline and matching rules | [Architecture](docs/ARCHITECTURE.md), [data model](docs/DATA_MODEL.md) |
 | Try small public inputs | [Examples](examples/README.md) |
@@ -79,7 +81,7 @@ See the [issue register](docs/KNOWN_ISSUES.md) for evidence, priorities, and com
 
 The [November 14 update](docs/RESEARCH_PROGRESS.md) adds CPE-only policy queries, malformed/conflicting SBOM handling, five-day freshness checks, OSV SEMVER evaluation, bounded retries, five publisher policy alternatives and an automated evidence restore command. There are **29 Python tests**, and the full Go suite passes, including eight image fixtures. The scanner now uses Syft 1.57.1 and SHA-verified Go 1.27.4. Source and binary vulnerability audits report zero findings; the [security report](docs/SCANNER_SECURITY.md) explains the advisory snapshot and local ar backport limitation. The dated November 13 measurements above remain the original baseline.
 
-The November 15 implementation adds [native OSV ordering/finite limits and optional offline Git ancestry, full retained Ubuntu OVAL graphs, vendor phase/entitlement checks and Go `assess`](docs/APPLICABILITY.md). **59 Python tests**, 1,010 Maven/NuGet comparison vectors and parser examples pass. On the retained November 14 advisory payloads, event evaluation covers **39,895 of 41,270 ranges (96.7%)**, versus 11,051 declared SEMVER ranges previously. This is evaluation coverage, not a count of vulnerable installed packages. Debian binary/source transfer now requires exact version/architecture evidence and retains binNMU source versions. The Python runtime needs no package installation; the licensed version parsers are pinned under `src/_vendor`. Debian/Ubuntu comparisons and their semantic tests use system `dpkg`.
+The earlier November 15 implementation adds [native OSV ordering/finite limits and optional offline Git ancestry, full retained Ubuntu OVAL graphs, vendor phase/entitlement checks and Go `assess`](docs/APPLICABILITY.md). Its **59 Python tests**, 1,010 Maven/NuGet comparison vectors and parser examples pass. On the retained November 14 advisory payloads, event evaluation covers **39,895 of 41,270 ranges (96.7%)**, versus 11,051 declared SEMVER ranges previously. This is evaluation coverage, not a count of vulnerable installed packages. Debian binary/source transfer now requires exact version/architecture evidence and retains binNMU source versions. The Python runtime needs no package installation; the licensed version parsers are pinned under `src/_vendor`. Debian/Ubuntu comparisons and their semantic tests use system `dpkg`.
 
 The [reviewed artifact mapping workflow](docs/IDENTITY_MAPPINGS.md) adds publisher-verified coordinates for ten previously unmapped policies, literal Erlang/Joomla CPE handling, Go module-major safeguards and generated coverage for every policy. The dbt product/PyPI lineage discrepancy remains withheld pending evidence. Full refreshes collect these additional required inputs; older releases retain their exact archived builders.
 

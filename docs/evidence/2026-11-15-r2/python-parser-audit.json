@@ -1,0 +1,38 @@
+{
+  "checked_at": "2026-11-15T02:02:52.395555+00:00",
+  "vendor_manifest_sha256": "b595fbadd97d2b840d35ad371a87c23bed00a653f9565e9c817e94108de85d2b",
+  "request": {
+    "queries": [
+      {
+        "package": {
+          "ecosystem": "PyPI",
+          "name": "packaging"
+        },
+        "version": "26.3"
+      },
+      {
+        "package": {
+          "ecosystem": "PyPI",
+          "name": "univers"
+        },
+        "version": "32.0.1"
+      },
+      {
+        "package": {
+          "ecosystem": "PyPI",
+          "name": "semver"
+        },
+        "version": "3.1.1"
+      }
+    ]
+  },
+  "response": {
+    "results": [
+      {},
+      {},
+      {}
+    ]
+  },
+  "findings": [],
+  "scope": "Known advisories for three pinned PyPI packages. The pinned Google OSV comparator excerpt is source-retained, not a PyPI release queried here. Not a complete security certification."
+}

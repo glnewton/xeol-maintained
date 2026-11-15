@@ -46,7 +46,7 @@ The bundle preserves the existing license and development history; it does not s
 
 ## Data handoff
 
-The latest evaluated release is `releases/maintained-2026-11-15`. Its [evidence](evidence/2026-11-15/README.md) records native orderings, host OVAL, vendor/source checks, explicit Go policy results and a passing clean restore. The exact builder in its reconstruction archive is `8112df7`; the current code handoff also includes the later compatible Git-capable reader. Supply the data archives, summary/validation/manifests, diagnostics and `release-evidence.tar.gz` together. The current optional binary archive is `artifacts/xeol-maintained-linux-amd64-2026-11-15.tar.gz`. Earlier dated releases below remain historical snapshots.
+The latest evaluated release is `releases/maintained-2026-11-15-r2`. Its [results](evidence/2026-11-15-r2/README.md) record eleven publisher-verified coordinates, 368 policies with artifact mappings, Debian 13 support exceptions, engine comparison and clean restoration. Its exact archived builder is `a1abf1e`; later documentation commits do not change that builder or reader. Supply compressed databases, summary/validation/manifests, coverage/backlog CSVs, diagnostics and `release-evidence.tar.gz` together. The matching optional binary is `artifacts/xeol-maintained-linux-amd64-2026-11-15-r2.tar.gz`, version `0.10.8-maintained.20261115.3`. Earlier releases below remain dated evidence.
 
 The November 14 hardened release is `releases/hardened-2026-11-14`. Its [dated evidence](evidence/2026-11-14/README.md) records validation, hashes, a repeated July comparison and a passing clean-directory restoration. Supply its scanner archive (23 MiB), `knowledge.db.gz` (127 MiB), matching summaries/manifests/diagnostics and `release-evidence.tar.gz` (359 MiB). The evidence archive includes the base, raw snapshot, exact code, runtime context, scanner and matching audit reports. The optional current binary archive is `artifacts/xeol-maintained-linux-amd64-2026-11-14.tar.gz`; it includes Apache/MIT notices. Keep that dated binary distinct from the older baseline binary below.
 
@@ -58,7 +58,6 @@ For the November 13 baseline, the already generated local set consists of:
 | `releases/verified-2026-11-13/knowledge.db.gz` | 124 MiB | Full evidence/query database; about 1.1 GiB unpacked |
 | `artifacts/source-evidence-2026-11-13.tar.gz` | 329 MiB | Raw inputs under `sources/2026-11-13/`; excludes the base |
 | `artifacts/xeol-base-2026-07-23.tar.gz` | 12 MiB | Exact recovered foundation; install as `data/base/baseline.tar.gz` |
-| `artifacts/xeol-maintained-linux-amd64.tar.gz` | 24 MiB | Convenience scanner binary with patch/notice; optional, platform-specific |
 | Summaries, manifests, validation and backlog files | Varies | Auditable scope, exceptions, diagnostics and research work |
 
 Those paths describe the working release handoff, not files included in the code archive. The [dated evidence snapshot](evidence/2026-11-13/README.md) in Git contains small measured summaries and hashes so source-only recipients can inspect the claims. Complete raw data and generated CSVs remain separate. Obtain the actual files from the sharer; there is no configured permanent download URL.
@@ -81,3 +80,5 @@ The source-by-source redistribution review is still open ([XEOL-012](KNOWN_ISSUE
 - Decide who reviews identity/source changes and where contributors should send private reports; no private reporting contact is currently configured.
 - Choose durable storage and terms for public data/evidence artifacts, and test restoration before relying on scheduled builds.
 - Describe actual release ownership, retention, update cadence and support expectations once established. The current repository supplies preparation, not an operating service or SLA.
+
+The unversioned `artifacts/xeol-maintained-linux-amd64.tar.gz` now points to the current r2 convenience build (version `0.10.8-maintained.20261115.3`), not the original November 13 binary. Use a versioned binary archive and matching audit receipt when preserving a dated handoff.

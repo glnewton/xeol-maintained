@@ -1,0 +1,52 @@
+{
+  "lifecycle_generation": "2026-11-14T22:22:52+00:00",
+  "policy_slug": "dbt-core",
+  "latest_policy_release": {
+    "name": "2.0",
+    "codename": null,
+    "label": "2.0",
+    "releaseDate": "2026-09-14",
+    "isLts": false,
+    "ltsFrom": null,
+    "isEoas": false,
+    "eoasFrom": null,
+    "isEol": false,
+    "eolFrom": "2027-09-14",
+    "isMaintained": true,
+    "latest": {
+      "name": "2.0.11",
+      "date": "2026-11-03",
+      "link": "https://github.com/dbt-labs/dbt/releases/tag/v2.0.11"
+    },
+    "custom": null
+  },
+  "pypi": {
+    "name": "dbt-core",
+    "latest_published_version": "1.12.7",
+    "project_urls": {
+      "Changelog": "https://github.com/dbt-labs/dbt-core/blob/main/CHANGELOG.md",
+      "Homepage": "https://github.com/dbt-labs/dbt-core",
+      "Issues": "https://github.com/dbt-labs/dbt-core/issues",
+      "Repository": "https://github.com/dbt-labs/dbt-core.git"
+    },
+    "url": "https://pypi.org/pypi/dbt-core/json",
+    "retrieved_at": "2026-11-15T11:31:52.005262+00:00",
+    "sha256": "15ffeddca4477f674339f04619e1a124e0a19aa142857fb70f2f9677da3c2b39"
+  },
+  "attempted_latest_policy_version": {
+    "name": "dbt.json",
+    "url": "https://pypi.org/pypi/dbt-core/2.0.11/json",
+    "required": false,
+    "retrieved_at": "2026-11-15T11:30:24.742051+00:00",
+    "attempts": [
+      {
+        "number": 1,
+        "error": "HTTP Error 404: Not Found",
+        "status": 404
+      }
+    ],
+    "status": 404,
+    "error": "HTTP Error 404: Not Found"
+  },
+  "decision": "No new package mapping enabled: project/package lineage and applicable cycle scope require evidence. A 404 does not establish EOL."
+}

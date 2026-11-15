@@ -1,0 +1,170 @@
+{
+  "previous_release": "releases/maintained-2026-11-15",
+  "release": "releases/maintained-2026-11-15-r2",
+  "published_anchor_cases": 11,
+  "published_ended_cases": 9,
+  "go_python_distinct_cases": 20,
+  "all_go_python_states_match": true,
+  "cases": [
+    {
+      "purl": "pkg:pypi/thumbor@7.8.0",
+      "previous_status": "unknown",
+      "previous_coverage": "historical_only",
+      "current_status": "supported",
+      "current_cycle": "7.8",
+      "kind": "published_anchor"
+    },
+    {
+      "purl": "pkg:pypi/thumbor@7.0.0",
+      "previous_status": "unknown",
+      "previous_coverage": "historical_only",
+      "current_status": "eol",
+      "current_cycle": "7.0",
+      "kind": "published_ended_release"
+    },
+    {
+      "purl": "pkg:composer/twig/twig@3.30.0",
+      "previous_status": "unknown",
+      "previous_coverage": "unmapped",
+      "current_status": "supported",
+      "current_cycle": "3",
+      "kind": "published_anchor"
+    },
+    {
+      "purl": "pkg:composer/twig/twig@1.3.0",
+      "previous_status": "unknown",
+      "previous_coverage": "unmapped",
+      "current_status": "eol",
+      "current_cycle": "1",
+      "kind": "published_ended_release"
+    },
+    {
+      "purl": "pkg:golang/github.com/cert-manager/cert-manager@v1.21.3",
+      "previous_status": "unknown",
+      "previous_coverage": "historical_only",
+      "current_status": "supported",
+      "current_cycle": "1.21",
+      "kind": "published_anchor"
+    },
+    {
+      "purl": "pkg:golang/github.com/cert-manager/cert-manager@v1.10.0",
+      "previous_status": "unknown",
+      "previous_coverage": "historical_only",
+      "current_status": "eol",
+      "current_cycle": "1.10",
+      "kind": "published_ended_release"
+    },
+    {
+      "purl": "pkg:golang/github.com/dapr/dapr@v1.19.1",
+      "previous_status": "unknown",
+      "previous_coverage": "historical_only",
+      "current_status": "supported",
+      "current_cycle": "1.19",
+      "kind": "published_anchor"
+    },
+    {
+      "purl": "pkg:golang/github.com/dapr/dapr@v1.10.0",
+      "previous_status": "unknown",
+      "previous_coverage": "historical_only",
+      "current_status": "eol",
+      "current_cycle": "1.10",
+      "kind": "published_ended_release"
+    },
+    {
+      "purl": "pkg:golang/github.com/influxdata/telegraf@v1.40.3",
+      "previous_status": "unknown",
+      "previous_coverage": "unmapped",
+      "current_status": "supported",
+      "current_cycle": "1.40",
+      "kind": "published_anchor"
+    },
+    {
+      "purl": "pkg:golang/github.com/influxdata/telegraf@v1.14.0",
+      "previous_status": "unknown",
+      "previous_coverage": "unmapped",
+      "current_status": "eol",
+      "current_cycle": "1.14",
+      "kind": "published_ended_release"
+    },
+    {
+      "purl": "pkg:golang/go.universe.tf/metallb@v0.16.2",
+      "previous_status": "unknown",
+      "previous_coverage": "unmapped",
+      "current_status": "supported",
+      "current_cycle": "0.16",
+      "kind": "published_anchor"
+    },
+    {
+      "purl": "pkg:golang/go.universe.tf/metallb@v0.13.0",
+      "previous_status": "unknown",
+      "previous_coverage": "unmapped",
+      "current_status": "eol",
+      "current_cycle": "0.13",
+      "kind": "published_ended_release"
+    },
+    {
+      "purl": "pkg:golang/github.com/kumahq/kuma/v3@v3.0.1",
+      "previous_status": "unknown",
+      "previous_coverage": "unmapped",
+      "current_status": "supported",
+      "current_cycle": "3.0",
+      "kind": "published_anchor"
+    },
+    {
+      "purl": "pkg:golang/github.com/kumahq/kuma/v2@v2.14.7",
+      "previous_status": "unknown",
+      "previous_coverage": "unmapped",
+      "current_status": "supported",
+      "current_cycle": "2.14",
+      "kind": "published_anchor"
+    },
+    {
+      "purl": "pkg:golang/github.com/kumahq/kuma/v2@v2.10.10",
+      "previous_status": "unknown",
+      "previous_coverage": "unmapped",
+      "current_status": "eol",
+      "current_cycle": "2.10",
+      "kind": "published_ended_release"
+    },
+    {
+      "purl": "pkg:golang/github.com/GoogleCloudPlatform/cloud-sql-proxy/v2@v2.28.0",
+      "previous_status": "unknown",
+      "previous_coverage": "unmapped",
+      "current_status": "supported",
+      "current_cycle": "2",
+      "kind": "published_anchor"
+    },
+    {
+      "purl": "pkg:maven/org.jetbrains.kotlin/kotlin-compiler@2.4.21",
+      "previous_status": "unknown",
+      "previous_coverage": "historical_only",
+      "current_status": "supported",
+      "current_cycle": "2.4",
+      "kind": "published_anchor"
+    },
+    {
+      "purl": "pkg:maven/org.jetbrains.kotlin/kotlin-compiler@1.3.0",
+      "previous_status": "unknown",
+      "previous_coverage": "historical_only",
+      "current_status": "eol",
+      "current_cycle": "1.3",
+      "kind": "published_ended_release"
+    },
+    {
+      "purl": "pkg:maven/org.apache.hop/hop-core@2.20.0",
+      "previous_status": "unknown",
+      "previous_coverage": "historical_only",
+      "current_status": "supported",
+      "current_cycle": "2.20",
+      "kind": "published_anchor"
+    },
+    {
+      "purl": "pkg:maven/org.apache.hop/hop-core@2.10.0",
+      "previous_status": "unknown",
+      "previous_coverage": "historical_only",
+      "current_status": "eol",
+      "current_cycle": "2.10",
+      "kind": "published_ended_release"
+    }
+  ]
+}

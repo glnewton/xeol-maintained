@@ -1,0 +1,30 @@
+{
+  "checked_at": "2026-11-15T12:02:26.152Z",
+  "repository": "MetroStar/epyon",
+  "original_run": {
+    "id": 38499328815,
+    "created_at": "2026-10-14T02:06:54Z",
+    "url": "https://github.com/MetroStar/epyon/actions/runs/38499328815",
+    "artifacts_returned": 0
+  },
+  "current_run": {
+    "id": 43686639810,
+    "artifacts": [
+      {
+        "id": 14151431768,
+        "name": "epyon_2026-11-15_06-45-16",
+        "size_in_bytes": 3812403,
+        "expired": false,
+        "digest": "sha256:ecadbddcc0196ad40b9441f37258122308db8b123f4b01893856fe2d04f32eb0"
+      },
+      {
+        "id": 14151217714,
+        "name": "metrics-epyon_2026-11-15_06-45-16",
+        "size_in_bytes": 372,
+        "expired": false,
+        "digest": "sha256:4ef579edf519c8947b4421630b90c87d63083f5923836cdced731d0b78aafd77"
+      }
+    ]
+  },
+  "result": "Original run returns no artifacts. Verified current public scan archive contains no Xeol database; its Xeol logs report a missing database and upstream outage. This does not prove no copy exists elsewhere."
+}

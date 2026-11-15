@@ -1,0 +1,12 @@
+{
+  "files": {
+    "bin/xeol": "cce2281f3a55ecc0feed2aa28c48ee6b81d0623dcc4ea3638a5ed737ea8bc144",
+    "scanner.patch": "a3561017c929ff463285763339fde004b134d7e146c9b940dff533012e568d29",
+    "scanner/go.mod": "2c265db15e770b24de3bc90bb0c894bc2cacc303018e7214352391c55952dbf3",
+    "scanner/go.sum": "db2ed3bf199b977d36e7c2bd6d1c52aad5f3d0b02fb7945492973468bdb99b8b",
+    "artifacts/scanner-source-audit.json": "6755f386c0efb9f4d7ac46470b8a1b3fed44ef937904ef18002c17550087b137",
+    "artifacts/scanner-binary-audit.json": "aef6f5edf89383b1d945ca3adf2781d3343a217137e6e655a4640c2217d1d233"
+  },
+  "result": "source and binary audits passed",
+  "local_replacement_note": "The unversioned ar replacement requires separate regression/backport review; zero tool findings is not upstream fixed-version recognition."
+}

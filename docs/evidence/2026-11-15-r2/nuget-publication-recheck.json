@@ -1,0 +1,15 @@
+{
+  "name": "bionic-arm.json",
+  "url": "https://api.nuget.org/v3-flatcontainer/microsoft.netcore.app.runtime.linux-bionic-arm/index.json",
+  "required": false,
+  "retrieved_at": "2026-11-15T11:46:23.068013+00:00",
+  "attempts": [
+    {
+      "number": 1,
+      "error": "HTTP Error 404: Not Found",
+      "status": 404
+    }
+  ],
+  "status": 404,
+  "error": "HTTP Error 404: Not Found"
+}

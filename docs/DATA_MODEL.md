@@ -68,3 +68,5 @@ sqlite3 -readonly releases/verified-2026-11-13/knowledge.db \
 ```
 
 Do not edit generated databases as a contribution. Implement the source or mapping change, preserve its evidence, and rebuild into a new directory.
+
+The [reviewed identity rules](IDENTITY_MAPPINGS.md) retain publisher proof in `identity_map.reason` and row provenance. `policy-coverage.json`/`.csv` measure all policies separately from catalog rows. Debian 13 combined support records retain `supported` exceptions as well as limited/ended rules; source-package identities can be established by the package index even when the security tracker has no CVE records.

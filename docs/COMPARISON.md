@@ -1,5 +1,7 @@
 # Recovered July snapshot versus maintained November release
 
+The latest [November 15 r2 comparison](evidence/2026-11-15-r2/README.md) raises scanner policy coverage to **211 versus July's 81**, with **731 versus 301** distinct PURL strings linked to cycles. PURL/CPE artifact coverage is 368 policies, up from 356 in the preceding maintained release. The same 13-case July diagnostic retains six finding differences. Detailed original tables below remain the November 13 baseline.
+
 The [November 15 evidence](evidence/2026-11-15/README.md) repeats the comparison with refreshed inputs and adds measured applicability, provenance and reader checks. It retains the core coverage and six scanner finding changes below.
 
 The [November 14 evidence](evidence/2026-11-14/README.md) repeats the database/scanner comparison for the hardened release. Core lifecycle/PURL coverage and the six changed scanner cases remain the same; advisory and Ubuntu/Debian evidence has refreshed. The detailed measurements below retain their original November 13 baseline.

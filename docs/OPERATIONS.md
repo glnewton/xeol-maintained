@@ -15,21 +15,21 @@ python src/refresh.py
 
 The refresh automatically writes a local `latest.json` after its checks pass. It does **not** wait for a separate human promotion step or upload a public release. If you want to review a candidate without changing your selected local pointer, first copy the pointer aside and restore it after the run, or invoke the individual build/package/verify stages below.
 
-Keep source manifests, errors and validation together. `src/report.py` is an optional local report generator, not part of `refresh.py`. Its richer local report can require additional research/reproducibility files; code-only checkouts do not contain those generated root files. A missing or mismatched reproducibility proof is not a verified reproducible release.
+Keep source manifests, errors and validation together. `src/report.py` is an optional local report generator, not part of `refresh.py`. It uses the selected release, manifests and coverage; a code-only checkout needs a separately installed release. Reproducibility evidence is optional and must match all four current output files before the report claims byte equality. A missing or mismatched reproducibility proof is not a verified reproducible release.
 
 ## Build a candidate without advancing latest
 
-Example using the retained November 13 inputs and a new output inside this repository:
+Example using the retained current inputs and a new output inside this repository:
 
 ```bash
 python src/build.py --base data/base/xeol.db \
-  --sources data/sources/2026-11-13 --out releases/review-candidate
+  --sources data/sources/2026-11-15-r2 --out releases/review-candidate
 python src/package_release.py releases/review-candidate
 python src/verify.py --release releases/review-candidate \
-  --base data/base/xeol.db --sources data/sources/2026-11-13 \
+  --base data/base/xeol.db --sources data/sources/2026-11-15-r2 \
   --scanner "$PWD/bin/xeol"
 python src/backlog.py --base data/base/xeol.db \
-  --source data/sources/2026-11-13 --release releases/review-candidate
+  --source data/sources/2026-11-15-r2 --release releases/review-candidate
 ```
 
 Build the scanner first; CLI validation uses the public fixture included in this project. These individual commands do not update `latest.json`. Packaging is a one-time stage; running it again against an already packaged release is rejected. A failed build or validation can leave a candidate directory for diagnosis. Review or remove that directory deliberately before trying a new name; do not turn off base/hash validation.
@@ -48,7 +48,7 @@ For a data-only investigation, omit `--scanner` from `verify.py`; the report exp
 | `resource-backlog.csv`, `backlog.csv`, `review-actions.csv` | Which gaps closed or grew? Did a label match get mistaken for a verified mapping? |
 | Full evidence database | Are provenance, precision, phases, quarantine and scoped query results preserved? |
 
-The validator checks preservation of original products/cycles/vulnerabilities and original PURL strings; reversible quarantine; active provenance; SQLite integrity and relationships; source-cycle agreement; hashes; conservative age; selected evidence volumes; 14 scoped queries; and, when enabled, 13 SBOM scanner cases, 13 corresponding PURL cases and policy/error/upload rejection checks. Dated expectations and numerical minima can require legitimate updates when policies or feeds change. Investigate and explain the source change rather than weakening checks to make a release pass.
+The validator checks preservation of original products/cycles/vulnerabilities and original PURL strings; reversible quarantine; active provenance; SQLite integrity and relationships; source-cycle agreement; hashes; conservative age; selected evidence volumes; the scoped queries recorded in validation.json; and, when enabled, 13 SBOM scanner cases, 13 corresponding PURL cases and policy/error/upload rejection checks. Dated expectations and numerical minima can require legitimate updates when policies or feeds change. Investigate and explain the source change rather than weakening checks to make a release pass.
 
 ## Promote or roll back a reviewed local release
 

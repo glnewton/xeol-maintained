@@ -5,7 +5,7 @@ The November 15 implementation adds native advisory ordering, vendor phase evalu
 ## Explicit lifecycle states in Go
 
 ```bash
-bin/xeol assess --database releases/maintained-2026-11-15/1/xeol.db \
+bin/xeol assess --database releases/maintained-2026-11-15-r2/1/xeol.db \
   --file examples/packages.purl --strict-unknown --fail-on-eol
 ```
 
@@ -38,7 +38,7 @@ For Git ranges, a context file may contain a `git` list of objects with `purl`, 
 ## Ubuntu host evaluation
 
 ```bash
-python src/query.py --db releases/maintained-2026-11-15/knowledge.db \
+python src/query.py --db releases/maintained-2026-11-15-r2/knowledge.db \
   --context examples/ubuntu-host-context.json \
   oval --suite jammy --max-details 20
 ```
@@ -62,7 +62,7 @@ An explicit source-package query can use, for example, `pkg:deb/debian/wpewebkit
 ## Vendor phase evaluation
 
 ```bash
-python src/query.py --db releases/maintained-2026-11-15/knowledge.db \
+python src/query.py --db releases/maintained-2026-11-15-r2/knowledge.db \
   vendor 'Access 2010' --publisher Microsoft --edition Standard \
   --release 'Original Release' --phase extended --entitlement active
 ```

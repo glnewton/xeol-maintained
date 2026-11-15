@@ -1,0 +1,42 @@
+{
+  "source_revision": "a1abf1e83a1d56beecec67f01228bf58b5c0ec2e",
+  "validation_checks": 30,
+  "scoped_queries": 34,
+  "all_checks_passed": true,
+  "policy_coverage": {
+    "policy_resources": 489,
+    "scanner_purl_policy_products": 211,
+    "unambiguous_literal_cpe_policy_products": 286,
+    "purl_cpe_union_policy_products": 368,
+    "project_query_policy_products": 489,
+    "project_query_only_policy_products": 121,
+    "note": "Structural mapping coverage; it does not count installed, supported or affected packages. A project query requires an explicitly named project/version and does not infer artifact identity or contract eligibility."
+  },
+  "source_collection": {
+    "total": 640,
+    "retrieved": 626,
+    "failed": 14,
+    "failed_with_publisher_alternative": 6
+  },
+  "counts": {
+    "products": 91312,
+    "cycles": 231046,
+    "purls": 84717,
+    "cpes": 503,
+    "vulns": 123203,
+    "vendor_lifecycle": 4263,
+    "vendor_bridges": 979,
+    "identity_bridges": 1157,
+    "quarantine": 156,
+    "advisories": 20054,
+    "advisory_packages": 23338,
+    "distro_security": 4191,
+    "distro_support": 80,
+    "distro_packages": 135955,
+    "registry_resources": 183,
+    "ubuntu_oval": 77630,
+    "ubuntu_oval_packages": 503876,
+    "ubuntu_oval_nodes": 25392,
+    "ubuntu_oval_graph_coverage": 2
+  }
+}

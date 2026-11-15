@@ -1,0 +1,16 @@
+{
+  "artifact_id": 14151431768,
+  "run_id": 43686639810,
+  "archive_sha256": "ecadbddcc0196ad40b9441f37258122308db8b123f4b01893856fe2d04f32eb0",
+  "file_count": 259,
+  "candidate_files": [
+    "consolidated-reports/raw-data/Helm/epyon-fixture-chart-0.1.0.tgz",
+    "consolidated-reports/raw-data/Xeol/epyon_2026-11-15_06-45-16_xeol-image-epyon-epyon_0b52042e-results.json",
+    "consolidated-reports/raw-data/Xeol/scan.log",
+    "helm/epyon-fixture-chart-0.1.0.tgz",
+    "parallel-logs/layer-09-xeol.log",
+    "scan-metadata.json",
+    "xeol/epyon_2026-11-15_06-45-16_xeol-image-epyon-epyon_0b52042e-results.json",
+    "xeol/scan.log"
+  ]
+}

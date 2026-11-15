@@ -1,0 +1,31 @@
+{
+  "evidence_sha256": "b625e3416f894192849378ea7c1f1ff1e27a7d9c284a66a6fce61399e4dc8a90",
+  "retained_source_revision": "a1abf1e83a1d56beecec67f01228bf58b5c0ec2e",
+  "verified_code_files": 160,
+  "verified_input_files": 636,
+  "restored_release": "/tmp/xeol-r2-clean-restore/releases/restored",
+  "outputs": {
+    "knowledge.db": {
+      "sha256": "2a4770f8498f9f2896921d1cef7c95dc2b1c9441d13940673d0ec247e82f17be",
+      "expected_sha256": "2a4770f8498f9f2896921d1cef7c95dc2b1c9441d13940673d0ec247e82f17be",
+      "identical": true
+    },
+    "1/xeol.db": {
+      "sha256": "4aa969bc657464929f111f3ee875079a140dbb60f731d8e277fadaf09f7a6723",
+      "expected_sha256": "4aa969bc657464929f111f3ee875079a140dbb60f731d8e277fadaf09f7a6723",
+      "identical": true
+    },
+    "knowledge.db.gz": {
+      "sha256": "b6f681277a813dac1672043dedc2079c15ed5f0ee6e07d3679944c9cc62af347",
+      "expected_sha256": "b6f681277a813dac1672043dedc2079c15ed5f0ee6e07d3679944c9cc62af347",
+      "identical": true
+    },
+    "xeol-db.tar.gz": {
+      "sha256": "453b56b707662bc5491e5b9a2ee2aee7d2d6200577e7ecac17f9ed8e3741e850",
+      "expected_sha256": "453b56b707662bc5491e5b9a2ee2aee7d2d6200577e7ecac17f9ed8e3741e850",
+      "identical": true
+    }
+  },
+  "all_compared_outputs_identical": true,
+  "network_note": "Retained inputs used; proxy-aware HTTP blocked. This is not OS-level network isolation."
+}
