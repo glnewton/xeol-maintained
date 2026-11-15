@@ -137,7 +137,7 @@ Other documented identity discrepancies include an Angular PURL containing a lit
 
 ## XEOL-010 Runtime and scanner validation limits
 
-**November 15 update:** The new Go assessment package and CLI pass focused/full tests and source/binary audits; 53 Python unit tests cover the new evaluators. Upstream parser comparison vectors, doctests, copied-source hashes and a pinned-package OSV audit are retained. Current release gates additionally check OVAL graph closure and Go/Python explicit states.
+**November 15 update:** The new Go assessment package and CLI pass focused/full tests and source/binary audits; 54 Python unit tests cover the new evaluators. Upstream parser comparison vectors, doctests, copied-source hashes and a pinned-package OSV audit are retained. Current release gates additionally check OVAL graph closure and Go/Python explicit states.
 
 **November 14 update:** Scanner builds verify the entire expected source tree as well as HEAD, use SHA-verified Go 1.27.4 and modernized dependencies including Syft 1.57.1, and pass the full Go suite with eight image fixtures. Source/binary govulncheck audits report zero findings; the local ar backport needs separate review and is not recognized as an upstream fixed version. See [security evidence and limits](SCANNER_SECURITY.md). There are now 29 Python tests, fourteen scoped queries, thirteen SBOM cases plus thirteen corresponding PURL cases and policy/error/upload checks. Validation reports status/level and full refresh requires a scanner unless --data-only is selected. The paragraph below describes baseline limitations.
 

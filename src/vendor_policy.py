@@ -40,7 +40,7 @@ def date_interval(raw):
     raise ValueError("unsupported phase date precision")
 
 
-def evaluate(rows, phase, entitlement, today, age):
+def evaluate(rows, phase, entitlement, today, age, edition=None, release=None):
     result = {
         "status": "unknown",
         "phase": phase,
@@ -51,6 +51,25 @@ def evaluate(rows, phase, entitlement, today, age):
         return dict(result, reason="no matching vendor record")
     if not phase:
         return dict(result, reason="select an explicit support phase to evaluate dates")
+    for field, selected in [("edition", edition), ("release", release)]:
+        values = {r.get(field) or "" for r in rows}
+        if any(values) and not selected:
+            return dict(
+                result,
+                reason="declare the installed " + field,
+                required_context=field,
+                choices=sorted(values),
+            )
+        if selected:
+            rows = [
+                r
+                for r in rows
+                if (r.get(field) or "").casefold() == selected.casefold()
+            ]
+    if not rows:
+        return dict(
+            result, reason="no vendor record matches the declared edition/release"
+        )
     if entitlement not in [None, "unknown", "active", "inactive"]:
         return dict(result, reason="invalid entitlement declaration")
     vendors = {r["vendor"] for r in rows}

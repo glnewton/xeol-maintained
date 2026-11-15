@@ -444,7 +444,15 @@ class Database:
             rows = [r for r in rows if r["vendor"].casefold() == publisher.casefold()]
         selection = [dict(r, facts=json.loads(r["payload"])) for r in rows]
         return {
-            **evaluate_vendor(selection, phase, entitlement, self.now.date(), self.age),
+            **evaluate_vendor(
+                selection,
+                phase,
+                entitlement,
+                self.now.date(),
+                self.age,
+                edition=edition,
+                release=release,
+            ),
             "product": product,
             "rows": [
                 dict(

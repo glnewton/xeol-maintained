@@ -24,6 +24,8 @@ class VendorPolicyTests(unittest.TestCase):
         entitlement="active",
         today="2026-11-15",
         fresh=True,
+        edition="Standard",
+        release="SP1",
     ):
         return evaluate(
             rows,
@@ -31,6 +33,8 @@ class VendorPolicyTests(unittest.TestCase):
             entitlement,
             datetime.date.fromisoformat(today),
             lambda _: {"usable": fresh},
+            edition=edition,
+            release=release,
         )
 
     def test_end_day_is_inclusive_and_entitlement_is_explicit(self):
@@ -43,7 +47,9 @@ class VendorPolicyTests(unittest.TestCase):
     def test_edition_release_and_conflicting_records_are_not_collapsed(self):
         first = self.row(mainstream_end="2030-01-01")
         second = dict(first, edition="Enterprise")
-        self.assertEqual(self.assess([first, second])["required_context"], "edition")
+        self.assertEqual(
+            self.assess([first, second], edition=None)["required_context"], "edition"
+        )
         second = self.row(mainstream_end="2031-01-01")
         self.assertIn("disagree", self.assess([first, second])["reason"])
 
@@ -52,6 +58,15 @@ class VendorPolicyTests(unittest.TestCase):
             [self.row(mainstream_end="2030-01-01", release_end="2025-01-01")]
         )
         self.assertEqual(result["status"], "eol")
+
+    def test_single_published_edition_still_requires_declared_installation(self):
+        row = self.row(mainstream_end="2030-01-01")
+        self.assertEqual(
+            self.assess([row], edition=None)["required_context"], "edition"
+        )
+        self.assertEqual(
+            self.assess([row], release=None)["required_context"], "release"
+        )
 
     def test_extended_phase_start_and_vendor_specific_dates(self):
         row = self.row(mainstream_end="2027-01-01", extended_end="2030-01-01")
