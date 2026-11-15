@@ -147,6 +147,48 @@ def parse_date(s):
     return None
 
 
+def debian_support(text):
+    """Parse Debian 13's combined support file without losing supported exceptions."""
+    rows = []
+    for number, line in enumerate(text.splitlines(), 1):
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        fields = line.split(None, 2)
+        if len(fields) < 2 or fields[1] not in [
+            "non-supported",
+            "limited",
+            "supported",
+        ]:
+            raise ValueError(
+                "Debian combined support format changed at line " + str(number)
+            )
+        pattern, status = fields[:2]
+        re.compile(pattern)
+        remainder = fields[2] if len(fields) == 3 else ""
+        version = date = None
+        reason = remainder
+        if status == "non-supported":
+            values = remainder.split(None, 2)
+            if len(values) < 2:
+                raise ValueError("Debian ended record needs version and date")
+            version, date = values[:2]
+            datetime.date.fromisoformat(date)
+            reason = values[2] if len(values) > 2 else ""
+            status = "ended"
+        rows.append(
+            {
+                "package_pattern": pattern,
+                "status": status,
+                "version": version,
+                "end_date": date,
+                "reason": reason,
+            }
+        )
+    if not rows:
+        raise ValueError("empty Debian combined support file")
+    return rows
+
+
 def debian_source(fields):
     """Keep an explicit source version when a binNMU differs from its source."""
     value = fields.get("Source", fields["Package"])

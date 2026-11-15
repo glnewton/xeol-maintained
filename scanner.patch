@@ -3475,10 +3475,10 @@ index 0000000..50232dc
 +	}
 +}
 diff --git a/internal/purl/purl.go b/internal/purl/purl.go
-index a9f80ea..7814b79 100644
+index a9f80ea..5e0a6e6 100644
 --- a/internal/purl/purl.go
 +++ b/internal/purl/purl.go
-@@ -2,18 +2,83 @@ package purl
+@@ -2,18 +2,84 @@ package purl
  
  import (
  	"fmt"
@@ -3512,6 +3512,7 @@ index a9f80ea..7814b79 100644
 +	if !ok || path == "" {
 +		return "", fmt.Errorf("invalid purl format %s", raw)
 +	}
++	typ = strings.ToLower(typ)
 +	slash := strings.LastIndex(path, "/")
 +	at := strings.LastIndex(path, "@")
 +	if at <= slash || at == len(path)-1 {
@@ -3535,7 +3536,7 @@ index a9f80ea..7814b79 100644
 +	if typ == "pypi" {
 +		path = regexp.MustCompile(`[-_.]+`).ReplaceAllString(strings.ToLower(path), "-")
 +	}
-+	if typ == "nuget" {
++	if typ == "nuget" || typ == "npm" || typ == "composer" || typ == "cargo" {
 +		path = strings.ToLower(path)
 +	}
 +	encoded := strings.ReplaceAll(url.PathEscape(path), "%2F", "/")
@@ -4514,10 +4515,10 @@ index 0000000..88912eb
 +}
 diff --git a/xeol/assessment/purl.go b/xeol/assessment/purl.go
 new file mode 100644
-index 0000000..30aa39f
+index 0000000..de44b46
 --- /dev/null
 +++ b/xeol/assessment/purl.go
-@@ -0,0 +1,263 @@
+@@ -0,0 +1,269 @@
 +// Package assessment reports explicit current upstream lifecycle states.
 +package assessment
 +
@@ -4601,14 +4602,20 @@ index 0000000..30aa39f
 +		return "", "", "", err
 +	}
 +	version, kind := parsed.Version, parsed.Type
++	normalize := raw
 +	if version == "" {
-+		parsed.Version = "0"
-+		if kind == "golang" {
-+			// Identity normalization needs a placeholder, not an installed version.
-+			parsed.Version = "unversioned"
++		// Normalize the supplied spelling, preserving case-sensitive module paths.
++		body, fragment, hasFragment := strings.Cut(raw, "#")
++		body, query, hasQuery := strings.Cut(body, "?")
++		normalize = body + "@unversioned"
++		if hasQuery {
++			normalize += "?" + query
++		}
++		if hasFragment {
++			normalize += "#" + fragment
 +		}
 +	}
-+	short, err := identity.ShortPurl(pkg.Package{PURL: parsed.String()})
++	short, err := identity.ShortPurl(pkg.Package{PURL: normalize})
 +	return short, version, kind, err
 +}
 +
@@ -4783,10 +4790,10 @@ index 0000000..30aa39f
 +}
 diff --git a/xeol/assessment/purl_test.go b/xeol/assessment/purl_test.go
 new file mode 100644
-index 0000000..f0301ff
+index 0000000..d534719
 --- /dev/null
 +++ b/xeol/assessment/purl_test.go
-@@ -0,0 +1,166 @@
+@@ -0,0 +1,184 @@
 +package assessment
 +
 +import (
@@ -4914,6 +4921,24 @@ index 0000000..f0301ff
 +	result, err = engine.Assess("pkg:golang/github.com/example/project/v2@v2.0.0", "default")
 +	if err != nil || result.Status != "supported" {
 +		t.Fatalf("%+v %v", result, err)
++	}
++}
++
++func TestGoModuleSpellingSurvivesPURLParsing(t *testing.T) {
++	engine, database := fixture(t)
++	_, err := database.Exec("insert into identity_map values ('pkg:golang/github.com/GoogleCloudPlatform/cloud-sql-proxy/v2',1,'reviewed-publisher-identity','2026-11-14T00:00:00Z')")
++	if err != nil {
++		t.Fatal(err)
++	}
++	for _, test := range []struct{ raw, status string }{
++		{"pkg:golang/github.com/GoogleCloudPlatform/cloud-sql-proxy/v2@v2.28.0", "supported"},
++		{"pkg:golang/github.com/googlecloudplatform/cloud-sql-proxy/v2@v2.28.0", "unknown"},
++		{"pkg:golang/github.com/GoogleCloudPlatform/cloud-sql-proxy/v2", "unknown"},
++	} {
++		result, err := engine.Assess(test.raw, "default")
++		if err != nil || result.Status != test.status {
++			t.Fatalf("%+v: %+v %v", test, result, err)
++		}
 +	}
 +}
 +

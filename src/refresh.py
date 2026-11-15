@@ -103,6 +103,24 @@ def extras(c):
             ),
         ]
     )
+    trixie = next(r["version"] for r in versions if "trixie" in r["suites"])
+    requests.append(
+        (
+            "debian/security-support.trixie",
+            "https://sources.debian.org/data/main/d/debian-security-support/"
+            + urllib.parse.quote(trixie, safe="")
+            + "/security-support.deb13",
+            True,
+        )
+    )
+    requests.append(
+        (
+            "debian/security-support-checker.trixie",
+            "https://sources.debian.org/data/main/d/debian-security-support/"
+            + urllib.parse.quote(trixie, safe="")
+            + "/check-support-status.in",
+        )
+    )
     c.parallel(requests)
     c.save()
 

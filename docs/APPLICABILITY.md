@@ -53,6 +53,8 @@ Package queries also attach `distro_evidence.oval_evaluation` for linked definit
 
 ## Debian source and architecture evidence
 
+The current adapter retains both bookworm's split support files and trixie's combined `security-support.deb13` format. `non-supported` entries retain version/date ceilings; `limited` patterns remain conditional. Explicit `supported` exceptions override broader patterns as the publisher's checker specifies. That field describes the package-specific security policy; the query does not turn it into an overall distribution lifecycle/eligibility guarantee. All original rules and timestamps remain visible in `support_evidence`.
+
 Binary-to-source transfer now requires the exact indexed binary version and declared architecture (or compatible declared host architecture). The retained indexes cover **bookworm/trixie main and security, amd64 and architecture-all entries**. A current name match alone remains a candidate. Source versions from explicit `Source: name (version)` fields are retained, so a binNMU suffix does not change the source-version support/CVE comparison.
 
 An explicit source-package query can use, for example, `pkg:deb/debian/wpewebkit@2.38.6-1?arch=source` with `--distro debian:bookworm`. The source name must be established in retained tracker evidence. Older unindexed binaries need their own version-specific source relationship. Conflicting PURL, host and explicit distribution contexts are rejected. Package exceptions do not create a blanket support guarantee.

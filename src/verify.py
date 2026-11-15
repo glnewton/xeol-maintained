@@ -124,6 +124,18 @@ def validate(release, base, sources, scanner=None, require_scanner=False):
     )
     results = {}
 
+    def trixie_source_support(package):
+        record = q.db.execute(
+            "select source_version from distro_packages where suite='trixie' and source_package=? limit 1",
+            (package,),
+        ).fetchone()
+        if not record:
+            return None
+        return q.package(
+            "pkg:deb/debian/" + package + "@" + record[0] + "?arch=source",
+            distro="debian:trixie",
+        )["distro_evidence"]["support_status"]
+
     def indexed_debian_source():
         record = q.db.execute(
             "select version,architecture from distro_packages where suite='bookworm' and package='mariadb-server' limit 1"
@@ -296,6 +308,26 @@ def validate(release, base, sources, scanner=None, require_scanner=False):
                 ]
                 == q.product("joomla", "6.2.0")["status"]
                 != "unknown",
+            ),
+        ]
+    )
+    tests.extend(
+        [
+            (
+                "Trixie combined ended policy evaluated",
+                lambda: q.package(
+                    "pkg:deb/debian/wpewebkit@2.38.6-1?arch=source",
+                    distro="debian:trixie",
+                )["distro_evidence"]["support_status"]
+                == "ended",
+            ),
+            (
+                "Trixie broad limited policy retains supported exception",
+                lambda: trixie_source_support("rust-sequoia-sqv") == "supported",
+            ),
+            (
+                "Trixie wildcard limited policy evaluated",
+                lambda: trixie_source_support("rust-anyhow") == "limited",
             ),
         ]
     )

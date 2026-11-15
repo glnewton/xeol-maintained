@@ -8,7 +8,7 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "src"))
-from adapters import debian_source
+from adapters import debian_source, debian_support
 from query import Database
 from ubuntu_oval import debian_compare
 
@@ -113,3 +113,51 @@ class DebianContextTests(unittest.TestCase):
             )
         finally:
             debian_compare.cache_clear()
+
+    def test_combined_trixie_support_format_retains_explicit_exceptions(self):
+        records = debian_support(
+            """# publisher format
+wpewebkit non-supported 2.38.6-1 2026-01-04 published end
+rust.* limited broad policy
+rust-sequoia-sqv supported explicit exception
+"""
+        )
+        self.assertEqual(
+            [r["status"] for r in records], ["ended", "limited", "supported"]
+        )
+        self.assertEqual(records[0]["end_date"], "2026-01-04")
+        for body in [
+            "",
+            "name new-status reason",
+            "name non-supported 1.0",
+            "name non-supported 1.0 unknown-date",
+        ]:
+            with self.assertRaises(ValueError):
+                debian_support(body)
+
+    def test_explicit_supported_exception_overrides_pattern_within_its_scope(self):
+        c = sqlite3.connect(self.path)
+        c.execute(
+            "insert into distro_support values ('bookworm','example-.*','limited',null,null,'broad policy','support',?)",
+            (NOW.isoformat(),),
+        )
+        c.execute(
+            "insert into distro_support values ('bookworm','example-src','supported',null,null,'explicit exception','support',?)",
+            (NOW.isoformat(),),
+        )
+        c.commit()
+        c.close()
+        result = self.lookup("pkg:deb/debian/example-src@1.0?arch=source")
+        self.assertTrue(result["supported_exception_override"])
+        self.assertEqual(result["support_status"], "supported")
+        self.assertEqual(
+            self.db.package(
+                "pkg:deb/debian/example-src@1.0?arch=source", distro="debian:bookworm"
+            )["status"],
+            "unknown",
+        )
+        self.db.now = NOW + datetime.timedelta(days=6)
+        self.assertEqual(
+            self.lookup("pkg:deb/debian/example-src@1.0?arch=source")["support_status"],
+            "unknown",
+        )

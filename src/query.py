@@ -676,28 +676,42 @@ class Database:
             v["usable"] for v in result["freshness"].values()
         )
         result["relationship_currently_usable"] = relationship_current
-        for r in self.db.execute(
-            "select * from distro_support where suite=?", (suite,)
-        ):
-            if re.fullmatch(r["package_pattern"], source):
-                result["support_evidence"].append(dict(r))
-                if (
-                    not relationship_current
-                    or not self.age(r["as_of"])["usable"]
-                    or not all(v["usable"] for v in result["freshness"].values())
-                ):
-                    continue
-                if r["status"] == "ended" and source_version:
-                    comparison = debian_compare(
-                        source_version, "less than or equal", r["version"]
-                    )
-                    if (
-                        comparison is True
-                        and r["end_date"] <= self.now.date().isoformat()
-                    ):
-                        result["support_status"] = "ended"
-                elif r["status"] == "limited":
-                    result["support_status"] = "limited"
+        matching_support = [
+            r
+            for r in self.db.execute(
+                "select * from distro_support where suite=?", (suite,)
+            )
+            if re.fullmatch(r["package_pattern"], source)
+        ]
+        result["support_scope"] = (
+            "package-specific security support; distribution lifecycle and eligibility remain separate"
+        )
+        supported_override = any(r["status"] == "supported" for r in matching_support)
+        if supported_override:
+            result["supported_exception_override"] = True
+        outcomes = set()
+        for r in matching_support:
+            result["support_evidence"].append(dict(r))
+            if not relationship_current or not self.age(r["as_of"])["usable"]:
+                continue
+            if supported_override and r["status"] != "supported":
+                continue
+            if r["status"] == "supported":
+                outcomes.add("supported")
+            elif r["status"] == "ended" and source_version:
+                comparison = debian_compare(
+                    source_version, "less than or equal", r["version"]
+                )
+                if comparison is True and r["end_date"] <= self.now.date().isoformat():
+                    outcomes.add("ended")
+            elif r["status"] == "limited":
+                outcomes.add("limited")
+        if outcomes:
+            result["support_status"] = (
+                "supported"
+                if "supported" in outcomes
+                else "ended" if "ended" in outcomes else "limited"
+            )
         if not result["support_evidence"]:
             result.setdefault(
                 "reason",

@@ -10,6 +10,7 @@ from adapters import (
     dlp,
     import_ubuntu_oval,
     debian_source,
+    debian_support,
 )
 
 TABLES = ["products", "cycles", "purls", "cpes", "vulns"]
@@ -57,6 +58,7 @@ def build(base, sources, out, verify_base=True):
         "debian/security-tracker.json",
         "debian/security-support-ended.bookworm",
         "debian/security-support-limited.bookworm",
+        "debian/security-support.trixie",
         "vuetify/lts.md",
     ]
     required += [
@@ -556,6 +558,21 @@ CREATE TABLE feed_coverage(ecosystem TEXT PRIMARY KEY,records INTEGER,matched_re
                     json.dumps(payload, separators=(",", ":")),
                     "debian/security-tracker.json",
                     resource["debian/security-tracker.json"]["retrieved_at"],
+                ),
+            )
+        fname = "debian/security-support.trixie"
+        for record in debian_support((sources / fname).read_text()):
+            db.execute(
+                "insert into distro_support values (?,?,?,?,?,?,?,?)",
+                (
+                    "trixie",
+                    record["package_pattern"],
+                    record["status"],
+                    record["version"],
+                    record["end_date"],
+                    record["reason"],
+                    fname,
+                    resource[fname]["retrieved_at"],
                 ),
             )
         for fname, suite, status in [
