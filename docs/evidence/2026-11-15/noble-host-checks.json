@@ -1,0 +1,11 @@
+{
+  "suite": "noble",
+  "summary": {
+    "not_affected": 26796,
+    "affected": 10290
+  },
+  "evaluated_definitions": 37086,
+  "complete_inventory_declared": true,
+  "scope": "Ubuntu OVAL vulnerability conditions; not lifecycle, entitlement or exploitability",
+  "context_note": "Controlled simulated complete inventory with declared kernel 6.8.0-31-generic/x86_64; not this machine inventory."
+}

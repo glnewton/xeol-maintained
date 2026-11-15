@@ -1,0 +1,61 @@
+{
+  "policy_resources": 489,
+  "scanner_purl_policy_products": 201,
+  "unambiguous_simple_cpe_policy_products": 284,
+  "purl_cpe_union_policy_products": 356,
+  "graph_coverage": [
+    {
+      "suite": "jammy",
+      "definitions": 40543,
+      "node_counts": {
+        "constant_variable": 2850,
+        "dpkginfo_object": 2850,
+        "dpkginfo_state": 2303,
+        "dpkginfo_test": 4787,
+        "family_object": 1,
+        "family_state": 1,
+        "family_test": 1,
+        "local_variable": 1,
+        "textfilecontent54_object": 1,
+        "textfilecontent54_state": 1,
+        "textfilecontent54_test": 1,
+        "uname_object": 1,
+        "uname_state": 66,
+        "uname_test": 66,
+        "variable_object": 1,
+        "variable_state": 488,
+        "variable_test": 488
+      },
+      "missing_references": [],
+      "unsupported_kinds": []
+    },
+    {
+      "suite": "noble",
+      "definitions": 37087,
+      "node_counts": {
+        "constant_variable": 2724,
+        "dpkginfo_object": 2724,
+        "dpkginfo_state": 1499,
+        "dpkginfo_test": 3945,
+        "family_object": 1,
+        "family_state": 1,
+        "family_test": 1,
+        "local_variable": 1,
+        "textfilecontent54_object": 1,
+        "textfilecontent54_state": 1,
+        "textfilecontent54_test": 1,
+        "uname_object": 1,
+        "uname_state": 59,
+        "uname_test": 59,
+        "variable_object": 1,
+        "variable_state": 233,
+        "variable_test": 233
+      },
+      "missing_references": [],
+      "unsupported_kinds": []
+    }
+  ],
+  "release_checks": 28,
+  "scoped_queries": 18,
+  "source_generated_at": "2026-11-14T22:22:52+00:00"
+}

@@ -1,0 +1,107 @@
+{
+  "full_go_suite_exit": 0,
+  "passing_packages": 28,
+  "image_fixtures": 8,
+  "python_tests": 59,
+  "maven_nuget_comparison_vectors": 1010,
+  "parser_doctest_examples": 76,
+  "packagist_reference_vectors": 85,
+  "native_range_coverage": {
+    "input_release": "hardened-2026-11-14",
+    "total_ranges": 41270,
+    "previous_declared_semver_ranges": 11051,
+    "evaluable_ranges": 39895,
+    "by_kind": {
+      "Go/ECOSYSTEM": {
+        "ranges": 8,
+        "evaluable": 0
+      },
+      "Go/SEMVER": {
+        "ranges": 5192,
+        "evaluable": 5192
+      },
+      "Hex/SEMVER": {
+        "ranges": 8,
+        "evaluable": 8
+      },
+      "Maven/ECOSYSTEM": {
+        "ranges": 5745,
+        "evaluable": 5745
+      },
+      "None/GIT": {
+        "ranges": 1,
+        "evaluable": 0
+      },
+      "NuGet/ECOSYSTEM": {
+        "ranges": 6037,
+        "evaluable": 6037
+      },
+      "Packagist/ECOSYSTEM": {
+        "ranges": 2050,
+        "evaluable": 2050
+      },
+      "Pub/ECOSYSTEM": {
+        "ranges": 1,
+        "evaluable": 0
+      },
+      "PyPI/ECOSYSTEM": {
+        "ranges": 14173,
+        "evaluable": 14143
+      },
+      "PyPI/GIT": {
+        "ranges": 1329,
+        "evaluable": 0
+      },
+      "RubyGems/ECOSYSTEM": {
+        "ranges": 869,
+        "evaluable": 869
+      },
+      "SwiftURL/SEMVER": {
+        "ranges": 4,
+        "evaluable": 4
+      },
+      "crates.io/SEMVER": {
+        "ranges": 1481,
+        "evaluable": 1481
+      },
+      "npm/ECOSYSTEM": {
+        "ranges": 6,
+        "evaluable": 0
+      },
+      "npm/SEMVER": {
+        "ranges": 4366,
+        "evaluable": 4366
+      }
+    },
+    "unassessed_reasons": {
+      "Invalid version: '0.9-stable'": 1,
+      "Invalid version: '7.2.0-12.1'": 2,
+      "Invalid version: '8.3.0-11.1'": 1,
+      "Invalid version: '9.3.1-2.1'": 1,
+      "Invalid version: '10.0.2-1.1'": 1,
+      "Invalid version: '0.7.11p3'": 2,
+      "GIT ancestry or unknown range ordering requires additional evidence": 1330,
+      "Invalid version: '2019-09-12'": 2,
+      "Invalid version: '2.9.0-NA'": 1,
+      "Invalid version: '2.10.0-NA'": 1,
+      "Invalid version: '4.1.0-NA'": 1,
+      "Invalid version: '3.10.2-NA'": 1,
+      "Invalid version: '0.1.33-NA'": 1,
+      "Invalid version: '0.6.7-NA'": 1,
+      "Invalid version: '2.6.0-cu124'": 2,
+      "Invalid version: '2.6.0-NA'": 6,
+      "Invalid version: '2.5.0-NA'": 1,
+      "Invalid version: '3.0.3-NA'": 1,
+      "Invalid version: '0.12.10-NA'": 2,
+      "Invalid version: '0.7.1-NA'": 1,
+      "Invalid version: '1.6.0-NA'": 1,
+      "not a strict SemVer version": 14,
+      "unsupported ECOSYSTEM ordering: Pub": 1
+    },
+    "note": "Parser/event coverage with a boundary probe, not installed-package verdicts."
+  },
+  "build_code_python_tests": 54,
+  "current_reader_code": "bced9d6",
+  "database_build_code": "8112df7",
+  "git_context_tests": 5
+}

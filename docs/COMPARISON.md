@@ -1,5 +1,7 @@
 # Recovered July snapshot versus maintained November release
 
+The [November 15 evidence](evidence/2026-11-15/README.md) repeats the comparison with refreshed inputs and adds measured applicability, provenance and reader checks. It retains the core coverage and six scanner finding changes below.
+
 The [November 14 evidence](evidence/2026-11-14/README.md) repeats the database/scanner comparison for the hardened release. Core lifecycle/PURL coverage and the six changed scanner cases remain the same; advisory and Ubuntu/Debian evidence has refreshed. The detailed measurements below retain their original November 13 baseline.
 
 The maintained database is an additive reconstruction with revised package mappings and additional evidence, not a recovered copy of a later official Xeol release. This comparison measures the actual July mirror database against `releases/verified-2026-11-13`, using read-only SQL and the same maintained scanner binary on both datasets.

@@ -1,0 +1,8 @@
+{
+  "old_code_revision": "ed2cd09",
+  "regression": "Unselected edition/release cannot be inferred from a single published row",
+  "old_status": "eol",
+  "corrected_status": "unknown",
+  "required_context": "edition",
+  "data_bytes_changed": false
+}

@@ -21,7 +21,7 @@ Replace `/path/to/` with the location of the bundle supplied by the person shari
 
 The code archive contains **no database**. Obtain the database and evidence artifacts from the person sharing the project or a future release publisher. No permanent public download service is configured.
 
-For the current hardened snapshot, place `knowledge.db.gz`, `xeol-db.tar.gz`, `summary.json`, and `validation.json` under `releases/maintained-2026-11-15/`. Compare their hashes with the [recorded evidence](evidence/2026-11-14/README.md) or the matching release manifest before using them. From the repository root:
+For the current evaluated snapshot, place `knowledge.db.gz`, `xeol-db.tar.gz`, `summary.json`, and `validation.json` under `releases/maintained-2026-11-15/`. Compare their hashes with the [recorded evidence](evidence/2026-11-15/README.md) or the matching release manifest before using them. From the repository root:
 
 ```bash
 python - <<'PY'

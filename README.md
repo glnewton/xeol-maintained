@@ -20,7 +20,8 @@ Build and investigate a Xeol-compatible end-of-life database from a verified his
 | Refresh, validate, preserve evidence, or roll back | [Operations](docs/OPERATIONS.md) |
 | Share the code or prepare a data release | [Sharing and releases](docs/SHARING.md) |
 | Inspect the measured baseline and checksums | [November 13 evidence snapshot](docs/evidence/2026-11-13/README.md) |
-| Inspect the current release and restoration proof | [November 14 evidence snapshot](docs/evidence/2026-11-14/README.md) |
+| Inspect the November 14 hardened snapshot | [November 14 evidence snapshot](docs/evidence/2026-11-14/README.md) |
+| Inspect native applicability, current data and reader proofs | [November 15 evidence snapshot](docs/evidence/2026-11-15/README.md) |
 
 Run these commands from the repository root with Python 3.12:
 
@@ -69,7 +70,7 @@ The November 13 verification passed eight Python tests, targeted Go packages, 13
 
 - Historical data remains historical. The scanner's global database age is deliberately conservative; currentness is tracked by source and record.
 - Package identity, upstream lifecycle, distributor support, vendor edition, registry deprecation, and vulnerability applicability are separate questions.
-- OSV ranges and Ubuntu OVAL criteria are retained, but full applicability evaluation is incomplete. Legacy scanner vulnerability counts are historical.
+- Native OSV/Git and retained Ubuntu OVAL conditions can be evaluated with their required context. Unsupported evidence remains unknown; legacy vulnerability counts remain historical.
 - The maintained engines share a conservative version-selection contract; a scanner report with no finding still does not establish support.
 - Direct PURL-file scans are fixed in the November 14 scanner patch, with regression checks and explicit rejection of package-only uploads.
 - The prepared refresh workflow is not an active hosted service. No remote repository, public download endpoint, or scheduled deployment has been created by this project.

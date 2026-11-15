@@ -1,5 +1,7 @@
 # Research and robustness progress: November 14, 2026
 
+This is the dated November 14 record. The [November 15 results](evidence/2026-11-15/README.md) add native/Git ordering, vendor phases, host OVAL and explicit Go policy assessment.
+
 This update fixes the direct-PURL crash and adds safeguards and evidence access. Missing historical bytes, unpublished policies, vendor entitlements and uncertain redistribution rights remain explicit in the [issue register](KNOWN_ISSUES.md).
 
 ## Implemented and checked

@@ -1,0 +1,32 @@
+{
+  "reports": {
+    "scanner-source-audit.json": {
+      "findings": 0,
+      "config": {
+        "protocol_version": "v1.0.0",
+        "scanner_name": "govulncheck",
+        "scanner_version": "v1.9.0",
+        "db": "https://vuln.go.dev",
+        "db_last_modified": "2026-11-11T02:51:11Z",
+        "go_version": "go1.27.4",
+        "scan_level": "symbol",
+        "scan_mode": "source"
+      },
+      "sha256": "7524d148c660b79da3a351eebf609a1fe0c16eae3d2c300433b880a5ee0cdc08"
+    },
+    "scanner-binary-audit.json": {
+      "findings": 0,
+      "config": {
+        "protocol_version": "v1.0.0",
+        "scanner_name": "govulncheck",
+        "scanner_version": "v1.9.0",
+        "db": "https://vuln.go.dev",
+        "db_last_modified": "2026-11-11T02:51:11Z",
+        "scan_level": "symbol",
+        "scan_mode": "binary"
+      },
+      "sha256": "aef6f5edf89383b1d945ca3adf2781d3343a217137e6e655a4640c2217d1d233"
+    }
+  },
+  "local_ar_backport": "Mitigation remains separately tested; unversioned local replacements are not recognized upstream fixed releases."
+}

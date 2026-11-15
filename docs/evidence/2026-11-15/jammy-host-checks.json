@@ -1,0 +1,22 @@
+{
+  "context_note": "Controlled example inventories, not this machine inventory. Completeness is explicitly varied.",
+  "results": {
+    "False": {
+      "summary": {
+        "unknown": 20183,
+        "not_affected": 10040,
+        "affected": 10319
+      },
+      "evaluated_definitions": 40542,
+      "seconds": 6.755
+    },
+    "True": {
+      "summary": {
+        "not_affected": 30223,
+        "affected": 10319
+      },
+      "evaluated_definitions": 40542,
+      "seconds": 4.808
+    }
+  }
+}
