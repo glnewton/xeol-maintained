@@ -1,11 +1,25 @@
-"""Conservative OSV SEMVER event evaluation; other orderings remain unassessed.
+"""OSV events with native ecosystem ordering and explicit unsupported cases.
 
 Semantics: https://ossf.github.io/osv-schema/ and https://semver.org/
-No conversion of ECOSYSTEM or GIT ordering to SemVer is assumed.
+Version parsers are retained with their upstream licenses under _vendor/.
+GIT ancestry requires repository/commit evidence and is not inferred from tags.
 """
 
 import functools
 import re
+
+from _vendor.packaging.version import Version as PythonVersion
+from _vendor.univers.maven import Version as MavenVersion
+from _vendor.univers.gem import GemVersion
+from _vendor.univers.nuget import Version as NuGetVersion, InvalidNuGetVersion
+from _vendor.osv.packagist import PackagistVersion
+
+
+def packagist_version(raw):
+    # Branch aliases/wildcards are not concrete installed release versions.
+    if not re.fullmatch(r"v?\d[0-9A-Za-z._+-]*", raw) or re.search(r"(?:^|[.])(?:x|X)(?:[.\-]|$)", raw):
+        raise ValueError("Packagist requires a concrete numeric release")
+    return PackagistVersion(raw)
 
 
 @functools.total_ordering
@@ -43,51 +57,94 @@ class SemVer:
         return len(self.pre) < len(other.pre)
 
 
-def evaluate_range(version, record):
-    if record.get("type") != "SEMVER":
-        return None, "range ordering is not SEMVER"
+def parser_for(record, ecosystem=None):
+    kind = record.get("type")
+    if kind == "SEMVER":
+        return SemVer, "SEMVER"
+    if kind != "ECOSYSTEM":
+        raise ValueError(
+            "GIT ancestry or unknown range ordering requires additional evidence"
+        )
+    native = {
+        "PyPI": PythonVersion,
+        "Maven": MavenVersion,
+        "NuGet": NuGetVersion.from_string,
+        "RubyGems": GemVersion,
+        "Go": SemVer,
+        "npm": SemVer,
+        "crates.io": SemVer,
+        "Packagist": packagist_version,
+    }
+    if ecosystem not in native:
+        raise ValueError("unsupported ECOSYSTEM ordering: " + str(ecosystem))
+    return native[ecosystem], ecosystem
+
+
+def evaluate_range(version, record, ecosystem=None):
     try:
-        version = SemVer(version)
+        parser, ordering = parser_for(record, ecosystem)
+
+        def parse(raw):
+            if (
+                not isinstance(raw, str)
+                or not raw
+                or len(raw) > 512
+                or re.search(r"\s", raw)
+            ):
+                raise ValueError("invalid or oversized version")
+            if ecosystem == "Go" or (
+                ecosystem == "Packagist" and record.get("type") == "ECOSYSTEM"
+            ):
+                raw = raw.removeprefix("v")
+            return parser(raw)
+
+        version = parse(version)
         events = []
-        for event in record.get("events", []):
-            if len(event) != 1:
+        limits = []
+        declared = record.get("events", [])
+        if not isinstance(declared, list) or len(declared) > 10000:
+            raise ValueError("invalid or oversized event list")
+        for event in declared:
+            if not isinstance(event, dict) or len(event) != 1:
                 raise ValueError("each event requires one boundary")
             kind, raw = next(iter(event.items()))
             if kind == "limit":
-                if raw == "*":
-                    continue
-                return None, "finite limit constraints require further evaluation"
+                limits.append(None if raw == "*" else parse(raw))
+                continue
             if kind not in ["introduced", "fixed", "last_affected"]:
                 raise ValueError("unsupported event")
-            boundary = None if kind == "introduced" and raw == "0" else SemVer(raw)
+            boundary = None if kind == "introduced" and raw == "0" else parse(raw)
             events.append((boundary, kind))
         if not events:
             raise ValueError("no evaluable events")
+        if not any(kind == "introduced" for _, kind in events):
+            raise ValueError("range has no introduced event")
         if {kind for _, kind in events} >= {"fixed", "last_affected"}:
             raise ValueError("fixed and last_affected cannot be mixed in one range")
         events.sort(key=lambda e: (e[0] is not None, e[0], e[1] != "introduced"))
         active = False
-        lower = None
-        affected = False
         for boundary, kind in events:
-            if kind == "introduced":
-                if active:
-                    raise ValueError("overlapping introduced events")
-                active, lower = True, boundary
-            else:
-                if not active:
-                    raise ValueError("closing event without introduced event")
-                if (lower is None or version >= lower) and (
-                    version < boundary
-                    or kind == "last_affected"
-                    and version == boundary
-                ):
-                    affected = True
+            if kind == "introduced" and (boundary is None or version >= boundary):
+                active = True
+            elif kind == "fixed" and version >= boundary:
                 active = False
-        if active and (lower is None or version >= lower):
-            affected = True
-        return affected, "evaluated OSV SEMVER events"
-    except (TypeError, ValueError) as error:
+            elif kind == "last_affected" and version > boundary:
+                active = False
+        # OSV BeforeLimits is existential: before ANY limit, not every limit.
+        before_limits = not limits or any(
+            limit is None or version < limit for limit in limits
+        )
+        return (
+            active and before_limits,
+            f"evaluated OSV {record['type']} events using {ordering}",
+        )
+    except (
+        TypeError,
+        ValueError,
+        InvalidNuGetVersion,
+        AttributeError,
+        RecursionError,
+    ) as error:
         return None, str(error)
 
 
@@ -96,11 +153,12 @@ def assess(version, affected, ecosystem=None):
         return "unknown", "installed version is required"
     if version in affected.get("versions", []):
         return "explicit", "version is explicitly listed"
-    if ecosystem == "Go" and version.startswith("v"):
-        version = version[1:]
-    outcomes = [evaluate_range(version, r) for r in affected.get("ranges", [])]
+    outcomes = [
+        evaluate_range(version, r, ecosystem) for r in affected.get("ranges", [])
+    ]
     if any(value is True for value, _ in outcomes):
-        return "affected", "matches a declared SEMVER range"
+        reasons = sorted({reason for value, reason in outcomes if value is True})
+        return "affected", "matches " + "; ".join(reasons)
     if outcomes and all(value is False for value, _ in outcomes):
         return "not_affected", "outside all evaluated ranges for this affected entry"
     return (

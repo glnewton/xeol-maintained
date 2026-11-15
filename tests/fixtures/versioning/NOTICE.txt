@@ -1,0 +1,8 @@
+Comparison vectors copied from Univers 32.0.1, tests/data/schema.
+https://github.com/aboutcode-org/univers
+Source distribution and exact SHA-256 are recorded in src/_vendor/VENDOR.json.
+
+Maven comparator: copyright SAS Institute Inc.; Apache License 2.0.
+NuGet tests: copyright 2022 Google LLC and .NET Foundation; Apache License 2.0.
+Univers aggregates Apache-2.0, BSD-3-Clause and MIT material; retained license
+texts and notices are in src/_vendor/univers/.

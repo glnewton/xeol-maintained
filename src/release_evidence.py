@@ -102,6 +102,17 @@ def retain(root, sources, release, scanner=None):
     inputs.append(("source-code.tar.gz", code))
     if scanner:
         inputs.append(("bin/xeol", pathlib.Path(scanner).resolve()))
+    python_audit = root / "artifacts/python-dependency-audit.json"
+    if python_audit.is_file():
+        result = json.loads(python_audit.read_text())
+        if (
+            result["vendor_manifest_sha256"] != sha(root / "src/_vendor/VENDOR.json")
+            or result["findings"]
+        ):
+            raise ValueError(
+                "Python parser audit is stale for this vendor manifest or reports findings"
+            )
+        inputs.append(("artifacts/python-dependency-audit.json", python_audit))
     audit = root / "artifacts/scanner-audit-context.json"
     if scanner and audit.is_file():
         details = json.loads(audit.read_text())

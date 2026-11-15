@@ -147,6 +147,15 @@ def parse_date(s):
     return None
 
 
+def debian_source(fields):
+    """Keep an explicit source version when a binNMU differs from its source."""
+    value = fields.get("Source", fields["Package"])
+    parsed = re.fullmatch(r"([a-z0-9][a-z0-9+.-]*)(?:\s+\(([^)]+)\))?", value)
+    if not parsed:
+        raise ValueError("invalid Debian Source field")
+    return parsed[1], parsed[2] or fields["Version"]
+
+
 if __name__ == "__main__":
     import sys
 
@@ -284,16 +293,55 @@ def dlp(path):
 
 def import_ubuntu_oval(db, path, suite, source, asof):
     import bz2
+    import collections
+    from ubuntu_oval import SUPPORTED_NODE_KINDS
 
     local = lambda tag: tag.rsplit("}", 1)[-1]
     objects = {}
     tests = {}
     variables = {}
     variable_refs = {}
+    ids, references, kinds = set(), set(), collections.Counter()
+    db.execute(
+        "create table if not exists ubuntu_oval_nodes(suite TEXT,id TEXT,kind TEXT,xml TEXT,primary key(suite,id))"
+    )
+    db.execute(
+        "create table if not exists ubuntu_oval_graph_coverage(suite TEXT primary key,definitions INTEGER,node_counts TEXT,missing_references TEXT,unsupported_kinds TEXT)"
+    )
     # Resolve package names first. Conditions are retained, not guessed from their titles.
     with bz2.open(path, "rb") as f:
         for _, node in ET.iterparse(f, events=["end"]):
             tag = local(node.tag)
+            if node.attrib.get("id"):
+                ids.add(node.attrib["id"])
+                for descendant in node.iter():
+                    references.update(
+                        value
+                        for key, value in descendant.attrib.items()
+                        if key
+                        in [
+                            "test_ref",
+                            "object_ref",
+                            "state_ref",
+                            "var_ref",
+                            "definition_ref",
+                        ]
+                    )
+                    if local(descendant.tag) == "var_ref" and descendant.text:
+                        references.add(descendant.text)
+            if node.attrib.get("id") and (
+                tag.endswith(("_test", "_object", "_state", "_variable"))
+            ):
+                kinds[tag] += 1
+                db.execute(
+                    "insert into ubuntu_oval_nodes values (?,?,?,?)",
+                    (
+                        suite,
+                        node.attrib["id"],
+                        tag,
+                        ET.tostring(node, encoding="unicode"),
+                    ),
+                )
             if tag == "dpkginfo_object":
                 names = [
                     x.text
@@ -316,12 +364,7 @@ def import_ubuntu_oval(db, path, suite, source, asof):
                 tests[node.attrib.get("id")] = [
                     x.attrib.get("object_ref") for x in node if local(x.tag) == "object"
                 ]
-            if tag in [
-                "definition",
-                "dpkginfo_object",
-                "dpkginfo_test",
-                "dpkginfo_state",
-            ]:
+            if tag == "definition" or node.attrib.get("id"):
                 node.clear()
     for oid, refs in variable_refs.items():
         for ref in refs:
@@ -361,4 +404,14 @@ def import_ubuntu_oval(db, path, suite, source, asof):
                 )
             count += 1
             node.clear()
+    db.execute(
+        "insert into ubuntu_oval_graph_coverage values (?,?,?,?,?)",
+        (
+            suite,
+            count,
+            json.dumps(dict(sorted(kinds.items()))),
+            json.dumps(sorted(references - ids)),
+            json.dumps(sorted(set(kinds) - SUPPORTED_NODE_KINDS)),
+        ),
+    )
     return count

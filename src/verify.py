@@ -72,6 +72,15 @@ def validate(release, base, sources, scanner=None, require_scanner=False):
     checks["ubuntu_criteria_have_package_links"] = (
         db.execute("select count(*) from ubuntu_oval_packages").fetchone()[0] > 1000
     )
+    graph_coverage = db.execute(
+        "select suite,missing_references,unsupported_kinds from ubuntu_oval_graph_coverage"
+    ).fetchall()
+    checks["ubuntu_oval_graph_references_complete"] = {
+        r[0] for r in graph_coverage
+    } == {"jammy", "noble"} and all(not json.loads(r[1]) for r in graph_coverage)
+    checks["ubuntu_oval_node_kinds_supported"] = all(
+        not json.loads(r[2]) for r in graph_coverage
+    )
     checks["debian_binary_source_index"] = (
         db.execute("select count(*) from distro_packages").fetchone()[0] > 100000
     )
@@ -92,6 +101,25 @@ def validate(release, base, sources, scanner=None, require_scanner=False):
         release / "knowledge.db" if (release / "knowledge.db").exists() else dbpath
     )
     results = {}
+
+    def indexed_debian_source():
+        record = q.db.execute(
+            "select version,architecture from distro_packages where suite='bookworm' and package='mariadb-server' limit 1"
+        ).fetchone()
+        if not record:
+            return False
+        evidence = q.package(
+            "pkg:deb/debian/mariadb-server@"
+            + record["version"]
+            + "?arch="
+            + record["architecture"],
+            distro="debian:bookworm",
+        )["distro_evidence"]
+        return (
+            evidence["relationship_verified"]
+            and evidence["source_package"] == "mariadb"
+        )
+
     tests = [
         (
             "Django current lifecycle",
@@ -131,6 +159,24 @@ def validate(release, base, sources, scanner=None, require_scanner=False):
             ),
         ),
         (
+            "Microsoft selected edition/release/phase is ended",
+            lambda: q.vendor(
+                "Access 2010",
+                edition="Standard",
+                release="Original Release",
+                phase="extended",
+                entitlement="active",
+            )["status"]
+            == "eol",
+        ),
+        (
+            "Vendor edition is required before a phase verdict",
+            lambda: q.vendor("Access 2010", phase="extended", entitlement="active")[
+                "status"
+            ]
+            == "unknown",
+        ),
+        (
             "DLP companion dates not mixed",
             lambda: any(
                 r.get("service_end") == "2022-12-30"
@@ -141,16 +187,20 @@ def validate(release, base, sources, scanner=None, require_scanner=False):
         ),
         (
             "Debian package maps to actual source",
-            lambda: q.package(
-                "pkg:deb/debian/mariadb-server@1:10.11.6-0+deb12u1",
+            indexed_debian_source,
+        ),
+        (
+            "Unindexed Debian binary does not inherit current source metadata",
+            lambda: not q.package(
+                "pkg:deb/debian/mariadb-server@0.0.0?arch=amd64",
                 distro="debian:bookworm",
-            )["distro_evidence"]["source_package"]
-            == "mariadb",
+            )["distro_evidence"]["relationship_verified"],
         ),
         (
             "Debian support exception applies",
             lambda: q.package(
-                "pkg:deb/debian/libwpewebkit-1.1-0@2.38.6-1", distro="debian:bookworm"
+                "pkg:deb/debian/wpewebkit@2.38.6-1?arch=source",
+                distro="debian:bookworm",
             )["status"]
             == "eol",
         ),
@@ -168,6 +218,13 @@ def validate(release, base, sources, scanner=None, require_scanner=False):
                     "distro_evidence"
                 ]["advisory_candidates"]
             )
+            > 0,
+        ),
+        (
+            "Ubuntu OVAL graph evaluates known vulnerable package",
+            lambda: q.package(
+                "pkg:deb/ubuntu/openssl@3.0.2-0ubuntu1", distro="ubuntu:jammy"
+            )["distro_evidence"]["oval_evaluation"]["summary"].get("affected", 0)
             > 0,
         ),
         (
@@ -213,7 +270,7 @@ def validate(release, base, sources, scanner=None, require_scanner=False):
 
         def command(args, label, expected_exit=0):
             prefix = [str(scanner), "--config", str(empty_config)]
-            if args[0] != "db":
+            if args[0] not in ["db", "assess"]:
                 prefix += ["--api-key", ""]
             r = subprocess.run(
                 prefix + list(map(str, args)),
@@ -370,6 +427,43 @@ def validate(release, base, sources, scanner=None, require_scanner=False):
             "PURL-only scans cannot be uploaded" in upload.stderr
             and "panic" not in upload.stderr
         )
+        assessment_args = ["assess", "--database", release / "1/xeol.db"]
+        assessed = command(assessment_args + ["--file", purls], "explicit-assessment")
+        observed = {
+            r["purl"]: r["status"] for r in json.loads(assessed.stdout)["packages"]
+        }
+        reference = Database(release / "knowledge.db")
+        try:
+            expected_states = {
+                raw: reference.package(raw, advisories=False)["status"]
+                for raw in observed
+            }
+        finally:
+            reference.close()
+        checks["go_python_explicit_assessment_states"] = (
+            len(observed) == len(cases) and observed == expected_states
+        )
+        command(
+            assessment_args + ["--file", purls, "--strict-unknown", "--fail-on-eol"],
+            "assessment-unknown-precedence",
+            expected_exit=2,
+        )
+        command(
+            assessment_args + ["pkg:pypi/django@2.2.0", "--fail-on-eol"],
+            "assessment-eol-exit",
+            expected_exit=1,
+        )
+        command(
+            assessment_args
+            + [
+                "pkg:golang/github.com/caddyserver/caddy/v2@2.8.4",
+                "--strict-unknown",
+                "--fail-on-eol",
+            ],
+            "assessment-supported-exit",
+        )
+        command(assessment_args, "assessment-input-error", expected_exit=3)
+        checks["explicit_assessment_policy_and_error_exits"] = True
     result = {
         "passed": all(v is True for v in checks.values()),
         "checks": checks,

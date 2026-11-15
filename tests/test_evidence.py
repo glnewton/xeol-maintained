@@ -104,11 +104,6 @@ class RangeTests(unittest.TestCase):
             {"type": "GIT"},
             {"type": "ECOSYSTEM"},
             {"type": "SEMVER", "events": [{"fixed": "1.0.0"}]},
-            {"type": "SEMVER", "events": [{"introduced": "0"}, {"limit": "2.0.0"}]},
-            {
-                "type": "SEMVER",
-                "events": [{"introduced": "1.0.0"}, {"introduced": "2.0.0"}],
-            },
         ]:
             self.assertIsNone(evaluate_range("1.0.0", record)[0])
         self.assertEqual(

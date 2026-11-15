@@ -6,6 +6,7 @@ This inventory records identified evidence and unresolved redistribution questio
 | --- | --- | --- |
 | Repository/scanner code | [Apache-2.0](../LICENSE), [NOTICE](../NOTICE.txt) | Retain license and upstream attribution |
 | Local scanner ar backport | [Blake Smith MIT notice](../licenses/blakesmith-ar-MIT.txt), also retained inside the scanner patch | Include the MIT notice in source and binary handoffs |
+| Retained Python version parsers | [Pinned source/license inventory](../src/_vendor/README.md) and per-file hashes | Retain original Apache/MIT/BSD notices; this code inventory is separate from data-source rights |
 | endoflife.date data | Project [MIT license](https://github.com/endoflife-date/endoflife.date/blob/master/LICENSE), [maintainer data-license discussion](https://github.com/endoflife-date/endoflife.date/discussions/5254) | Notice included at [licenses/endoflife-date-MIT.txt](../licenses/endoflife-date-MIT.txt) |
 | Historical aggregate | Inspected [mirror repository](https://github.com/hellonico/xeol-open-db) metadata declares no license; its builder downloads an upstream aggregate and adds records | Preserve exact research bytes; public aggregate redistribution terms remain unresolved |
 | OSV ZIPs | Official [contributor/license inventory](https://google.github.io/osv.dev/data/) lists different licenses per source | Preserve advisory origins; do not label the combined feed Apache-2.0 or MIT |

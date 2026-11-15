@@ -1,16 +1,38 @@
 """Offline lifecycle and advisory lookup with explicit scope, age and unknown states."""
 
-import argparse, collections, datetime, json, pathlib, re, sqlite3, subprocess
+import argparse, collections, datetime, json, pathlib, re, sqlite3, urllib.parse
 from core import parse_purl, parse_cpe, choose_cycle, name_key
 from freshness import evaluate as freshness
 from osv_ranges import assess
+from vendor_policy import evaluate as evaluate_vendor
+from ubuntu_oval import Evaluator as UbuntuEvaluator, debian_compare
+
+
+def distribution_key(value):
+    if not isinstance(value, str):
+        return None
+    family, separator, suite = value.partition(":" if ":" in value else "-")
+    aliases = {
+        "debian": {"12": "bookworm", "13": "trixie"},
+        "ubuntu": {"22.04": "jammy", "24.04": "noble"},
+    }
+    return (
+        family + ":" + aliases.get(family, {}).get(suite, suite) if separator else value
+    )
 
 
 class Database:
-    def __init__(self, path, now=None):
+    def __init__(self, path, now=None, host_context=None):
+        if host_context is not None and not isinstance(host_context, dict):
+            raise ValueError("host context must be an object")
         self.now = now or datetime.datetime.now(datetime.timezone.utc)
+        self.host_context = host_context
+        self.oval_engines = {}
         self.db = sqlite3.connect(
-            "file:" + str(pathlib.Path(path).resolve()) + "?mode=ro", uri=True
+            "file:"
+            + urllib.parse.quote(str(pathlib.Path(path).resolve()), safe="/:")
+            + "?mode=ro",
+            uri=True,
         )
         self.db.row_factory = sqlite3.Row
         if (
@@ -131,6 +153,7 @@ class Database:
                 "modified": row["modified"],
                 "aliases": data.get("aliases", []),
                 "freshness": self.resource_age(row["source"]),
+                "assessment_reasons": sorted({reason for _, reason in outcomes}),
             }
             states = {state for state, _ in outcomes}
             if not record["freshness"]["usable"]:
@@ -152,9 +175,14 @@ class Database:
         return {
             "explicit_version_matches": exact,
             "package_advisories_requiring_range_evaluation": candidate,
-            "semver_range_matches": range_matches,
+            "evaluated_range_matches": range_matches,
+            "semver_range_matches": [
+                r
+                for r in range_matches
+                if any("OSV SEMVER" in reason for reason in r["assessment_reasons"])
+            ],
             "outside_evaluated_ranges": not_affected,
-            "note": "Explicit versions and declared SEMVER ranges are evaluated with source-age checks. ECOSYSTEM, GIT, unsupported limits and invalid versions remain candidates. Applicability is not exploitability or EOL; withdrawn advisories are excluded.",
+            "note": "Explicit versions, SEMVER and supported native ECOSYSTEM orderings are evaluated with finite-limit and source-age checks. Missing Git ancestry, unsupported version forms and malformed ranges remain candidates. Applicability is not exploitability or EOL; withdrawn advisories are excluded.",
         }
 
     def package(self, purl, scope="default", distro=None, advisories=True):
@@ -202,7 +230,16 @@ class Database:
                 reason="downstream support requires explicit distribution context"
             )
             if distro:
-                result["distro_evidence"] = self.distro(p, distro)
+                qualifier = p["qualifiers"].get("distro")
+                if qualifier and distribution_key(qualifier) != distribution_key(
+                    distro
+                ):
+                    result["distro_evidence"] = {
+                        "support_status": "unknown",
+                        "reason": "explicit distribution conflicts with PURL qualifier",
+                    }
+                else:
+                    result["distro_evidence"] = self.distro(p, distro)
             if result.get("distro_evidence", {}).get("support_status") == "ended":
                 result["status"] = "eol"
             return result
@@ -287,8 +324,7 @@ class Database:
                     elif date and not date.startswith("0001-01-01"):
                         result["status"] = (
                             "eol"
-                            if datetime.date.fromisoformat(date[:10])
-                            <= datetime.datetime.now(datetime.timezone.utc).date()
+                            if datetime.date.fromisoformat(date[:10]) <= self.now.date()
                             else "supported"
                         )
                     elif flag == 0:
@@ -356,8 +392,7 @@ class Database:
         elif cycle["eol"] and not cycle["eol"].startswith("0001-01-01"):
             result["status"] = (
                 "eol"
-                if cycle["eol"][:10]
-                <= datetime.datetime.now(datetime.timezone.utc).date().isoformat()
+                if cycle["eol"][:10] <= self.now.date().isoformat()
                 else "supported"
             )
         elif cycle["eol_bool"] == 0:
@@ -367,7 +402,15 @@ class Database:
             )
         return result
 
-    def vendor(self, product, edition=None, release=None):
+    def vendor(
+        self,
+        product,
+        edition=None,
+        release=None,
+        phase=None,
+        entitlement=None,
+        publisher=None,
+    ):
         rows = [
             dict(r)
             for r in self.db.execute(
@@ -397,7 +440,11 @@ class Database:
             rows = [
                 r for r in rows if (r["release"] or "").casefold() == release.casefold()
             ]
+        if publisher:
+            rows = [r for r in rows if r["vendor"].casefold() == publisher.casefold()]
+        selection = [dict(r, facts=json.loads(r["payload"])) for r in rows]
         return {
+            **evaluate_vendor(selection, phase, entitlement, self.now.date(), self.age),
             "product": product,
             "rows": [
                 dict(
@@ -417,12 +464,21 @@ class Database:
                 if rows
                 else "unknown"
             ),
-            "note": "Edition, service-pack and support-phase conditions remain explicit. Blank dates do not imply support.",
+            "note": "The verdict applies only to the selected publisher/edition/release/phase and declared entitlement, not every support contract. Blank dates do not imply support.",
         }
 
     def distro(self, p, distro):
-        family, _, suite = distro.partition(":")
-        suite = {"12": "bookworm", "13": "trixie"}.get(suite, suite)
+        family, _, suite = distribution_key(distro).partition(":")
+        if (
+            self.host_context
+            and self.host_context.get("distribution")
+            and distribution_key(self.host_context["distribution"])
+            != distribution_key(distro)
+        ):
+            return {
+                "support_status": "unknown",
+                "reason": "host inventory distribution conflicts with query context",
+            }
         if family != p["path"].split("/")[0]:
             return {
                 "support_status": "unknown",
@@ -435,36 +491,150 @@ class Database:
                 "select o.id,o.title,o.cves,o.source,o.as_of from ubuntu_oval o join ubuntu_oval_packages p on o.id=p.id and o.suite=p.suite where p.package=? and o.suite=?",
                 (package, suite),
             ).fetchall()
-            return {
+            result = {
                 "suite": suite,
                 "support_status": "unknown",
-                "reason": "OVAL criteria and Ubuntu support eligibility require full evaluation; advisory candidates are not EOL evidence",
+                "reason": "OVAL vulnerability conditions and Ubuntu support eligibility are separate; advisory applicability is not EOL evidence",
                 "advisory_candidates": [dict(r) for r in rows],
                 "freshness": {
                     "source": self.resource_age("ubuntu/" + suite + "-oval.xml.bz2")
                 },
             }
+            exists = self.db.execute(
+                "select 1 from sqlite_master where name='ubuntu_oval_nodes'"
+            ).fetchone()
+            if not exists:
+                result["oval_evaluation"] = {
+                    "status": "unknown",
+                    "reason": "retained database lacks the complete test graph; rebuild with the current builder",
+                }
+                return result
+            if not result["freshness"]["source"]["usable"]:
+                result["oval_evaluation"] = {
+                    "status": "unknown",
+                    "reason": "OVAL source is stale or undated",
+                }
+                return result
+            context = (
+                self.host_context
+                if self.host_context is not None
+                else {
+                    "distribution": "ubuntu:" + suite,
+                    "packages": [
+                        {
+                            "name": package,
+                            "version": p["version"],
+                            "architecture": p["qualifiers"].get("arch"),
+                        }
+                    ],
+                    "complete_inventory": False,
+                }
+            )
+            try:
+                # Shared host inventories reuse resolved graph nodes and comparisons.
+                key = json.dumps(context, sort_keys=True)
+                if key not in self.oval_engines:
+                    self.oval_engines[key] = UbuntuEvaluator(self.db, suite, context)
+                engine = self.oval_engines[key]
+                declared = engine.packages.get(package, [])
+                if not any(
+                    item["version"] == p["version"]
+                    and (
+                        not p["qualifiers"].get("arch")
+                        or item.get("architecture") == p["qualifiers"]["arch"]
+                    )
+                    for item in declared
+                ):
+                    raise ValueError(
+                        "queried package/version is absent or conflicts with host inventory"
+                    )
+                assessed = []
+                for row in rows:
+                    record = engine.assess(row["id"])
+                    record.update(
+                        cves=json.loads(row["cves"]),
+                        source=row["source"],
+                        source_as_of=row["as_of"],
+                    )
+                    assessed.append(record)
+                result["oval_evaluation"] = {
+                    "complete_inventory_declared": engine.complete,
+                    "summary": dict(collections.Counter(r["status"] for r in assessed)),
+                    "definitions": assessed,
+                    "scope": "declared Ubuntu inventory; kernel facts required for kernel predicates",
+                }
+            except (ValueError, TypeError) as error:
+                result["oval_evaluation"] = {"status": "unknown", "reason": str(error)}
+            return result
         if family != "debian" or suite not in ["bookworm", "trixie"]:
             return {
                 "support_status": "unknown",
                 "reason": "context adapter available for Debian bookworm and trixie; other resources are retained for further adapters",
             }
         package = p["path"].split("/")[-1]
+        source_query = p["qualifiers"].get("arch") == "source"
         rows = self.db.execute(
             "select distinct source_package from distro_packages where suite=? and package=?",
             (suite, package),
         ).fetchall()
         sources = {r[0] for r in rows}
+        if (
+            source_query
+            and self.db.execute(
+                "select 1 from distro_security where package=?", (package,)
+            ).fetchone()
+        ):
+            sources = {package}
         if len(sources) != 1:
             return {
                 "support_status": "unknown",
                 "reason": "package-to-source relationship not verified for this release",
             }
         source = next(iter(sources))
+        relationship_verified, source_version = False, None
+        relationship_evidence = []
+        if source_query:
+            relationship_verified, source_version = True, p["version"]
+        elif "architecture" in {
+            r[1] for r in self.db.execute("pragma table_info(distro_packages)")
+        }:
+            records = [
+                dict(r)
+                for r in self.db.execute(
+                    "select source_package,source_version,architecture,source from distro_packages where suite=? and package=? and version=?",
+                    (suite, package, p["version"]),
+                )
+            ]
+            requested_arch = p["qualifiers"].get("arch")
+            host_arch = (self.host_context or {}).get("architecture")
+            records = [
+                r
+                for r in records
+                if (requested_arch and requested_arch == r["architecture"])
+                or (
+                    not requested_arch
+                    and host_arch == "amd64"
+                    and r["architecture"] in ["amd64", "all"]
+                )
+            ]
+            if (
+                records
+                and len({(r["source_package"], r["source_version"]) for r in records})
+                == 1
+            ):
+                relationship_verified, source_version = (
+                    True,
+                    records[0]["source_version"],
+                )
+                relationship_evidence = records
         result = {
             "suite": suite,
             "binary_package": package,
             "source_package": source,
+            "source_version": source_version,
+            "relationship_verified": relationship_verified,
+            "relationship_evidence": relationship_evidence,
+            "archive_scope": "Debian bookworm/trixie main and security, amd64 and architecture-all index entries; older unindexed binaries need version-specific source evidence",
             "support_status": "unknown",
             "support_evidence": [],
             "freshness": {
@@ -474,40 +644,42 @@ class Database:
                 ),
             },
         }
+        if not relationship_verified:
+            result["reason"] = (
+                "current name correspondence is only a candidate; exact binary version and architecture must establish its source relationship"
+            )
+        relationship_current = relationship_verified and all(
+            v["usable"] for v in result["freshness"].values()
+        )
+        result["relationship_currently_usable"] = relationship_current
         for r in self.db.execute(
             "select * from distro_support where suite=?", (suite,)
         ):
             if re.fullmatch(r["package_pattern"], source):
                 result["support_evidence"].append(dict(r))
-                if not self.age(r["as_of"])["usable"] or not all(
-                    v["usable"] for v in result["freshness"].values()
+                if (
+                    not relationship_current
+                    or not self.age(r["as_of"])["usable"]
+                    or not all(v["usable"] for v in result["freshness"].values())
                 ):
                     continue
-                if r["status"] == "ended" and p["version"]:
-                    cmp = subprocess.run(
-                        [
-                            "dpkg",
-                            "--compare-versions",
-                            p["version"],
-                            "le",
-                            r["version"],
-                        ],
-                        capture_output=True,
-                        timeout=5,
+                if r["status"] == "ended" and source_version:
+                    comparison = debian_compare(
+                        source_version, "less than or equal", r["version"]
                     )
                     if (
-                        cmp.returncode == 0
-                        and r["end_date"]
-                        <= datetime.datetime.now(datetime.timezone.utc)
-                        .date()
-                        .isoformat()
+                        comparison is True
+                        and r["end_date"] <= self.now.date().isoformat()
                     ):
                         result["support_status"] = "ended"
                 elif r["status"] == "limited":
                     result["support_status"] = "limited"
         if not result["support_evidence"]:
-            result["reason"] = (
-                "no package-specific support exception found; distribution support is not a blanket package guarantee"
+            result.setdefault(
+                "reason",
+                (
+                    "no package-specific support exception found; distribution support is not a blanket package guarantee"
+                ),
             )
         row = self.db.execute(
             "select payload,as_of from distro_security where package=?", (source,)
@@ -524,19 +696,15 @@ class Database:
                     status = "open"
                 elif r.get("status") == "resolved" and fixed == "0":
                     status = "not_affected"
-                elif r.get("status") == "resolved" and fixed and p["version"]:
-                    cmp = subprocess.run(
-                        ["dpkg", "--compare-versions", p["version"], "lt", fixed],
-                        capture_output=True,
-                        timeout=5,
-                    )
+                elif r.get("status") == "resolved" and fixed and source_version:
+                    comparison = debian_compare(source_version, "less than", fixed)
                     status = (
                         "affected_before_fix"
-                        if cmp.returncode == 0
+                        if comparison is True
                         else (
                             "at_or_after_fix"
-                            if cmp.returncode == 1
-                            else "invalid_version"
+                            if comparison is False
+                            else "unassessed_version_ordering"
                         )
                     )
                 cves.append(
@@ -553,8 +721,72 @@ class Database:
             if not self.age(row["as_of"])["usable"]:
                 for advisory in cves:
                     advisory["state"] = "unassessed_stale_source"
+            elif not relationship_current:
+                for advisory in cves:
+                    advisory["state"] = "unassessed_source_relationship"
             result["advisories"] = cves
         return result
+
+    def oval(self, suite, context=None, definition=None, max_details=200):
+        suite = {"22.04": "jammy", "24.04": "noble"}.get(suite, suite)
+        result = {
+            "suite": suite,
+            "status": "unknown",
+            "scope": "Ubuntu OVAL vulnerability conditions; not lifecycle, entitlement or exploitability",
+        }
+        if suite not in ["jammy", "noble"]:
+            return dict(result, reason="supported OVAL suites are jammy and noble")
+        if not isinstance(max_details, int) or not 0 <= max_details <= 10000:
+            raise ValueError("max-details must be between 0 and 10000")
+        if not self.db.execute(
+            "select 1 from sqlite_master where name='ubuntu_oval_nodes'"
+        ).fetchone():
+            return dict(
+                result, reason="database lacks the complete OVAL test graph; rebuild it"
+            )
+        result["freshness"] = self.resource_age("ubuntu/" + suite + "-oval.xml.bz2")
+        if not result["freshness"]["usable"]:
+            return dict(result, reason="OVAL source is stale, missing or future-dated")
+        context = context if context is not None else self.host_context
+        if context is None:
+            return dict(
+                result,
+                reason="provide explicit host context; missing packages are not presumed absent",
+            )
+        engine = UbuntuEvaluator(self.db, suite, context)
+        query = "select id,title,cves,source,as_of from ubuntu_oval where suite=? and cves!='[]'"
+        parameters = [suite]
+        if definition:
+            query += " and id=?"
+            parameters.append(definition)
+        counts = collections.Counter()
+        details = {"affected": [], "unknown": []}
+        for row in self.db.execute(query + " order by id", parameters):
+            record = engine.assess(row["id"])
+            counts[record["status"]] += 1
+            if (
+                record["status"] in details
+                and len(details[record["status"]]) < max_details
+            ):
+                record.update(
+                    title=row["title"],
+                    cves=json.loads(row["cves"]),
+                    source=row["source"],
+                    source_as_of=row["as_of"],
+                )
+                details[record["status"]].append(record)
+        return dict(
+            result,
+            status="assessed" if counts else "unknown",
+            complete_inventory_declared=engine.complete,
+            summary=dict(counts),
+            evaluated_definitions=sum(counts.values()),
+            affected_definitions=details["affected"],
+            unknown_definitions=details["unknown"],
+            omitted_details={
+                key: counts[key] - len(values) for key, values in details.items()
+            },
+        )
 
     def sbom(self, data, scope="default", distro=None):
         if not isinstance(data, dict):
@@ -703,11 +935,22 @@ class Database:
         self.db.close()
 
 
-if __name__ == "__main__":
-    p = argparse.ArgumentParser()
+class QueryArgumentParser(argparse.ArgumentParser):
+    def error(self, message):
+        self.print_usage(__import__("sys").stderr)
+        self.exit(3, "invalid arguments: " + message + "\n")
+
+
+def main():
+    p = QueryArgumentParser()
     p.add_argument("--db", required=True)
     p.add_argument("--fail-on-eol", action="store_true")
     p.add_argument("--strict-unknown", action="store_true")
+    p.add_argument(
+        "--context",
+        type=pathlib.Path,
+        help="explicit host inventory JSON for Ubuntu OVAL applicability",
+    )
     sub = p.add_subparsers(dest="command", required=True)
     q = sub.add_parser("package")
     q.add_argument("purl")
@@ -724,11 +967,31 @@ if __name__ == "__main__":
     q.add_argument("product")
     q.add_argument("--edition")
     q.add_argument("--release")
+    q.add_argument("--publisher")
+    q.add_argument(
+        "--phase",
+        choices=[
+            "mainstream",
+            "extended",
+            "retirement",
+            "release",
+            "core",
+            "service",
+            "product-eol",
+        ],
+    )
+    q.add_argument("--entitlement", choices=["active", "inactive", "unknown"])
     q = sub.add_parser("sbom")
     q.add_argument("file")
     q.add_argument("--scope", choices=["default", "upstream"], default="default")
     q.add_argument("--distro")
+    q = sub.add_parser("oval")
+    q.add_argument("--suite", required=True)
+    q.add_argument("--definition")
+    q.add_argument("--max-details", type=int, default=200)
+    q.add_argument("--fail-on-affected", action="store_true")
     for command in sub.choices.values():
+        command.add_argument("--context", type=pathlib.Path, default=argparse.SUPPRESS)
         command.add_argument(
             "--strict-unknown", action="store_true", default=argparse.SUPPRESS
         )
@@ -736,23 +999,63 @@ if __name__ == "__main__":
             "--fail-on-eol", action="store_true", default=argparse.SUPPRESS
         )
     args = p.parse_args()
-    db = Database(args.db)
-    if args.command == "package":
-        result = db.package(args.purl, args.scope, args.distro, not args.no_advisories)
-    elif args.command == "product":
-        result = db.product(args.name, args.version)
-    elif args.command == "cpe":
-        result = db.cpe(args.identifier, args.version)
-    elif args.command == "vendor":
-        result = db.vendor(args.product, args.edition, args.release)
-    else:
-        result = db.sbom(
-            json.loads(pathlib.Path(args.file).read_text()), args.scope, args.distro
+    try:
+        db = Database(
+            args.db,
+            host_context=json.loads(args.context.read_text()) if args.context else None,
         )
+        try:
+            if args.command == "package":
+                result = db.package(
+                    args.purl, args.scope, args.distro, not args.no_advisories
+                )
+            elif args.command == "product":
+                result = db.product(args.name, args.version)
+            elif args.command == "cpe":
+                result = db.cpe(args.identifier, args.version)
+            elif args.command == "vendor":
+                result = db.vendor(
+                    args.product,
+                    args.edition,
+                    args.release,
+                    args.phase,
+                    args.entitlement,
+                    args.publisher,
+                )
+            elif args.command == "oval":
+                result = db.oval(
+                    args.suite, definition=args.definition, max_details=args.max_details
+                )
+            else:
+                result = db.sbom(
+                    json.loads(pathlib.Path(args.file).read_text()),
+                    args.scope,
+                    args.distro,
+                )
+        finally:
+            db.close()
+    except (OSError, ValueError, TypeError, sqlite3.Error) as error:
+        print(
+            json.dumps({"status": "error", "error": str(error)}),
+            file=__import__("sys").stderr,
+        )
+        return 3
     print(json.dumps(result, indent=2))
-    db.close()
     statuses = [r.get("status", "unknown") for r in result.get("packages", [result])]
+    if args.command == "oval" and result.get("summary", {}).get("unknown", 0):
+        statuses.append("unknown")
     if args.strict_unknown and ("unknown" in statuses or not statuses):
-        raise SystemExit(2)
+        return 2
     if args.fail_on_eol and "eol" in statuses:
-        raise SystemExit(1)
+        return 1
+    if (
+        args.command == "oval"
+        and args.fail_on_affected
+        and result.get("summary", {}).get("affected", 0)
+    ):
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -15,6 +15,8 @@ LARGE = [
     "registry_resources",
     "ubuntu_oval",
     "ubuntu_oval_packages",
+    "ubuntu_oval_nodes",
+    "ubuntu_oval_graph_coverage",
 ]
 
 

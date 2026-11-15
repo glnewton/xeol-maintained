@@ -1,8 +1,30 @@
 diff --git a/cmd/xeol/cli/cli.go b/cmd/xeol/cli/cli.go
-index 9716d61..d49a7e7 100644
+index 9716d61..02f6538 100644
 --- a/cmd/xeol/cli/cli.go
 +++ b/cmd/xeol/cli/cli.go
-@@ -38,18 +38,18 @@ func create(id clio.Identification) (clio.Application, *cobra.Command) {
+@@ -1,6 +1,7 @@
+ package cli
+ 
+ import (
++	"errors"
+ 	"os"
+ 	"runtime/debug"
+ 
+@@ -31,6 +32,13 @@ func Command(id clio.Identification) *cobra.Command {
+ 
+ func create(id clio.Identification) (clio.Application, *cobra.Command) {
+ 	clioCfg := clio.NewSetupConfig(id).
++		WithMapExitCode(func(err error) int {
++			var policy *commands.AssessmentExit
++			if errors.As(err, &policy) {
++				return policy.Code
++			}
++			return 1
++		}).
+ 		WithGlobalConfigFlag().   // add persistent -c <path> for reading an application config from
+ 		WithGlobalLoggingFlags(). // add persistent -v and -q flags tied to the logging config
+ 		WithConfigInRootHelp().   // --help on the root command renders the full application config in the help text
+@@ -38,18 +46,18 @@ func create(id clio.Identification) (clio.Application, *cobra.Command) {
  			clio.LoggingConfig{Level: logger.ErrorLevel}).
  		WithUIConstructor(
  			// select a UI based on the logging configuration and state of stdin (if stdin is a tty)
@@ -25,6 +47,142 @@ index 9716d61..d49a7e7 100644
  			},
  		).
  		WithInitializers(
+@@ -76,6 +84,7 @@ func create(id clio.Identification) (clio.Application, *cobra.Command) {
+ 
+ 	// add sub-commands
+ 	rootCmd.AddCommand(
++		commands.Assess(),
+ 		commands.DB(app),
+ 		commands.Completion(),
+ 		clio.VersionCommand(id, syftVersion, dbVersion),
+diff --git a/cmd/xeol/cli/commands/assess.go b/cmd/xeol/cli/commands/assess.go
+new file mode 100644
+index 0000000..f21e229
+--- /dev/null
++++ b/cmd/xeol/cli/commands/assess.go
+@@ -0,0 +1,96 @@
++package commands
++
++import (
++	"bufio"
++	"encoding/json"
++	"fmt"
++	"io"
++	"os"
++	"time"
++
++	"github.com/spf13/cobra"
++	"github.com/xeol-io/xeol/xeol/assessment"
++)
++
++type AssessmentExit struct {
++	Code    int
++	Message string
++}
++
++func (e *AssessmentExit) Error() string { return e.Message }
++
++// Assess is a local, provenance-aware policy interface; it makes no API calls.
++func Assess() *cobra.Command {
++	var database, input, scope string
++	var failEOL, strictUnknown bool
++	command := &cobra.Command{Use: "assess [PURL...]", Short: "Report explicit EOL, supported and unknown upstream lifecycle states", SilenceUsage: true, SilenceErrors: true}
++	command.Flags().StringVar(&database, "database", "", "maintained SQLite database (knowledge or compact export)")
++	command.Flags().StringVar(&input, "file", "", "newline-separated PURLs; - reads stdin")
++	command.Flags().StringVar(&scope, "scope", "default", "default or explicit upstream scope")
++	command.Flags().BoolVar(&failEOL, "fail-on-eol", false, "exit 1 when a package is EOL")
++	command.Flags().BoolVar(&strictUnknown, "strict-unknown", false, "exit 2 when a package is unknown; takes precedence over EOL")
++	command.RunE = func(cmd *cobra.Command, args []string) error {
++		failure := func(err error) error { return &AssessmentExit{Code: 3, Message: err.Error()} }
++		if database == "" {
++			return failure(fmt.Errorf("--database is required"))
++		}
++		engine, err := assessment.Open(database, time.Now())
++		if err != nil {
++			return failure(err)
++		}
++		defer engine.Close()
++		inputs := append([]string{}, args...)
++		if input != "" {
++			var reader io.Reader = cmd.InOrStdin()
++			if input != "-" {
++				file, err := os.Open(input)
++				if err != nil {
++					return failure(err)
++				}
++				defer file.Close()
++				reader = file
++			}
++			scanner := bufio.NewScanner(io.LimitReader(reader, 16*1024*1024+1))
++			size := 0
++			for scanner.Scan() {
++				line := scanner.Text()
++				size += len(line) + 1
++				if size > 16*1024*1024 {
++					return failure(fmt.Errorf("PURL inventory exceeds 16 MiB"))
++				}
++				if line != "" {
++					inputs = append(inputs, line)
++				}
++			}
++			if err := scanner.Err(); err != nil {
++				return failure(err)
++			}
++		}
++		if len(inputs) == 0 {
++			return failure(fmt.Errorf("provide PURLs or a non-empty --file inventory"))
++		}
++		results := make([]assessment.Result, 0, len(inputs))
++		summary := map[string]int{}
++		for _, raw := range inputs {
++			result, err := engine.Assess(raw, scope)
++			if err != nil {
++				return failure(err)
++			}
++			results = append(results, result)
++			summary[result.Status]++
++		}
++		encoder := json.NewEncoder(cmd.OutOrStdout())
++		encoder.SetIndent("", "  ")
++		if err := encoder.Encode(map[string]any{"packages": results, "summary": summary, "scope_note": "Current upstream lifecycle evidence; unknown is not supported. Vendor and distributor eligibility are separate. No historical vulnerability counts are reported."}); err != nil {
++			return failure(err)
++		}
++		if strictUnknown && summary["unknown"] > 0 {
++			return &AssessmentExit{Code: 2, Message: "unknown lifecycle evidence"}
++		}
++		if failEOL && summary["eol"] > 0 {
++			return &AssessmentExit{Code: 1, Message: "EOL software found"}
++		}
++		return nil
++	}
++	return command
++}
+diff --git a/cmd/xeol/cli/commands/assess_test.go b/cmd/xeol/cli/commands/assess_test.go
+new file mode 100644
+index 0000000..580bbba
+--- /dev/null
++++ b/cmd/xeol/cli/commands/assess_test.go
+@@ -0,0 +1,20 @@
++package commands
++
++import (
++	"bytes"
++	"errors"
++	"testing"
++)
++
++func TestAssessmentExecutionErrorsHaveSeparateCode(t *testing.T) {
++	command := Assess()
++	var output bytes.Buffer
++	command.SetOut(&output)
++	command.SetErr(&output)
++	command.SetArgs([]string{"pkg:pypi/example@1.0.0"})
++	err := command.Execute()
++	var exit *AssessmentExit
++	if !errors.As(err, &exit) || exit.Code != 3 {
++		t.Fatalf("expected execution exit 3, got %v", err)
++	}
++}
 diff --git a/cmd/xeol/cli/commands/completion.go b/cmd/xeol/cli/commands/completion.go
 index b8a98bd..ddc81a8 100644
 --- a/cmd/xeol/cli/commands/completion.go
@@ -196,6 +354,19 @@ index ea3b0c6..d716114 100644
  			buf := new(bytes.Buffer)
  			bom := cyclonedxhelpers.ToFormatModel(*s)
  			enc := cyclonedx.NewBOMEncoder(buf, cyclonedx.BOMFileFormatJSON)
+diff --git a/cmd/xeol/cli/options/xeol.go b/cmd/xeol/cli/options/xeol.go
+index 0d55051..8ee9fa6 100644
+--- a/cmd/xeol/cli/options/xeol.go
++++ b/cmd/xeol/cli/options/xeol.go
+@@ -128,7 +128,7 @@ func (o *Xeol) AddFlags(flags clio.FlagSet) {
+ 
+ 	flags.BoolVarP(&o.ShowVulnCount,
+ 		"show-vuln-count", "",
+-		"show the number of vulnerabilities found for each package (default is false)",
++		"show historical database vulnerability counts; these are not current applicability results",
+ 	)
+ }
+ 
 diff --git a/go.mod b/go.mod
 index 05d5c59..011106d 100644
 --- a/go.mod
@@ -4300,6 +4471,424 @@ index 0000000..88912eb
 +		t.Errorf("Error should have been: %s", ErrWriteTooLong)
 +	}
 +}
+diff --git a/xeol/assessment/purl.go b/xeol/assessment/purl.go
+new file mode 100644
+index 0000000..5eeb03c
+--- /dev/null
++++ b/xeol/assessment/purl.go
+@@ -0,0 +1,259 @@
++// Package assessment reports explicit current upstream lifecycle states.
++package assessment
++
++import (
++	"database/sql"
++	"encoding/json"
++	"fmt"
++	"net/url"
++	"os"
++	"path/filepath"
++	"strings"
++	"time"
++
++	"github.com/anchore/packageurl-go"
++	_ "github.com/glebarez/go-sqlite"
++	identity "github.com/xeol-io/xeol/internal/purl"
++	"github.com/xeol-io/xeol/xeol/eol"
++	"github.com/xeol-io/xeol/xeol/pkg"
++	"github.com/xeol-io/xeol/xeol/search"
++)
++
++type Result struct {
++	PURL       string `json:"purl"`
++	Identity   string `json:"identity,omitempty"`
++	Version    string `json:"version,omitempty"`
++	Status     string `json:"status"`
++	Scope      string `json:"scope"`
++	Coverage   string `json:"coverage,omitempty"`
++	Reason     string `json:"reason,omitempty"`
++	Product    string `json:"product,omitempty"`
++	Cycle      string `json:"cycle,omitempty"`
++	EOLDate    string `json:"eol_date,omitempty"`
++	Source     string `json:"source,omitempty"`
++	SourceAsOf string `json:"source_as_of,omitempty"`
++}
++
++type Engine struct {
++	db  *sql.DB
++	now time.Time
++}
++
++func Open(path string, now time.Time) (*Engine, error) {
++	absolute, err := filepath.Abs(path)
++	if err != nil {
++		return nil, err
++	}
++	info, err := os.Stat(absolute)
++	if err != nil {
++		return nil, err
++	}
++	if !info.Mode().IsRegular() {
++		return nil, fmt.Errorf("assessment database must be a regular file")
++	}
++	address := url.URL{Scheme: "file", Path: absolute, RawQuery: "mode=ro"}
++	database, err := sql.Open("sqlite", address.String())
++	if err != nil {
++		return nil, err
++	}
++	database.SetMaxOpenConns(1)
++	if err := database.Ping(); err != nil {
++		database.Close()
++		return nil, err
++	}
++	var tables int
++	if err := database.QueryRow("select count(*) from sqlite_master where type='table' and name='products'").Scan(&tables); err != nil || tables != 1 {
++		database.Close()
++		return nil, fmt.Errorf("not a readable Xeol database: %v", err)
++	}
++	return &Engine{db: database, now: now.UTC()}, nil
++}
++
++func (e *Engine) Close() error { return e.db.Close() }
++func (e *Engine) table(name string) bool {
++	var count int
++	return e.db.QueryRow("select count(*) from sqlite_master where type='table' and name=?", name).Scan(&count) == nil && count == 1
++}
++
++func key(raw string) (string, string, string, error) {
++	parsed, err := packageurl.FromString(raw)
++	if err != nil {
++		return "", "", "", err
++	}
++	version, kind := parsed.Version, parsed.Type
++	if version == "" {
++		parsed.Version = "0"
++	}
++	short, err := identity.ShortPurl(pkg.Package{PURL: parsed.String()})
++	return short, version, kind, err
++}
++
++func (e *Engine) Assess(raw, scope string) (Result, error) {
++	r := Result{PURL: raw, Scope: scope, Status: "unknown"}
++	if scope != "default" && scope != "upstream" {
++		return r, fmt.Errorf("scope must be default or upstream")
++	}
++	identifier, version, kind, err := key(raw)
++	if err != nil {
++		return r, fmt.Errorf("invalid PURL: %w", err)
++	}
++	r.Identity, r.Version = identifier, version
++	if (kind == "deb" || kind == "rpm" || kind == "apk") && scope != "upstream" {
++		r.Coverage, r.Reason = "distribution_context_required", "downstream support requires distribution-specific evidence; use upstream scope only for an explicit upstream question"
++		return r, nil
++	}
++	if !e.table("identity_map") {
++		r.Coverage, r.Reason = "historical_only", "database lacks current policy provenance"
++		return r, nil
++	}
++	if e.table("identity_warnings") {
++		var reason string
++		if err := e.db.QueryRow("select reason from identity_warnings where identity=?", identifier).Scan(&reason); err == nil {
++			r.Coverage, r.Reason = "unverified_identifier", reason
++			return r, nil
++		} else if err != sql.ErrNoRows {
++			return r, err
++		}
++	}
++	if e.table("quarantine") {
++		rows, err := e.db.Query("select original_row,reason from quarantine where table_name='purls'")
++		if err != nil {
++			return r, err
++		}
++		blocked := ""
++		for rows.Next() {
++			var encoded, reason string
++			if err := rows.Scan(&encoded, &reason); err != nil {
++				rows.Close()
++				return r, err
++			}
++			var original struct {
++				PURL string `json:"purl"`
++			}
++			if err := json.Unmarshal([]byte(encoded), &original); err != nil {
++				rows.Close()
++				return r, fmt.Errorf("invalid retained quarantine record: %w", err)
++			}
++			old, _, _, err := key(original.PURL)
++			if err == nil && old == identifier && !(scope == "upstream" && strings.Contains(reason, "downstream support")) {
++				blocked = reason
++				break
++			}
++		}
++		rowErr := rows.Err()
++		rows.Close()
++		if rowErr != nil {
++			return r, rowErr
++		}
++		if blocked != "" {
++			r.Coverage, r.Reason = "withheld", blocked
++			return r, nil
++		}
++	}
++	type mapping struct {
++		pid          int64
++		source, asOf string
++	}
++	load := func(id string) ([]mapping, error) {
++		rows, err := e.db.Query("select distinct product_id,source,coalesce(as_of,'') from identity_map where identity=? and source!='july-mirror'", id)
++		if err != nil {
++			return nil, err
++		}
++		defer rows.Close()
++		var maps []mapping
++		for rows.Next() {
++			var m mapping
++			if err := rows.Scan(&m.pid, &m.source, &m.asOf); err != nil {
++				return nil, err
++			}
++			maps = append(maps, m)
++		}
++		return maps, rows.Err()
++	}
++	maps, err := load(identifier)
++	if err != nil {
++		return r, err
++	}
++	if len(maps) == 0 && scope == "upstream" && strings.Contains(identifier, "?") && !strings.Contains(identifier, "#") {
++		maps, err = load(strings.SplitN(identifier, "?", 2)[0])
++		if err != nil {
++			return r, err
++		}
++	}
++	if len(maps) == 0 {
++		r.Coverage, r.Reason = "unmapped_or_historical", "no current lifecycle mapping"
++		return r, nil
++	}
++	for _, m := range maps {
++		if m.pid != maps[0].pid {
++			r.Coverage, r.Reason = "ambiguous", "multiple current policy owners"
++			return r, nil
++		}
++	}
++	r.Source, r.SourceAsOf = maps[0].source, maps[0].asOf
++	r.Coverage = "current_mapping"
++	for _, m := range maps {
++		asOf, err := time.Parse(time.RFC3339Nano, m.asOf)
++		if err != nil || e.now.Sub(asOf) > 5*24*time.Hour || asOf.Sub(e.now) > 5*time.Minute {
++			r.Reason = "source is stale, undated or future-dated"
++			return r, nil
++		}
++	}
++	if version == "" {
++		r.Reason = "version is required"
++		return r, nil
++	}
++	rows, err := e.db.Query("select c.release_cycle,c.eol,cast(c.eol_bool as integer),p.name from cycles c join products p on p.id=c.product_id where c.product_id=?", maps[0].pid)
++	if err != nil {
++		return r, err
++	}
++	var cycles []eol.Cycle
++	flags := map[string]sql.NullInt64{}
++	for rows.Next() {
++		var label, name string
++		var end sql.NullString
++		var flag sql.NullInt64
++		if err := rows.Scan(&label, &end, &flag, &name); err != nil {
++			rows.Close()
++			return r, err
++		}
++		cycles = append(cycles, eol.Cycle{ReleaseCycle: label, Eol: end.String, ProductName: name})
++		flags[label] = flag
++	}
++	rowErr := rows.Err()
++	rows.Close()
++	if rowErr != nil {
++		return r, rowErr
++	}
++	selected, err := search.SelectLifecycleCycle(version, cycles)
++	if err != nil || selected.ReleaseCycle == "" {
++		r.Reason = "no verified matching lifecycle cycle"
++		return r, nil
++	}
++	r.Cycle, r.EOLDate, r.Product = selected.ReleaseCycle, selected.Eol, selected.ProductName
++	flag := flags[selected.ReleaseCycle]
++	if flag.Valid && flag.Int64 == 1 {
++		r.Status = "eol"
++		return r, nil
++	}
++	if selected.Eol != "" && !strings.HasPrefix(selected.Eol, "0001-01-01") {
++		date, err := time.Parse("2006-01-02", strings.SplitN(selected.Eol, "T", 2)[0])
++		if err != nil {
++			r.Reason = "invalid lifecycle date"
++			return r, nil
++		}
++		if date.Format("2006-01-02") <= e.now.Format("2006-01-02") {
++			r.Status = "eol"
++		} else {
++			r.Status = "supported"
++		}
++		return r, nil
++	}
++	if flag.Valid && flag.Int64 == 0 {
++		r.Status = "supported"
++		r.Reason = "source explicitly reports not EOL; no deadline published"
++	} else {
++		r.Reason = "cycle lacks support evidence"
++	}
++	return r, nil
++}
+diff --git a/xeol/assessment/purl_test.go b/xeol/assessment/purl_test.go
+new file mode 100644
+index 0000000..3448e30
+--- /dev/null
++++ b/xeol/assessment/purl_test.go
+@@ -0,0 +1,147 @@
++package assessment
++
++import (
++	"database/sql"
++	"encoding/json"
++	"net/url"
++	"os"
++	"path/filepath"
++	"testing"
++	"time"
++)
++
++var testNow = time.Date(2026, 11, 15, 0, 0, 0, 0, time.UTC)
++
++func fixture(t *testing.T) (*Engine, *sql.DB) {
++	t.Helper()
++	path := filepath.Join(t.TempDir(), "assessment ?.db")
++	address := url.URL{Scheme: "file", Path: path}
++	database, err := sql.Open("sqlite", address.String())
++	if err != nil {
++		t.Fatal(err)
++	}
++	statements := []string{
++		"create table products(id integer,name text)",
++		"create table cycles(product_id integer,release_cycle text,eol text,eol_bool integer)",
++		"create table identity_map(identity text,product_id integer,source text,as_of text)",
++		"create table identity_warnings(identity text,reason text)",
++		"create table quarantine(table_name text,original_row text,reason text)",
++		"insert into products values (1,'Example'),(2,'Other')",
++		"insert into identity_map values ('pkg:pypi/example',1,'endoflife.date','2026-11-14T00:00:00Z')",
++		"insert into cycles values (1,'1','2026-11-10',NULL),(1,'2',NULL,0),(1,'3',NULL,NULL),(1,'4','2020-01-01',NULL),(1,'4.2','2030-01-01',NULL)",
++	}
++	for _, statement := range statements {
++		if _, err := database.Exec(statement); err != nil {
++			t.Fatal(err)
++		}
++	}
++	engine, err := Open(path, testNow)
++	if err != nil {
++		t.Fatal(err)
++	}
++	t.Cleanup(func() { engine.Close(); database.Close() })
++	return engine, database
++}
++
++func TestExplicitStatesAndConservativeVersions(t *testing.T) {
++	engine, _ := fixture(t)
++	for _, test := range []struct{ purl, status string }{
++		{"pkg:pypi/example@1.2.3", "eol"},
++		{"pkg:pypi/example@2.0.0", "supported"},
++		{"pkg:pypi/example@3.0.0", "unknown"},
++		{"pkg:pypi/example@4.2.1", "supported"},
++		{"pkg:pypi/example@1.0.0-rc1", "unknown"},
++		{"pkg:pypi/example", "unknown"},
++		{"pkg:npm/unmapped@1.0.0", "unknown"},
++		{"pkg:deb/debian/example@1.0.0", "unknown"},
++	} {
++		result, err := engine.Assess(test.purl, "default")
++		if err != nil {
++			t.Fatal(err)
++		}
++		if result.Status != test.status {
++			t.Errorf("%s: got %+v, wanted %s", test.purl, result, test.status)
++		}
++	}
++	if _, err := engine.db.Exec("delete from cycles"); err == nil {
++		t.Fatal("assessment connection is writable")
++	}
++}
++
++func TestUnknownProvenanceAmbiguityAndQuarantine(t *testing.T) {
++	engine, database := fixture(t)
++	for _, statement := range []string{
++		"insert into identity_map values ('pkg:npm/stale',1,'endoflife.date','2026-01-01T00:00:00Z')",
++		"insert into identity_map values ('pkg:npm/future',1,'endoflife.date','2027-01-01T00:00:00Z')",
++		"insert into identity_map values ('pkg:npm/ambiguous',1,'endoflife.date','2026-11-14T00:00:00Z'),('pkg:npm/ambiguous',2,'endoflife.date','2026-11-14T00:00:00Z')",
++		"insert into identity_warnings values ('pkg:npm/warning','unverified coordinate')",
++		`insert into quarantine values ('purls','{"purl":"pkg:npm/withheld"}','unrelated project dates')`,
++	} {
++		if _, err := database.Exec(statement); err != nil {
++			t.Fatal(err)
++		}
++	}
++	for _, name := range []string{"stale", "future", "ambiguous", "warning", "withheld"} {
++		result, err := engine.Assess("pkg:npm/"+name+"@1.0.0", "default")
++		if err != nil {
++			t.Fatal(err)
++		}
++		if result.Status != "unknown" || result.Reason == "" {
++			t.Fatalf("%s: %+v", name, result)
++		}
++	}
++}
++
++func TestIdentityQualifiersAndCase(t *testing.T) {
++	engine, _ := fixture(t)
++	for _, test := range []struct{ raw, scope, status string }{
++		{"pkg:pypi/ExAmPlE@1.0.0", "default", "eol"},
++		{"pkg:pypi/example@1.0.0?arch=amd64", "default", "unknown"},
++		{"pkg:pypi/example@1.0.0?arch=amd64", "upstream", "eol"},
++	} {
++		result, err := engine.Assess(test.raw, test.scope)
++		if err != nil {
++			t.Fatal(err)
++		}
++		if result.Status != test.status {
++			t.Fatalf("%+v: %+v", test, result)
++		}
++	}
++}
++
++func TestSharedLifecycleSelectionContract(t *testing.T) {
++	engine, database := fixture(t)
++	raw, err := os.ReadFile("../../../tests/fixtures/lifecycle-matching.json")
++	if err != nil {
++		t.Fatal(err)
++	}
++	var cases []struct {
++		Version  string   `json:"version"`
++		Cycles   []string `json:"cycles"`
++		Expected *string  `json:"expected"`
++	}
++	if err := json.Unmarshal(raw, &cases); err != nil {
++		t.Fatal(err)
++	}
++	for _, test := range cases {
++		if _, err := database.Exec("delete from cycles"); err != nil {
++			t.Fatal(err)
++		}
++		for _, label := range test.Cycles {
++			if _, err := database.Exec("insert into cycles values (1,?,NULL,0)", label); err != nil {
++				t.Fatal(err)
++			}
++		}
++		result, err := engine.Assess("pkg:pypi/example@"+test.Version, "default")
++		if err != nil {
++			t.Fatal(err)
++		}
++		if test.Expected == nil {
++			if result.Status != "unknown" {
++				t.Errorf("%s: %+v", test.Version, result)
++			}
++		} else if result.Cycle != *test.Expected || result.Status != "supported" {
++			t.Errorf("%s: %+v", test.Version, result)
++		}
++	}
++}
 diff --git a/xeol/db/curator.go b/xeol/db/curator.go
 index 9035a97..73402d8 100644
 --- a/xeol/db/curator.go
@@ -4542,7 +5131,7 @@ index ce88898..8f4b516 100755
  
  [TestEmptyTablePresenter - 1]
 diff --git a/xeol/presenter/table/presenter.go b/xeol/presenter/table/presenter.go
-index 2d79c84..a1ceaa2 100644
+index 2d79c84..761b31a 100644
 --- a/xeol/presenter/table/presenter.go
 +++ b/xeol/presenter/table/presenter.go
 @@ -5,10 +5,10 @@ import (
@@ -4558,6 +5147,15 @@ index 2d79c84..a1ceaa2 100644
  	"github.com/xeol-io/xeol/xeol/match"
  	"github.com/xeol-io/xeol/xeol/pkg"
  	"github.com/xeol-io/xeol/xeol/presenter/models"
+@@ -38,7 +38,7 @@ func (pres *Presenter) Present(output io.Writer) error {
+ 
+ 	columns := []string{"NAME", "VERSION", "EOL", "DAYS EOL", "TYPE"}
+ 	if pres.showVulnCount {
+-		columns = append(columns, "# OF VULNS.")
++		columns = append(columns, "LEGACY VULNS")
+ 	}
+ 
+ 	// Generate rows for matches
 @@ -62,33 +62,23 @@ func (pres *Presenter) Present(output io.Writer) error {
  	// sort by name, version, then type
  	sort.SliceStable(rows, func(i, j int) bool {
@@ -4640,16 +5238,22 @@ index 0000000..b81423a
 +	}
 +}
 diff --git a/xeol/search/purl.go b/xeol/search/purl.go
-index 6f4cc34..16b2b1c 100644
+index 6f4cc34..ed7eb35 100644
 --- a/xeol/search/purl.go
 +++ b/xeol/search/purl.go
-@@ -108,51 +108,43 @@ func versionLength(version string) int {
+@@ -108,51 +108,49 @@ func versionLength(version string) int {
  	return length
  }
  
 -// returnMatchingCycle returns the first cycle that matches the version string.
 +var lifecycleVersion = regexp.MustCompile(`^v?(\d+(?:\.\d+){0,3})(?:p\d+|\.RELEASE)?$`)
 +var lifecycleLabel = regexp.MustCompile(`^\d+(?:\.\d+){0,3}$`)
++
++// SelectLifecycleCycle exposes the shared selection contract without suppressing
++// supported cycles, for the explicit assessment interface.
++func SelectLifecycleCycle(version string, cycles []eol.Cycle) (eol.Cycle, error) {
++	return returnMatchingCycle(version, cycles)
++}
 +
 +// returnMatchingCycle returns the exact or most-specific verified numeric cycle.
  // If no cycle matches, an empty cycle is returned.
@@ -4724,7 +5328,7 @@ index 6f4cc34..16b2b1c 100644
  }
  
  func cycleMatch(version string, cycles []eol.Cycle, eolMatchDate time.Time) (eol.Cycle, error) {
-@@ -171,14 +163,18 @@ func cycleMatch(version string, cycles []eol.Cycle, eolMatchDate time.Time) (eol
+@@ -171,14 +169,18 @@ func cycleMatch(version string, cycles []eol.Cycle, eolMatchDate time.Time) (eol
  		return cycle, nil
  	}
  

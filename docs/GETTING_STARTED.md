@@ -2,7 +2,7 @@
 
 All commands assume your shell is in the repository root. Use Bash on Linux for the scanner build and shell examples. The Python code uses only the standard library. Python 3.12.14 and SQLite 3.53.1 were used for the recorded November 13 build; the workflow selects Python 3.12, whose bundled SQLite version may differ.
 
-The current tested scanner toolchain is Git plus Go 1.27.4; the original November 13 build used Go 1.22.12. The Debian context evaluator also invokes the system `dpkg --compare-versions`. Docker and a HeroDevs account are not required for building data, querying SBOMs, or running the Python checks. Image scanning may require a compatible image source; see `bin/xeol --help` after building.
+The current tested scanner toolchain is Git plus Go 1.27.4; the original November 13 build used Go 1.22.12. Python needs no package installation; pinned version parsers and licenses are retained in the source. Debian/Ubuntu comparisons and semantic tests invoke system `dpkg`. Docker and a HeroDevs account are not required for building data or querying SBOMs. Image scanning may require a compatible image source; see `bin/xeol --help` after building.
 
 ## Source-only setup
 
@@ -51,7 +51,7 @@ The query tool returns JSON. Package/product lifecycle states are `eol`, `suppor
 
 - By default, successful query commands exit **0** even for EOL/unknown. Add `--fail-on-eol` to exit **1** on EOL, or `--strict-unknown` to exit **2** on unknown. Both options work before or after the subcommand; unknown takes precedence when both apply.
 - Queries with `--strict-unknown` exit **2** when at least one component is unknown. They still print the JSON report. This is expected for the example inventory, which includes an unresolved ZIO identity.
-- Invalid input, missing files, and other execution errors can exit nonzero independently of those policy results.
+- Invalid input, missing files and execution errors exit **3**, separately from policy results.
 - `--db` must refer to `knowledge.db`. The compact export is rejected because required evidence tables were deliberately removed.
 
 The Python query paths share a five-day freshness policy. Stale/missing/future lifecycle and advisory evidence cannot produce a current verdict; registry/vendor rows retain their evidence with `freshness.usable=false`, and stale distributor policy cannot establish support. This does not make a legacy Go report equivalent to the Python evidence interface.
@@ -66,6 +66,8 @@ python src/query.py --db releases/hardened-2026-11-14/knowledge.db package \
 `--scope upstream` explicitly asks for the upstream project's policy. It does not establish the distributor's support obligation. See [scope limitations](KNOWN_ISSUES.md#xeol-005-distributor-context-is-partial).
 
 ## Build and use the patched scanner
+
+The November 15 [assessment guide](APPLICABILITY.md) documents Go `assess` with explicit supported/unknown states, vendor phases and host-level Ubuntu OVAL evaluation. Rebuild with current code for the new OVAL graph and Debian source-version/architecture metadata; older snapshots return unknown where that evidence is absent.
 
 First install the tested Go compiler and Git. The first run downloads the pinned scanner source and Go dependencies:
 

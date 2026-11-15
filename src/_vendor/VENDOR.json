@@ -1,0 +1,159 @@
+{
+  "packaging": {
+    "version": "26.3",
+    "source_url": "https://files.pythonhosted.org/packages/7d/fa/3944b40b07da9ce895c0e6303a5ab7d53da063554f534556b134a54d6093/packaging-26.3.tar.gz",
+    "source_sha256": "94edc256424af38762eb31306eed28beb9f0efc50a8837492c9d6fd6004aed79",
+    "files": {
+      "packaging/LICENSE": {
+        "upstream_sha256": "cad1ef5bd340d73e074ba614d26f7deaca5c7940c3d8c34852e65c4909686c48",
+        "retained_sha256": "cad1ef5bd340d73e074ba614d26f7deaca5c7940c3d8c34852e65c4909686c48"
+      },
+      "packaging/LICENSE.APACHE": {
+        "upstream_sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
+        "retained_sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594"
+      },
+      "packaging/LICENSE.BSD": {
+        "upstream_sha256": "b70e7e9b742f1cc6f948b34c16aa39ffece94196364bc88ff0d2180f0028fac5",
+        "retained_sha256": "b70e7e9b742f1cc6f948b34c16aa39ffece94196364bc88ff0d2180f0028fac5"
+      },
+      "packaging/__init__.py": {
+        "upstream_sha256": "6e758cdd0028b2cad74c739b9adc9c9f06f054932306280b878bfe59d39219b5",
+        "retained_sha256": "6e758cdd0028b2cad74c739b9adc9c9f06f054932306280b878bfe59d39219b5"
+      },
+      "packaging/licenses/__init__.py": {
+        "upstream_sha256": "590d12eee73ddbec53b4e9ee5bfc64d9cb3aacb4940e8ebcba260757ce56740b",
+        "retained_sha256": "590d12eee73ddbec53b4e9ee5bfc64d9cb3aacb4940e8ebcba260757ce56740b"
+      },
+      "packaging/licenses/_spdx.py": {
+        "upstream_sha256": "596ec35e2ca0ebcba9fd8343ff0a51625af548786257815f24b41f7e08613314",
+        "retained_sha256": "596ec35e2ca0ebcba9fd8343ff0a51625af548786257815f24b41f7e08613314"
+      },
+      "packaging/version.py": {
+        "upstream_sha256": "558b2fb50fd198c660a4c082f96b8919c565911b6b4b6e07f34b6b60c074be97",
+        "retained_sha256": "558b2fb50fd198c660a4c082f96b8919c565911b6b4b6e07f34b6b60c074be97"
+      }
+    }
+  },
+  "univers": {
+    "version": "32.0.1",
+    "source_url": "https://files.pythonhosted.org/packages/70/b6/874e832506ff2e5eb4f62a67a810199ee5f5175ad6dbca271da88b5b7cb9/univers-32.0.1.tar.gz",
+    "source_sha256": "fae187245f72bee1581f29b0b0b6e907049b2ea136e3e52bf8d8edbfef10e7f0",
+    "files": {
+      "univers/apache-2.0.LICENSE": {
+        "upstream_sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+        "retained_sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+      },
+      "univers/bsd-new.LICENSE": {
+        "upstream_sha256": "c5843d278d0dd5cb0a1e0e383c29af8e3004dea04358064b0004d31e2b422117",
+        "retained_sha256": "c5843d278d0dd5cb0a1e0e383c29af8e3004dea04358064b0004d31e2b422117"
+      },
+      "univers/mit.LICENSE": {
+        "upstream_sha256": "17eeb111a052462b64de9a5a56983f8d732922d8666ecbf20ede8f776b4c4df4",
+        "retained_sha256": "17eeb111a052462b64de9a5a56983f8d732922d8666ecbf20ede8f776b4c4df4"
+      },
+      "univers/__init__.py": {
+        "upstream_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "retained_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "univers/gem.py": {
+        "upstream_sha256": "b50c9b1de731bb2f2fe7de6374742e7d3a69944797ab9e42beda31f108eed61e",
+        "retained_sha256": "b50c9b1de731bb2f2fe7de6374742e7d3a69944797ab9e42beda31f108eed61e"
+      },
+      "univers/gem.py.ABOUT": {
+        "upstream_sha256": "461c240e5a44edb2831518863d0be00e9278833a9694845ac719cd538d2219cd",
+        "retained_sha256": "461c240e5a44edb2831518863d0be00e9278833a9694845ac719cd538d2219cd"
+      },
+      "univers/gem.py.NOTICE": {
+        "upstream_sha256": "4e2e5e939a4c2b110388f0a54025f0d941c3e0c4c188a5c533a60d9487e85770",
+        "retained_sha256": "4e2e5e939a4c2b110388f0a54025f0d941c3e0c4c188a5c533a60d9487e85770"
+      },
+      "univers/maven.py": {
+        "upstream_sha256": "839c81c097372f60f3dcb8d503bfcbd4b64385d109145f9c076fa5bfae052fb6",
+        "retained_sha256": "23ef5653b1550c8d08ab5f89f515e13f36bc219545a69913886f3e7fab54a105"
+      },
+      "univers/maven.py.ABOUT": {
+        "upstream_sha256": "bf6d955b3642ae7ee267caa16de6bbe45b88399df1666f1d1302daaa411d3746",
+        "retained_sha256": "bf6d955b3642ae7ee267caa16de6bbe45b88399df1666f1d1302daaa411d3746"
+      },
+      "univers/maven.py.NOTICE": {
+        "upstream_sha256": "9a571e807a40a651eb303756d0e69246cea55cd3d742f7ef445c3d22477900b0",
+        "retained_sha256": "9a571e807a40a651eb303756d0e69246cea55cd3d742f7ef445c3d22477900b0"
+      },
+      "univers/nuget.py": {
+        "upstream_sha256": "a5c41499a7d88537581814a1b569eb091274ae09f9a29659e36a1ef534d28d50",
+        "retained_sha256": "19ef2c47234927c72843d8cd66de1a320bfcb192ebc3b76f16b1a93cbd5baf7f"
+      },
+      "univers/nuget.py.ABOUT": {
+        "upstream_sha256": "e33f02506cf55a848afe9e67ca93b3321f39d2985aba67e6c2c88850857ba6a1",
+        "retained_sha256": "e33f02506cf55a848afe9e67ca93b3321f39d2985aba67e6c2c88850857ba6a1"
+      },
+      "univers/nuget.py.NOTICE": {
+        "upstream_sha256": "efcc36336e739cdc3c794b8adad45a9a11a9971fb4d93ced9df9aa5e3fd9f21e",
+        "retained_sha256": "efcc36336e739cdc3c794b8adad45a9a11a9971fb4d93ced9df9aa5e3fd9f21e"
+      },
+      "univers/utils.py": {
+        "upstream_sha256": "9ec49e42fc731270d0dcec4f5cc0c5227f5d29bb466ef8fe1ee7874819aef203",
+        "retained_sha256": "9ec49e42fc731270d0dcec4f5cc0c5227f5d29bb466ef8fe1ee7874819aef203"
+      }
+    },
+    "comparison_fixtures": {
+      "tests/fixtures/versioning/maven_version_cmp.json": "bbecad0482e0cbfb6dbd30595a9f307e1e3655c8f40115441ff120fa9ee0e34f",
+      "tests/fixtures/versioning/nuget_version_cmp.json": "3375349c39fa5b8419e8cb33cebef2ec9921005b6fe2e4570fd72de29874a923"
+    }
+  },
+  "semver": {
+    "version": "3.1.1",
+    "source_url": "https://files.pythonhosted.org/packages/0e/50/2932d6434608c7d954d0d4f4b71b697260e3b40c802425fc84c1eed12440/semver-3.1.1.tar.gz",
+    "source_sha256": "149b26cabada6f63212f97e94505d21578cb1d280cf714827f328d5e70765fea",
+    "files": {
+      "semver/LICENSE.txt": {
+        "upstream_sha256": "cc10179de9ced8655d7765bd3a8ac46438a61e663de7cf1c48d502d2baf9f3d5",
+        "retained_sha256": "cc10179de9ced8655d7765bd3a8ac46438a61e663de7cf1c48d502d2baf9f3d5"
+      },
+      "semver/__about__.py": {
+        "upstream_sha256": "18f91f77b817b5b4e1cfbcde47f58d7c892e8e798f60f51d47b11f6ed1d3d665",
+        "retained_sha256": "18f91f77b817b5b4e1cfbcde47f58d7c892e8e798f60f51d47b11f6ed1d3d665"
+      },
+      "semver/__init__.py": {
+        "upstream_sha256": "451063ea4bae61a098e41f602f1c04d21ee6781c2ead811b7d0667bfbb7590a3",
+        "retained_sha256": "451063ea4bae61a098e41f602f1c04d21ee6781c2ead811b7d0667bfbb7590a3"
+      },
+      "semver/__main__.py": {
+        "upstream_sha256": "9ac50bab82dbd0057c2b8aee9619b4173cc93bca0c0afe761a37131b6b7c8b0b",
+        "retained_sha256": "9ac50bab82dbd0057c2b8aee9619b4173cc93bca0c0afe761a37131b6b7c8b0b"
+      },
+      "semver/_deprecated.py": {
+        "upstream_sha256": "38e5fe01e698f90a892b6810184f2974913187fd774cffbd012640920a829ade",
+        "retained_sha256": "38e5fe01e698f90a892b6810184f2974913187fd774cffbd012640920a829ade"
+      },
+      "semver/_types.py": {
+        "upstream_sha256": "f807dacd98279a631eed6b614b1fccfb0d410a7ab674f166cac8e6b533a6d687",
+        "retained_sha256": "f807dacd98279a631eed6b614b1fccfb0d410a7ab674f166cac8e6b533a6d687"
+      },
+      "semver/cli.py": {
+        "upstream_sha256": "1f0be99ea70df791b7388354e1c2e0a2e4470ad5a146cb8a8217e13d6b4639ec",
+        "retained_sha256": "1f0be99ea70df791b7388354e1c2e0a2e4470ad5a146cb8a8217e13d6b4639ec"
+      },
+      "semver/version.py": {
+        "upstream_sha256": "a885e6eeb467e4770bc17d80c93da5210806aa33d340033b4ed197a27d028500",
+        "retained_sha256": "a885e6eeb467e4770bc17d80c93da5210806aa33d340033b4ed197a27d028500"
+      }
+    }
+  },
+  "osv-packagist": {
+    "version": "1e410c098d5832e5269ad83115966466f7e28681",
+    "source_url": "https://raw.githubusercontent.com/google/osv.dev/1e410c098d5832e5269ad83115966466f7e28681/osv/ecosystems/packagist.py",
+    "source_sha256": "775a29029346a20f3720192e10b3863abe3832a68f2f2cf93df14a245e88e2c5",
+    "transformation": "Only PackagistVersion is retained, with original header and its two standard-library imports; comparison logic unchanged. Known upstream PHP-prefix differences remain explicit.",
+    "files": {
+      "osv/packagist.py": {
+        "upstream_sha256": "775a29029346a20f3720192e10b3863abe3832a68f2f2cf93df14a245e88e2c5",
+        "retained_sha256": "34914d0874c3965b44975d7509ff59945286d459bfabe97c4c211dc42a017140"
+      },
+      "osv/LICENSE": {
+        "upstream_sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+        "retained_sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+      }
+    }
+  }
+}

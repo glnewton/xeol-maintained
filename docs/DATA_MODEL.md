@@ -25,13 +25,14 @@ SQLite is the source of truth for a built candidate. The schema is defined in `s
 | `advisory_links` | Identity relationships used while preserving old advisory history |
 | `vendor_lifecycle` | Publisher, product, edition, release, and phase-aware raw policy payload |
 | `advisories`, `advisory_packages`, `feed_coverage` | Retained OSV payloads, package relationships, and counts for eight ecosystem feeds |
-| `distro_packages` | Debian suite/binary/version to source-package relationship from selected indexes |
+| `distro_packages` | Debian suite/binary/version/architecture to source-package and source-version relationship from selected indexes |
 | `distro_security`, `distro_support` | Debian Security Tracker payloads and package-specific support exceptions |
-| `ubuntu_oval`, `ubuntu_oval_packages` | Retained definitions/criteria and resolved package links; no complete criteria evaluator |
+| `ubuntu_oval`, `ubuntu_oval_packages` | Retained definitions/criteria and resolved package links |
+| `ubuntu_oval_nodes`, `ubuntu_oval_graph_coverage` | Complete test/object/state/variable graphs, reference closure and supported-node coverage |
 | `registry_resources` | Selected registry observations, latest releases, deprecation/yank signals; not lifecycle policies |
 | `dataset_metadata` | Distinguishes full and compact database kinds |
 
-The compact export drops `vendor_lifecycle`, `vendor_bridges`, all three `distro_*` tables, `advisories`, `advisory_packages`, `feed_coverage`, `registry_resources`, `ubuntu_oval`, and `ubuntu_oval_packages`. Do not join against those tables in the scanner database.
+The compact export drops `vendor_lifecycle`, `vendor_bridges`, all three `distro_*` tables, `advisories`, `advisory_packages`, `feed_coverage`, `registry_resources`, and all four `ubuntu_oval*` tables. Do not join against those tables in the scanner database. Go `assess` uses the smaller retained mapping/provenance tables and can read either database kind.
 
 ## Identity and version
 
@@ -51,9 +52,9 @@ Record retrieval, source generation, publication, mirror packaging, build time, 
 
 ## Advisory semantics
 
-OSV import keeps records that relate to identities in the project catalog, not every record in every bulk feed. `feed_coverage` records full feed counts and matched counts. Querying a package can yield candidates without proving its version is affected. Explicit versions and declared SEMVER ranges are evaluated with age checks. ECOSYSTEM/GIT ordering, finite limit constraints and unsupported version forms remain unassessed; full ecosystem evaluation is open work. Withdrawn advisories are excluded by the query path.
+OSV import keeps records that relate to identities in the project catalog, not every record in every bulk feed. `feed_coverage` records full feed counts and matched counts. Native PyPI/Maven/NuGet/RubyGems/Packagist and semantic orderings, explicit versions and finite limits are evaluated with age checks. Unsupported orderings/forms and Git ancestry remain candidates. `evaluated_range_matches` is the full evaluated-match field; `semver_range_matches` remains its declared-SEMVER subset. Withdrawn advisories are excluded.
 
-Debian uses `dpkg --compare-versions` for relevant version comparisons, including epochs and Debian revisions. Ubuntu OVAL package links locate potentially relevant definitions; the full boolean criteria, release/architecture, and entitlement evaluation is not implemented. The old `vulns` table is preserved historical data and must not be described as a fresh OSV assessment.
+Debian compares verified source versions, including epochs and Debian revisions. Exact indexed binary version and architecture establish source relationships; unindexed older versions remain candidates. Ubuntu OVAL uses three-valued boolean evaluation with declared inventory/kernel facts and explicit completeness. Full host evaluation also includes kernel definitions without direct package links. Vulnerability applicability does not establish entitlement or EOL. See [applicability contracts](APPLICABILITY.md). The old `vulns` table remains historical and is not a current OSV assessment.
 
 ## Read-only inspection
 

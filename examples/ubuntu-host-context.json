@@ -1,0 +1,16 @@
+{
+  "distribution": "ubuntu:jammy",
+  "architecture": "amd64",
+  "complete_inventory": false,
+  "packages": [
+    {
+      "name": "openssl",
+      "version": "3.0.2-0ubuntu1.19",
+      "architecture": "amd64"
+    }
+  ],
+  "kernel": {
+    "release": "5.15.0-52-generic",
+    "machine": "x86_64"
+  }
+}

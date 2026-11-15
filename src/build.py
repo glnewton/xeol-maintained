@@ -2,7 +2,15 @@
 
 import argparse, collections, csv, datetime, hashlib, json, lzma, os, pathlib, re, shutil, sqlite3, tarfile, tempfile, zipfile
 from core import parse_purl, name_key, sha, now
-from adapters import microsoft, broadcom, adobe, redhat, dlp, import_ubuntu_oval
+from adapters import (
+    microsoft,
+    broadcom,
+    adobe,
+    redhat,
+    dlp,
+    import_ubuntu_oval,
+    debian_source,
+)
 
 TABLES = ["products", "cycles", "purls", "cpes", "vulns"]
 BASE_HASH = "39d5aa84d295c9b029f4ef5ee5debabe96d7f2b726ea61cfd7461583dd7d0d6a"
@@ -109,7 +117,7 @@ CREATE INDEX vendor_names ON vendor_lifecycle(product);
 CREATE TABLE vendor_bridges(legacy_id INTEGER,vendor TEXT,product TEXT,method TEXT);
 CREATE TABLE distro_security(package TEXT PRIMARY KEY,payload TEXT,source TEXT,as_of TEXT);
 CREATE TABLE distro_support(suite TEXT,package_pattern TEXT,status TEXT,version TEXT,end_date TEXT,reason TEXT,source TEXT,as_of TEXT);
-CREATE TABLE distro_packages(suite TEXT,package TEXT,version TEXT,source_package TEXT,source TEXT,PRIMARY KEY(suite,package,version));
+CREATE TABLE distro_packages(suite TEXT,package TEXT,version TEXT,source_package TEXT,source_version TEXT,architecture TEXT,source TEXT,PRIMARY KEY(suite,package,version));
 CREATE TABLE registry_resources(identity TEXT PRIMARY KEY,latest_version TEXT,payload TEXT,source TEXT,as_of TEXT);
 CREATE TABLE ubuntu_oval(suite TEXT,id TEXT,title TEXT,cves TEXT,criteria_xml TEXT,source TEXT,as_of TEXT,PRIMARY KEY(suite,id));
 CREATE TABLE ubuntu_oval_packages(suite TEXT,id TEXT,package TEXT,PRIMARY KEY(suite,id,package));
@@ -561,21 +569,23 @@ CREATE TABLE feed_coverage(ecosystem TEXT PRIMARY KEY,records INTEGER,matched_re
                     for line in inp:
                         if line == "\n":
                             if fields.get("Package"):
-                                src = fields.get("Source", fields["Package"]).split()[0]
+                                src, source_version = debian_source(fields)
                                 db.execute(
-                                    "insert or replace into distro_packages values (?,?,?,?,?)",
+                                    "insert or replace into distro_packages values (?,?,?,?,?,?,?)",
                                     (
                                         suite,
                                         fields["Package"],
                                         fields["Version"],
                                         src,
+                                        source_version,
+                                        fields["Architecture"],
                                         fname,
                                     ),
                                 )
                             fields = {}
                         elif line and not line[0].isspace():
                             k, sep, v = line.partition(":")
-                            if k in ["Package", "Version", "Source"]:
+                            if k in ["Package", "Version", "Source", "Architecture"]:
                                 fields[k] = v.strip()
         oval_counts = {}
         for suite in ["jammy", "noble"]:
@@ -756,6 +766,8 @@ CREATE TABLE feed_coverage(ecosystem TEXT PRIMARY KEY,records INTEGER,matched_re
                 "registry_resources",
                 "ubuntu_oval",
                 "ubuntu_oval_packages",
+                "ubuntu_oval_nodes",
+                "ubuntu_oval_graph_coverage",
             ]
         }
         for t in ["products", "cycles", "vulns"]:

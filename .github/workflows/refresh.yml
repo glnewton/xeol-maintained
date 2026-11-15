@@ -25,6 +25,8 @@ jobs:
           scripts/audit-scanner.sh
       - name: Check data adapters
         run: python -m unittest discover -s tests -v
+      - name: Audit retained Python version parsers
+        run: python scripts/audit-python-vendor.py
       - name: Collect, rebuild and validate
         run: python src/refresh.py
       - name: Retain validated database and provenance
@@ -36,6 +38,7 @@ jobs:
             latest.json
             artifacts/scanner-*-audit.json
             artifacts/scanner-audit-context.json
+            artifacts/python-dependency-audit.json
             releases/**/xeol-db.tar.gz
             releases/**/knowledge.db.gz
             releases/**/summary.json
@@ -63,6 +66,7 @@ jobs:
           path: |
             artifacts/scanner-*-audit.json
             artifacts/scanner-audit-context.json
+            artifacts/python-dependency-audit.json
             data/sources/**/manifest.json
             data/sources/**/osv-manifest.json
             releases/**/validation.json

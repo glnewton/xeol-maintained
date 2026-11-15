@@ -1,0 +1,39 @@
+<oval_definitions xmlns="http://oval.mitre.org/XMLSchema/oval-definitions-5"
+ xmlns:i="http://oval.mitre.org/XMLSchema/oval-definitions-5#independent"
+ xmlns:l="http://oval.mitre.org/XMLSchema/oval-definitions-5#linux"
+ xmlns:u="http://oval.mitre.org/XMLSchema/oval-definitions-5#unix">
+ <definitions>
+  <definition id="host"><metadata><title>Declared Ubuntu jammy host</title></metadata><criteria><criterion test_ref="family"/><criterion test_ref="codename"/></criteria></definition>
+  <definition id="ssl"><metadata><title>OpenSSL vulnerability fixture</title><reference source="CVE" ref_id="CVE-2026-EXAMPLE"/></metadata><criteria><extend_definition definition_ref="host"/><criterion test_ref="ssl-version"/></criteria></definition>
+  <definition id="kernel"><metadata><title>Kernel vulnerability fixture</title></metadata><criteria><extend_definition definition_ref="host"/><criterion test_ref="uname"/><criterion test_ref="kernel-version"/></criteria></definition>
+  <definition id="absence"><metadata><title>Explicit absence fixture</title></metadata><criteria><criterion test_ref="ssl-present" negate="true"/></criteria></definition>
+  <definition id="cycle"><metadata><title>Cycle fixture</title></metadata><criteria><extend_definition definition_ref="cycle"/></criteria></definition>
+  <definition id="unsupported"><metadata><title>Unsupported fixture</title></metadata><criteria><criterion test_ref="missing-test"/></criteria></definition>
+ </definitions>
+ <tests>
+  <i:family_test id="family" check="at least one"><i:object object_ref="family-obj"/><i:state state_ref="family-state"/></i:family_test>
+  <i:textfilecontent54_test id="codename" check="at least one"><i:object object_ref="codename-obj"/><i:state state_ref="codename-state"/></i:textfilecontent54_test>
+  <l:dpkginfo_test id="ssl-version" check="at least one" check_existence="at_least_one_exists"><l:object object_ref="ssl-obj"/><l:state state_ref="ssl-state"/></l:dpkginfo_test>
+  <l:dpkginfo_test id="ssl-present" check="at least one"><l:object object_ref="ssl-obj"/></l:dpkginfo_test>
+  <u:uname_test id="uname" check="at least one"><u:object object_ref="uname-obj"/><u:state state_ref="uname-state"/></u:uname_test>
+  <i:variable_test id="kernel-version" check="all" check_existence="all_exist"><i:object object_ref="kernel-variable-obj"/><i:state state_ref="kernel-state"/></i:variable_test>
+ </tests>
+ <objects>
+  <i:family_object id="family-obj"/>
+  <i:textfilecontent54_object id="codename-obj"><i:filepath datatype="string">/etc/lsb-release</i:filepath><i:pattern operation="pattern match">^[\s\S]*DISTRIB_CODENAME=([a-z]+)$</i:pattern><i:instance datatype="int">1</i:instance></i:textfilecontent54_object>
+  <l:dpkginfo_object id="ssl-obj"><l:name var_ref="ssl-packages" var_check="at least one"/></l:dpkginfo_object>
+  <u:uname_object id="uname-obj"/>
+  <i:variable_object id="kernel-variable-obj"><i:var_ref>kernel-evr</i:var_ref></i:variable_object>
+ </objects>
+ <states>
+  <i:family_state id="family-state"><i:family>unix</i:family></i:family_state>
+  <i:textfilecontent54_state id="codename-state"><i:subexpression operation="equals">jammy</i:subexpression></i:textfilecontent54_state>
+  <l:dpkginfo_state id="ssl-state"><l:evr datatype="debian_evr_string" operation="less than">3.0.2-0ubuntu1.19</l:evr></l:dpkginfo_state>
+  <u:uname_state id="uname-state"><u:os_release operation="pattern match">5\.15\.0-\d+-generic</u:os_release><u:machine_class>x86_64</u:machine_class></u:uname_state>
+  <i:variable_state id="kernel-state"><i:value datatype="debian_evr_string" operation="less than">0:5.15.0-53</i:value></i:variable_state>
+ </states>
+ <variables>
+  <constant_variable id="ssl-packages"><value>openssl</value><value>libssl3</value></constant_variable>
+  <local_variable id="kernel-evr"><concat><literal_component>0:</literal_component><regex_capture pattern="^([\d|\.]+-\d+)[-|\w]+$"><object_component object_ref="uname-obj" item_field="os_release"/></regex_capture></concat></local_variable>
+ </variables>
+</oval_definitions>

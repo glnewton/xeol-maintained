@@ -1,14 +1,14 @@
 # Known issues and remaining discrepancies
 
-This register starts with the November 13 baseline and includes November 14 implementation updates. See [research progress](RESEARCH_PROGRESS.md) for current implementation details. IDs below are documentation references, not existing hosted tickets. **Open** means the limit remains; **mitigated** means unsafe inference is blocked but the underlying coverage gap remains. P1 affects interpretation or trustworthy releases; P2 is important improvement work. Numbers are dated measurements, not promises about future feeds.
+This register starts with the November 13 baseline and includes November 14–15 implementation updates. See [research progress](RESEARCH_PROGRESS.md) for current implementation details. IDs below are documentation references, not existing hosted tickets. **Open** means the limit remains; **mitigated** means unsafe inference is blocked but the underlying coverage gap remains. P1 affects interpretation or trustworthy releases; P2 is important improvement work. Numbers are dated measurements, not promises about future feeds.
 
 | ID | State | Priority | Work |
 | --- | --- | --- | --- |
 | [XEOL-001](#xeol-001-september-database-unrecovered) | Open | P1 | Recover and validate the September 2 database |
 | [XEOL-002](#xeol-002-catalog-size-overstates-coverage) | Open | P1 | Close missing-policy and artifact-mapping gaps |
 | [XEOL-003](#xeol-003-unsafe-historical-identities-withheld) | Mitigated | P1 | Resolve 156 withheld historical PURL rows |
-| [XEOL-004](#xeol-004-vendor-resources-need-contract-context) | Open | P1 | Apply vendor edition, phase and entitlement rules |
-| [XEOL-005](#xeol-005-distributor-context-is-partial) | Open | P1 | Complete distributor applicability/support evaluators |
+| [XEOL-004](#xeol-004-vendor-resources-need-contract-context) | Scoped evaluator implemented | P1 | Extend retained phase rules and contract evidence |
+| [XEOL-005](#xeol-005-distributor-context-is-partial) | Applicability implemented; eligibility remains | P1 | Extend distributor/entitlement coverage |
 | [XEOL-006](#xeol-006-advisory-applicability-is-incomplete) | Mitigated; work remains | P1 | Evaluate OSV ranges and replace historical scanner counts |
 | [XEOL-007](#xeol-007-freshness-gates-are-not-uniform) | Mitigated; work remains | P1 | Define and enforce age by evidence type |
 | [XEOL-008](#xeol-008-matching-and-cli-contracts-differ) | Mitigated; work remains | P1 | Align version semantics and explicit unknown handling |
@@ -71,6 +71,8 @@ Other documented identity discrepancies include an Angular PURL containing a lit
 
 ## XEOL-004 Vendor resources need contract context
 
+**November 15 update:** An explicit phase evaluator now requires edition/release selection and caller-declared entitlement, preserves month precision, handles servicing-release ceilings and rejects conflicting/stale records. Microsoft, Adobe, Broadcom and Red Hat phases are covered with positive/negative tests. This is a scoped phase decision, not authentication of a support contract; see [applicability](APPLICABILITY.md).
+
 **Evidence:** 4,263 parsed vendor rows comprise Microsoft 2,942, Broadcom 802, Adobe 375 and Red Hat 144. Broadcom includes 140 DLP component/version resource rows. Vendor payloads and timestamps are retained in `vendor_lifecycle`; a resource or name bridge is not an automated support contract decision.
 
 **Impact:** Microsoft mainstream, extended, retirement and service-pack dates differ. Adobe core/extended support differs. Red Hat statements may have month precision and subscription conditions. DLP parent releases, component availability, and companion ITA products have distinct dates. Flattening these into a package EOL date produces incorrect results.
@@ -79,6 +81,8 @@ Other documented identity discrepancies include an Angular PURL containing a lit
 
 ## XEOL-005 Distributor context is partial
 
+**November 15 update:** Jammy/Noble OVAL now retains and evaluates the complete test graph with three-valued boolean/negation/extension, dpkg EVR, host family/codename, uname and computed kernel variables. Full-host evaluation includes kernel definitions without package links. Missing context remains unknown; Ubuntu support/ESM eligibility remains separate. Debian now retains source versions and architecture and requires an exact indexed binary relationship or explicit source coordinate. Unindexed binaries do not inherit current source support/CVE verdicts.
+
 **Evidence:** Debian binary-to-source indexes cover bookworm/trixie **amd64 main and security**, with 135,900 rows. The 48 support exception records are bookworm policy; absence from that list is not proof of support. Jammy/Noble OVAL contains 76,859 definitions and 487,555 package links, with retained criteria but no complete evaluator.
 
 **Impact:** Debian epochs and revisions matter; the query uses `dpkg` comparison for relevant checks. Other architectures/components, complete trixie exception policy, RHEL/Fedora and other distro adapters remain gaps. Ubuntu candidates do not establish CVE applicability or support eligibility. `--scope upstream` cannot answer a downstream support question.
@@ -86,6 +90,8 @@ Other documented identity discrepancies include an Angular PURL containing a lit
 **Acceptance:** Define supported suites, architectures, repositories and entitlements; implement binary/source and full applicability rules with backport, epoch/revision, ESM/subscription and missing-context cases. Report coverage and retrieval dates per suite. A retrieved XML document alone is insufficient.
 
 ## XEOL-006 Advisory applicability is incomplete
+
+**November 15 update:** Native PyPI, Maven, NuGet, RubyGems and Packagist ordering, semantic ecosystem ordering and finite limits are implemented. Evaluation coverage on retained November 14 payloads rises from 11,051 declared SEMVER ranges to 39,895 evaluable ranges out of 41,270. Git ancestry and invalid/unrecognized forms remain unassessed. Legacy counts are labeled historical; Go assessment reports no legacy count.
 
 **November 14 update:** Explicit versions and declared OSV SEMVER ranges now have source-age-aware applicability checks. Fixed/last-affected boundaries, multiple intervals, prerelease precedence, build metadata and withdrawal have regression tests. ECOSYSTEM/GIT ordering and finite limit constraints remain unassessed; legacy scanner vulnerability counts remain historical.
 
@@ -97,6 +103,8 @@ Other documented identity discrepancies include an Angular PURL containing a lit
 
 ## XEOL-007 Freshness gates are not uniform
 
+**November 15 update:** Go `assess` applies the same five-day/current-source policy as Python, including future and missing dates. The legacy scanner global metadata remains conservatively historical. Frozen clocks now drive Python verdict dates as well as source age.
+
 **November 14 update:** All Python evidence families now use a shared five-day freshness policy. Stale/missing/future lifecycle and advisory evidence cannot produce current verdicts; vendor/registry evidence carries explicit usability metadata, and stale distributor evidence cannot establish support. The old evidence paragraph below describes the baseline. Global mixed-age Go metadata and the difference between lookup evidence and a contract verdict still need care.
 
 **Evidence:** Python package/product lifecycle queries enforce a five-day source age limit. Vendor, registry and distributor paths expose timestamps but do not all apply the same limit. Global scanner metadata intentionally keeps historical age. The November 13 source recheck was byte-identical to the built lifecycle API snapshot; it was not a recheck of every feed.
@@ -106,6 +114,8 @@ Other documented identity discrepancies include an Angular PURL containing a lit
 **Acceptance:** Define an age policy for each evidence family, include publication/retrieval semantics, apply it consistently across query paths, and test expired/future/missing timestamps. Retain conservative scanner metadata until per-record age can be represented truthfully.
 
 ## XEOL-008 Matching and CLI contracts differ
+
+**November 15 update:** Go `assess` now returns EOL/supported/unknown for current PURL evidence, with EOL exit 1, strict unknown exit 2 and execution/input exit 3. Python uses the same policy/error codes. The shared sixteen-cycle contract and a release-level Go/Python status matrix protect this interface; the legacy finding-only scanner and CPE/provider scope remain distinct.
 
 **November 14 update:** Go/Python lifecycle selection now shares sixteen contract cases and conservative exact/numeric-prefix semantics; implicit prerelease and distro-revision matches are rejected. All Python query commands accept EOL/unknown policy exit flags. The Go report still conflates supported/unmapped/unknown no-findings, so complete reporting equivalence remains open. The paragraph below describes the original baseline.
 
@@ -127,6 +137,8 @@ Other documented identity discrepancies include an Angular PURL containing a lit
 
 ## XEOL-010 Runtime and scanner validation limits
 
+**November 15 update:** The new Go assessment package and CLI pass focused/full tests and source/binary audits; 53 Python unit tests cover the new evaluators. Upstream parser comparison vectors, doctests, copied-source hashes and a pinned-package OSV audit are retained. Current release gates additionally check OVAL graph closure and Go/Python explicit states.
+
 **November 14 update:** Scanner builds verify the entire expected source tree as well as HEAD, use SHA-verified Go 1.27.4 and modernized dependencies including Syft 1.57.1, and pass the full Go suite with eight image fixtures. Source/binary govulncheck audits report zero findings; the local ar backport needs separate review and is not recognized as an upstream fixed version. See [security evidence and limits](SCANNER_SECURITY.md). There are now 29 Python tests, fourteen scoped queries, thirteen SBOM cases plus thirteen corresponding PURL cases and policy/error/upload checks. Validation reports status/level and full refresh requires a scanner unless --data-only is selected. The paragraph below describes baseline limitations.
 
 **Evidence:** The maintained scanner pins v0.10.8 and was tested with Go 1.22.12. Only targeted upstream Go packages and 13 CLI cases were run; the full upstream test suite and a dependency/security audit were not completed. Python has eight focused tests and 11 data-dependent query cases. If no scanner binary exists, validation can pass without a `scanner_cases` check; that skip is not currently an explicit field. An existing scanner checkout's HEAD is not separately pinned by the build script.
@@ -136,6 +148,8 @@ Other documented identity discrepancies include an Angular PURL containing a lit
 **Acceptance:** Enforce/review the source pin for reused checkouts, report skipped gates explicitly, broaden meaningful integration tests and supported runtime coverage, and modernize dependencies/toolchain with documented compatibility. Do not represent these steps as already audited.
 
 ## XEOL-011 Release operation and evidence retention
+
+**November 15 update:** Matching Python parser audit receipts are now retained with complete release evidence, and the refresh workflow requires that audit. Source-only checks remain independent of network/data downloads. Hosted destination and permanent storage remain unconfigured.
 
 **November 14 update:** Full refresh now creates a checksummed restoration archive containing the verified base, complete raw sources, exact code, code/input hashes, runtime/build context, optional scanner and matching audit reports. The new restore command verifies inputs and compares both databases and compressed outputs; [the hardened release restoration](evidence/2026-11-14/restoration.json) reproduced all four hashes after verifying 76 code files and 600 inputs. The workflow retains the evidence archive, CSVs and diagnostics, and requires scanner dependency audits. Hosted deployment, permanent storage and cross-runtime reproducibility remain open. Earlier baseline retention limits below describe the prior workflow.
 

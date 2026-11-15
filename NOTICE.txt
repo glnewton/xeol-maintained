@@ -10,6 +10,12 @@ scanner/third_party/ar/COPYING after applying the patch. Local malformed-header
 guards mitigate GO-2026-6905;
 there is no published upstream fixed version claimed by this project.
 
+Native Python version ordering retains PyPA packaging 26.3 (Apache/BSD),
+AboutCode Univers 32.0.1 components (Apache/MIT/BSD), Python semver 3.1.1
+(BSD), and Google OSV's Packagist comparator (Apache-2.0, copyright 2025 Google
+LLC). Exact source URLs/hashes, copied file hashes, licenses and per-file
+notices are under src/_vendor/. These notices remain with source handoffs.
+
 Lifecycle source: endoflife.date (source URL, retrieval time, payload hash and
 record evidence are retained). Historical foundation: hellonico/xeol-open-db
 July 23 mirror. Its packaging date does not establish source freshness.
