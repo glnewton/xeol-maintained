@@ -34,7 +34,11 @@ The base on disk is never edited. All original product, cycle, and historical vu
 | `src/adapters.py` | Vendor tables, dates, distributor indexes, registry/OVAL parsing |
 | `src/build.py` | Base verification, identity overlays, historical quarantine, evidence imports |
 | `src/core.py` | Hashing, PURL/CPE parsing and conservative lifecycle cycle selection |
-| `src/freshness.py`, `src/osv_ranges.py` | Shared source-age policy and conservative declared SEMVER range evaluation |
+| `src/freshness.py`, `src/osv_ranges.py`, `src/git_ranges.py` | Shared source-age gates, native/semantic ranges and explicit offline Git ancestry |
+| `src/identity_rules.py`, `src/identity_rules.json` | Reviewable artifact coordinates and required publisher-evidence validation |
+| `src/policy_coverage.py` | Per-policy artifact coverage and remaining identity gaps |
+| `src/ubuntu_oval.py`, `src/vendor_policy.py` | Host OVAL conditions and explicit vendor phase/entitlement assessment |
+| `src/restore.py` | Verify retained inputs/code and rebuild a release without source downloads |
 | `src/release_evidence.py` | Exact code/runtime/input retention and restoration archive |
 | `src/package_release.py` | Full/compact database split, deterministic compressed artifacts |
 | `src/verify.py` | Preservation, relationship, evidence, query and scanner gates |
@@ -61,7 +65,7 @@ The base on disk is never edited. All original product, cycle, and historical vu
 
 The patch targets Xeol v0.10.8 at `ff0412908debe70980a59dd89faf86c9d403b6c8`. It preserves Go path case and PURL qualifiers, handles scoped npm and PyPI/NuGet identity normalization, ignores supported zero dates and invalid cycle labels, selects specific cycles, treats date boundaries inclusively, and deduplicates without collapsing separate package identities.
 
-The maintained engines now share conservative exact-label/numeric-prefix selection with a sixteen-case contract fixture. This aligns supported lifecycle forms but does not make their entire query/report interfaces equivalent. Missing Go findings cannot distinguish all the Python tool's unknown states. [XEOL-008](KNOWN_ISSUES.md#xeol-008-matching-and-cli-contracts-differ) tracks this discrepancy.
+The maintained engines share conservative exact-label/numeric-prefix selection with a sixteen-case contract fixture. Go `assess` exposes explicit states and is compared with Python for diagnostic and reviewed coordinates. The legacy findings-only scan still cannot distinguish supported from unknown when it returns no finding. [XEOL-008](KNOWN_ISSUES.md#xeol-008-matching-and-cli-contracts-differ) tracks the remaining interface/version limits.
 
 ## Repository and generated files
 

@@ -2,7 +2,7 @@
   "unit_tests": 73,
   "unit_test_result": "passed",
   "source_only_python": true,
-  "documentation_check": "Checked 192 local links in 24 Markdown files.",
+  "documentation_check": "Checked 196 local links in 24 Markdown files.",
   "scanner_build_log": "gap-scanner-build-corrected.log",
   "scanner_audit_bound_to_binary_and_patch": true,
   "scanner_binary_sha256": "cce2281f3a55ecc0feed2aa28c48ee6b81d0623dcc4ea3638a5ed737ea8bc144",

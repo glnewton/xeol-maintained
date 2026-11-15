@@ -21,13 +21,13 @@ The sought September 2, 2026 database is still unrecovered. A reported build tim
 | [Red Hat application streams](https://access.redhat.com/support/policy/updates/rhel-app-streams-life-cycle) | Application stream lifecycles | Preserve month precision, platform, stream and subscription context |
 | [Debian Security Tracker](https://security-tracker.debian.org/tracker/data/json) | Source-package security state and fixed versions | Requires matching distributor suite and real source package; not upstream EOL |
 | [Debian indexes](https://deb.debian.org/debian/dists/) and [security indexes](https://security.debian.org/debian-security/dists/) | Binary-to-source relationships | Currently bookworm/trixie, amd64, main and security only |
-| [Debian security-support source](https://sources.debian.org/api/src/debian-security-support/) | Published support-ended/limited exception files | Recorded build has bookworm exception policy; no blanket support guarantee |
-| [Canonical OVAL](https://security-metadata.canonical.com/oval/) | Jammy and Noble CVE definitions, criteria, package links | Full boolean/version/eligibility evaluation remains incomplete |
+| [Debian security-support source](https://sources.debian.org/api/src/debian-security-support/) | Bookworm split and Debian 13 combined support rules, including supported exceptions | Exact source/version and suite context required; no blanket distribution support guarantee |
+| [Canonical OVAL](https://security-metadata.canonical.com/oval/) | Jammy/Noble definitions and complete test/object/state/variable graphs | Boolean/version/kernel evaluation uses declared host inventory; missing facts and support eligibility remain separate |
 | [OSV bulk feeds](https://google.github.io/osv.dev/data/) | PyPI, npm, Maven, Go, crates.io, NuGet, RubyGems, Packagist ZIPs | Keep catalog-linked advisory records and raw affected ranges; package candidates are not confirmed affected versions |
 | Public package registries | Published metadata and selected deprecation/yank signals | Selected identities only; publication or latest version is not a support policy |
 | Official project repositories/policy pages | Identity checks and targeted gap investigation | Include the exact artifact, version, policy passage and evidence chain |
 
-`src/collect.py` lists the initial source requests; `src/refresh.py` adds official exports, distro indexes, and OSV feeds. `src/registry.py` selects registry identities and targeted research cases. Review those files when the source set changes; the table above explains purpose rather than claiming every endpoint is always reachable.
+`src/collect.py` lists the initial source requests; `src/refresh.py` adds official exports, distro indexes, and OSV feeds. `src/identity_rules.json` adds required publisher proofs for reviewed coordinates, also included by `src/registry.py` in selected registry metadata. See [the mapping workflow](IDENTITY_MAPPINGS.md). The table explains source purpose rather than claiming every endpoint is always reachable.
 
 ## Collection and manifests
 
