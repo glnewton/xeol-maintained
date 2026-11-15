@@ -71,6 +71,9 @@ def build(base, sources, out, verify_base=True):
     products = data["result"]
     asof = data["generated_at"]
     datetime.datetime.fromisoformat(asof.replace("Z", "+00:00"))
+    from identity_rules import verified
+
+    reviewed_identities = verified(sources, products, resource)
     if len(products) < 100 or not data["schema_version"].startswith("1."):
         raise ValueError("source schema/count change")
     owners = {}
@@ -266,6 +269,41 @@ CREATE TABLE feed_coverage(ecosystem TEXT PRIMARY KEY,records INTEGER,matched_re
                         asof,
                     )
                     cpe_targets[i["id"]].add(pid)
+        # Reviewed coordinates are admitted only after publisher evidence checks.
+        for rule in reviewed_identities:
+            key, target = rule["purl"], pids[rule["slug"]]
+            if key in current_keys and current_keys[key] != target:
+                raise ValueError("reviewed identity policy collision")
+            if key in current_keys:
+                continue
+            current_keys[key] = target
+            when = min(
+                datetime.datetime.fromisoformat(s.replace("Z", "+00:00"))
+                for s in [asof, rule["oldest_evidence_at"]]
+            ).isoformat()
+            evidence = json.dumps(rule["proofs"], sort_keys=True)
+            db.execute(
+                "insert or ignore into identity_map values (?,?,?,?,?,?)",
+                (
+                    key,
+                    target,
+                    "upstream",
+                    "reviewed-publisher-identity",
+                    when,
+                    evidence,
+                ),
+            )
+            insert(
+                "purls",
+                {"purl": key, "product_id": target},
+                "reviewed-publisher-identity",
+                when,
+                evidence,
+            )
+            parsed = parse_purl(key)
+            metadata_targets[parsed["path"]].add(target)
+            if parsed["type"] == "maven":
+                metadata_targets[parsed["path"].replace("/", ":", 1)].add(target)
         # Explicit legacy ecosystem aliases supported by retrieved source evidence.
         aliases = {
             "pkg:brew/consul": ("consul", "homebrew/consul.rb"),
@@ -783,6 +821,9 @@ CREATE TABLE feed_coverage(ecosystem TEXT PRIMARY KEY,records INTEGER,matched_re
             )
         db.commit()
         assert db.execute("pragma integrity_check").fetchone()[0] == "ok"
+        from policy_coverage import write as write_coverage
+
+        coverage = write_coverage(db, temp)
         db.close()
         metadata = {
             "built": basetime,
@@ -799,7 +840,9 @@ CREATE TABLE feed_coverage(ecosystem TEXT PRIMARY KEY,records INTEGER,matched_re
             "before": before,
             "counts": counts,
             "current_products": len(products),
+            "policy_coverage": coverage,
             "current_mapping_rows_refreshed": updates,
+            "reviewed_artifact_mappings": reviewed_identities,
             "blocked_reasons": dict(blocked),
             "backlog": dict(collections.Counter(r["status"] for r in backlog)),
             "advisory_feeds": advstats,

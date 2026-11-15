@@ -27,6 +27,10 @@ POLICY_ALTERNATIVES = {
         "https://digprjsurvey.amazon.com/csad/help/node/GF3LDHSB5YM9BYF7",
         "Publisher help page; model and purchase-date conditions still apply",
     ),
+    "neo4j": (
+        "https://assets.neo4j.com/Official-Materials/Neo4j%20Customer%20Support%20-%20Reference%20Guide.pdf",
+        "Publisher customer-support reference guide; contract terminology only, not a complete dated lifecycle schedule",
+    ),
 }
 
 
@@ -262,6 +266,9 @@ def collect(out, policies=True):
         jobs += [("policies/" + slug + ".body", url) for url, slug in unique.items()]
     c.parallel(jobs)
     collect_policy_alternatives(c)
+    from identity_rules import jobs as identity_jobs
+
+    c.parallel(identity_jobs())
     c.save()
     return c
 

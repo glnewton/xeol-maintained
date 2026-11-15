@@ -33,6 +33,11 @@ def parse_purl(raw):
     if "@" in path.rsplit("/", 1)[-1]:
         path, version = path.rsplit("@", 1)
     path = urllib.parse.unquote(path)
+    if typ == "golang" and version:
+        major_path = re.search(r"/v([2-9][0-9]*|1[0-9]+)$", path)
+        major_version = re.match(r"v?([0-9]+)(?:\.|$)", urllib.parse.unquote(version))
+        if major_path and major_version and major_path[1] != major_version[1]:
+            raise ValueError("Go module path major differs from package version")
     if typ == "pypi":
         path = re.sub("[-_.]+", "-", path.lower())
     if typ in ["nuget", "npm", "composer", "cargo"]:
@@ -68,20 +73,45 @@ def name_key(name):
 
 
 def parse_cpe(raw):
-    """Accept exact simple product identities; reject unsupported CPE constraints."""
+    """Accept exact products, including escaped literal punctuation in CPE 2.3.
+
+    Pattern matching, URI percent bindings, and edition/target constraints still
+    need explicit support. An escaped wildcard is not silently made a pattern.
+    """
     if raw.startswith("cpe:2.3:"):
-        fields = raw[8:].split(":")
+        fields, current, escaped = [], "", False
+        for char in raw[8:]:
+            if escaped:
+                if not 33 <= ord(char) <= 126 or char.isalnum() or char in "*?":
+                    raise ValueError("unsupported CPE escape")
+                current += "\\" + char
+                escaped = False
+            elif char == "\\":
+                escaped = True
+            elif char == ":":
+                fields.append(current)
+                current = ""
+            else:
+                current += char
+        if escaped:
+            raise ValueError("unterminated CPE escape")
+        fields.append(current)
         maximum = 11
     elif raw.startswith("cpe:/"):
+        if "\\" in raw:
+            raise ValueError("URI CPE escaping requires further evaluation")
         fields = raw[5:].split(":")
         maximum = 7
     else:
         raise ValueError("CPE must use cpe:2.3: or cpe:/ form")
     if not 3 <= len(fields) <= maximum or fields[0] not in ["a", "o", "h"]:
         raise ValueError("invalid CPE product identity")
-    if any(not re.fullmatch(r"[a-zA-Z0-9._-]+", s) for s in fields[1:3]):
+    if any(
+        not re.fullmatch(r"(?:[a-zA-Z0-9._-]|\\[^a-zA-Z0-9\s*?])+", s)
+        for s in fields[1:3]
+    ):
         raise ValueError(
-            "wildcard, encoded, or escaped vendor/product CPE forms require further evaluation"
+            "wildcard or encoded vendor/product CPE forms require further evaluation"
         )
     if any(s not in ["", "*"] for s in fields[4:]):
         raise ValueError(
@@ -95,7 +125,14 @@ def parse_cpe(raw):
     ):
         raise ValueError("encoded or escaped CPE versions require further evaluation")
     product = ":".join(fields[:3])
-    return {"identities": ["cpe:2.3:" + product, "cpe:/" + product], "version": version}
+    uri_fields = [
+        re.sub(r"\\(.)", lambda m: urllib.parse.quote(m[1], safe=""), s)
+        for s in fields[:3]
+    ]
+    return {
+        "identities": ["cpe:2.3:" + product, "cpe:/" + ":".join(uri_fields)],
+        "version": version,
+    }
 
 
 def choose_cycle(version, cycles):

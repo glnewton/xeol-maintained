@@ -17,6 +17,9 @@ def jobs(source):
             "pkg:composer/laravel/laravel",
         ]
     )
+    from identity_rules import load
+
+    identities.update(r["purl"] for r in load())
     result = []
     details = {}
     for raw in sorted(identities):

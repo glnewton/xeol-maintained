@@ -100,6 +100,28 @@ def validate(release, base, sources, scanner=None, require_scanner=False):
     q = Database(
         release / "knowledge.db" if (release / "knowledge.db").exists() else dbpath
     )
+    from identity_rules import verified
+
+    source_records = {
+        r["name"]: r for r in json.loads((sources / "manifest.json").read_text())
+    }
+    reviewed = verified(
+        sources,
+        json.loads((sources / "products-full.json").read_text())["result"],
+        source_records,
+    )
+    checks["reviewed_artifact_identities_have_publisher_evidence"] = all(
+        dbrow is not None
+        and dbrow[0] in ["reviewed-publisher-identity", "endoflife.date"]
+        and dbrow[1] == rule["slug"]
+        for rule in reviewed
+        for dbrow in [
+            q.db.execute(
+                "select i.source,c.slug from identity_map i join current_products c on c.product_id=i.product_id where i.identity=? and i.scope='upstream'",
+                (rule["purl"],),
+            ).fetchone()
+        ]
+    )
     results = {}
 
     def indexed_debian_source():
@@ -245,6 +267,38 @@ def validate(release, base, sources, scanner=None, require_scanner=False):
             == "unknown",
         ),
     ]
+    for rule in reviewed:
+
+        def check_rule(rule=rule):
+            observed = q.package(rule["purl"] + "@" + rule["version"], advisories=False)
+            expected = q.product(rule["slug"], rule["version"])
+            return (
+                observed["status"] != "unknown"
+                and observed["status"] == expected["status"]
+                and observed.get("cycle") == expected.get("cycle")
+            )
+
+        tests.append(("Published artifact maps to " + rule["purl"], check_rule))
+    tests.extend(
+        [
+            (
+                "Escaped Erlang CPE is literal",
+                lambda: q.cpe(r"cpe:2.3:a:erlang:erlang\/otp:29.1.2:*:*:*:*:*:*:*")[
+                    "status"
+                ]
+                == q.product("erlang", "29.1.2")["status"]
+                != "unknown",
+            ),
+            (
+                "Escaped Joomla CPE is literal",
+                lambda: q.cpe(r"cpe:2.3:a:joomla:joomla\!:6.2.0:*:*:*:*:*:*:*")[
+                    "status"
+                ]
+                == q.product("joomla", "6.2.0")["status"]
+                != "unknown",
+            ),
+        ]
+    )
     for name, fn in tests:
         try:
             results[name] = bool(fn())
@@ -438,6 +492,23 @@ def validate(release, base, sources, scanner=None, require_scanner=False):
                 raw: reference.package(raw, advisories=False)["status"]
                 for raw in observed
             }
+            aliases = [r["purl"] + "@" + r["version"] for r in reviewed]
+            alias_result = command(
+                assessment_args + aliases, "reviewed-artifact-assessment"
+            )
+            alias_states = {
+                r["purl"]: r["status"]
+                for r in json.loads(alias_result.stdout)["packages"]
+            }
+            checks["go_python_reviewed_artifact_assessment_states"] = (
+                len(alias_states) == len(aliases)
+                and alias_states
+                == {
+                    raw: reference.package(raw, advisories=False)["status"]
+                    for raw in aliases
+                }
+                and all(s != "unknown" for s in alias_states.values())
+            )
         finally:
             reference.close()
         checks["go_python_explicit_assessment_states"] = (

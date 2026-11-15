@@ -3475,10 +3475,10 @@ index 0000000..50232dc
 +	}
 +}
 diff --git a/internal/purl/purl.go b/internal/purl/purl.go
-index a9f80ea..1427e49 100644
+index a9f80ea..7814b79 100644
 --- a/internal/purl/purl.go
 +++ b/internal/purl/purl.go
-@@ -2,18 +2,64 @@ package purl
+@@ -2,18 +2,83 @@ package purl
  
  import (
  	"fmt"
@@ -3523,6 +3523,15 @@ index a9f80ea..1427e49 100644
 +		return "", err
 +	}
 +	path = decoded
++	if typ == "golang" {
++		version, err := url.PathUnescape(body[strings.LastIndex(body, "@")+1:])
++		if err != nil {
++			return "", err
++		}
++		if err := ValidateGoModuleVersion(path, version); err != nil {
++			return "", err
++		}
++	}
 +	if typ == "pypi" {
 +		path = regexp.MustCompile(`[-_.]+`).ReplaceAllString(strings.ToLower(path), "-")
 +	}
@@ -3547,12 +3556,22 @@ index a9f80ea..1427e49 100644
 +	}
 +	if fragment != "" {
 +		result += "#" + fragment
++	}
++	return result, nil
++}
++
++// ValidateGoModuleVersion keeps a /vN module from inheriting another major's policy.
++func ValidateGoModuleVersion(path, version string) error {
++	majorPath := regexp.MustCompile(`/v([2-9][0-9]*|1[0-9]+)$`).FindStringSubmatch(path)
++	majorVersion := regexp.MustCompile(`^v?([0-9]+)(?:\.|$)`).FindStringSubmatch(version)
++	if len(majorPath) > 0 && len(majorVersion) > 0 && majorPath[1] != majorVersion[1] {
++		return fmt.Errorf("Go module path major differs from package version")
  	}
 -	return shortPurl[0], nil
-+	return result, nil
++	return nil
  }
 diff --git a/internal/purl/purl_test.go b/internal/purl/purl_test.go
-index 699244e..659ae49 100644
+index 699244e..6d938f5 100644
 --- a/internal/purl/purl_test.go
 +++ b/internal/purl/purl_test.go
 @@ -26,7 +26,7 @@ func TestShortPurl(t *testing.T) {
@@ -3564,6 +3583,28 @@ index 699244e..659ae49 100644
  		},
  		{
  			name: "Invalid PURL",
+@@ -64,3 +64,21 @@ func TestShortPurl(t *testing.T) {
+ 		})
+ 	}
+ }
++
++func TestGoModuleMajorIdentity(t *testing.T) {
++	for _, test := range []struct {
++		raw   string
++		valid bool
++	}{
++		{"pkg:golang/github.com/kumahq/kuma/v3@v3.0.1", true},
++		{"pkg:golang/github.com/kumahq/kuma/v3@v2.14.7", false},
++		{"pkg:golang/github.com/kumahq/kuma/v12@12.0.1", true},
++		{"pkg:golang/github.com/kumahq/kuma/v12@v2.0.1", false},
++		{"pkg:golang/github.com/example/no-suffix@v2.0.0+incompatible", true},
++	} {
++		_, err := ShortPurl(pkg.Package{PURL: test.raw})
++		if (err == nil) != test.valid {
++			t.Errorf("%s: %v", test.raw, err)
++		}
++	}
++}
 diff --git a/internal/sigverifier/notary/registry.go b/internal/sigverifier/notary/registry.go
 index b1188a3..5cea853 100644
 --- a/internal/sigverifier/notary/registry.go
@@ -4473,10 +4514,10 @@ index 0000000..88912eb
 +}
 diff --git a/xeol/assessment/purl.go b/xeol/assessment/purl.go
 new file mode 100644
-index 0000000..5eeb03c
+index 0000000..30aa39f
 --- /dev/null
 +++ b/xeol/assessment/purl.go
-@@ -0,0 +1,259 @@
+@@ -0,0 +1,263 @@
 +// Package assessment reports explicit current upstream lifecycle states.
 +package assessment
 +
@@ -4562,6 +4603,10 @@ index 0000000..5eeb03c
 +	version, kind := parsed.Version, parsed.Type
 +	if version == "" {
 +		parsed.Version = "0"
++		if kind == "golang" {
++			// Identity normalization needs a placeholder, not an installed version.
++			parsed.Version = "unversioned"
++		}
 +	}
 +	short, err := identity.ShortPurl(pkg.Package{PURL: parsed.String()})
 +	return short, version, kind, err
@@ -4738,10 +4783,10 @@ index 0000000..5eeb03c
 +}
 diff --git a/xeol/assessment/purl_test.go b/xeol/assessment/purl_test.go
 new file mode 100644
-index 0000000..3448e30
+index 0000000..f0301ff
 --- /dev/null
 +++ b/xeol/assessment/purl_test.go
-@@ -0,0 +1,147 @@
+@@ -0,0 +1,166 @@
 +package assessment
 +
 +import (
@@ -4850,6 +4895,25 @@ index 0000000..3448e30
 +		if result.Status != test.status {
 +			t.Fatalf("%+v: %+v", test, result)
 +		}
++	}
++}
++
++func TestVersionedGoModuleRequiresTheDeclaredMajor(t *testing.T) {
++	engine, database := fixture(t)
++	_, err := database.Exec("insert into identity_map values ('pkg:golang/github.com/example/project/v2',1,'reviewed-publisher-identity','2026-11-14T00:00:00Z')")
++	if err != nil {
++		t.Fatal(err)
++	}
++	if _, err := engine.Assess("pkg:golang/github.com/example/project/v2@v1.0.0", "default"); err == nil {
++		t.Fatal("accepted mismatched module major")
++	}
++	result, err := engine.Assess("pkg:golang/github.com/example/project/v2", "default")
++	if err != nil || result.Status != "unknown" || result.Reason != "version is required" {
++		t.Fatalf("%+v %v", result, err)
++	}
++	result, err = engine.Assess("pkg:golang/github.com/example/project/v2@v2.0.0", "default")
++	if err != nil || result.Status != "supported" {
++		t.Fatalf("%+v %v", result, err)
 +	}
 +}
 +

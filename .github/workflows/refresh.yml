@@ -47,6 +47,7 @@ jobs:
             releases/**/validation.json
             releases/**/source-exceptions.json
             releases/**/resource-backlog-summary.json
+            releases/**/policy-coverage.json
             releases/**/*.csv
             releases/**/validation/*.json
             releases/**/validation/*.stdout

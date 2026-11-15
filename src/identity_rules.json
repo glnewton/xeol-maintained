@@ -1,0 +1,186 @@
+[
+  {
+    "slug": "thumbor",
+    "purl": "pkg:pypi/thumbor",
+    "kind": "pypi",
+    "version": "7.8.0",
+    "repository": "https://github.com/thumbor/thumbor",
+    "evidence": [
+      {
+        "name": "thumbor.json",
+        "url": "https://pypi.org/pypi/thumbor/7.8.0/json"
+      },
+      {
+        "name": "thumbor-pyproject.toml",
+        "url": "https://raw.githubusercontent.com/thumbor/thumbor/7.8.0/pyproject.toml"
+      }
+    ]
+  },
+  {
+    "slug": "twig",
+    "purl": "pkg:composer/twig/twig",
+    "kind": "composer",
+    "version": "3.30.0",
+    "repository": "https://github.com/twigphp/Twig",
+    "evidence": [
+      {
+        "name": "twig.json",
+        "url": "https://repo.packagist.org/p2/twig/twig.json"
+      }
+    ]
+  },
+  {
+    "slug": "cert-manager",
+    "purl": "pkg:golang/github.com/cert-manager/cert-manager",
+    "kind": "golang",
+    "version": "v1.21.3",
+    "repository": "https://github.com/cert-manager/cert-manager",
+    "evidence": [
+      {
+        "name": "cert-manager.mod",
+        "url": "https://raw.githubusercontent.com/cert-manager/cert-manager/v1.21.3/go.mod"
+      },
+      {
+        "name": "cert-manager.info",
+        "url": "https://proxy.golang.org/github.com/cert-manager/cert-manager/@v/v1.21.3.info"
+      }
+    ]
+  },
+  {
+    "slug": "dapr",
+    "purl": "pkg:golang/github.com/dapr/dapr",
+    "kind": "golang",
+    "version": "v1.19.1",
+    "repository": "https://github.com/dapr/dapr",
+    "evidence": [
+      {
+        "name": "dapr.mod",
+        "url": "https://raw.githubusercontent.com/dapr/dapr/v1.19.1/go.mod"
+      },
+      {
+        "name": "dapr.info",
+        "url": "https://proxy.golang.org/github.com/dapr/dapr/@v/v1.19.1.info"
+      }
+    ]
+  },
+  {
+    "slug": "telegraf",
+    "purl": "pkg:golang/github.com/influxdata/telegraf",
+    "kind": "golang",
+    "version": "v1.40.3",
+    "repository": "https://github.com/influxdata/telegraf",
+    "evidence": [
+      {
+        "name": "telegraf.mod",
+        "url": "https://raw.githubusercontent.com/influxdata/telegraf/v1.40.3/go.mod"
+      },
+      {
+        "name": "telegraf.info",
+        "url": "https://proxy.golang.org/github.com/influxdata/telegraf/@v/v1.40.3.info"
+      }
+    ]
+  },
+  {
+    "slug": "metallb",
+    "purl": "pkg:golang/go.universe.tf/metallb",
+    "kind": "golang",
+    "version": "v0.16.2",
+    "repository": "https://github.com/metallb/metallb",
+    "policy_source": "metallb-page.md",
+    "evidence": [
+      {
+        "name": "metallb.mod",
+        "url": "https://raw.githubusercontent.com/metallb/metallb/v0.16.2/go.mod"
+      },
+      {
+        "name": "metallb.info",
+        "url": "https://proxy.golang.org/go.universe.tf/metallb/@v/v0.16.2.info"
+      },
+      {
+        "name": "metallb-page.md",
+        "url": "https://raw.githubusercontent.com/endoflife-date/endoflife.date/master/products/metallb.md"
+      }
+    ]
+  },
+  {
+    "slug": "kuma",
+    "purl": "pkg:golang/github.com/kumahq/kuma/v3",
+    "kind": "golang",
+    "version": "v3.0.1",
+    "repository": "https://github.com/kumahq/kuma",
+    "evidence": [
+      {
+        "name": "kuma.mod",
+        "url": "https://raw.githubusercontent.com/kumahq/kuma/v3.0.1/go.mod"
+      },
+      {
+        "name": "kuma.info",
+        "url": "https://proxy.golang.org/github.com/kumahq/kuma/v3/@v/v3.0.1.info"
+      }
+    ]
+  },
+  {
+    "slug": "kuma",
+    "purl": "pkg:golang/github.com/kumahq/kuma/v2",
+    "kind": "golang",
+    "version": "v2.14.7",
+    "repository": "https://github.com/kumahq/kuma",
+    "evidence": [
+      {
+        "name": "kuma-v2.mod",
+        "url": "https://raw.githubusercontent.com/kumahq/kuma/v2.14.7/go.mod"
+      },
+      {
+        "name": "kuma-v2.info",
+        "url": "https://proxy.golang.org/github.com/kumahq/kuma/v2/@v/v2.14.7.info"
+      }
+    ]
+  },
+  {
+    "slug": "cloud-sql-auth-proxy",
+    "purl": "pkg:golang/github.com/GoogleCloudPlatform/cloud-sql-proxy/v2",
+    "kind": "golang",
+    "version": "v2.28.0",
+    "repository": "https://github.com/GoogleCloudPlatform/cloud-sql-proxy",
+    "evidence": [
+      {
+        "name": "cloud-sql-auth-proxy.mod",
+        "url": "https://raw.githubusercontent.com/GoogleCloudPlatform/cloud-sql-proxy/v2.28.0/go.mod"
+      },
+      {
+        "name": "cloud-sql-auth-proxy.info",
+        "url": "https://proxy.golang.org/github.com/!google!cloud!platform/cloud-sql-proxy/v2/@v/v2.28.0.info"
+      }
+    ]
+  },
+  {
+    "slug": "kotlin",
+    "purl": "pkg:maven/org.jetbrains.kotlin/kotlin-compiler",
+    "kind": "maven",
+    "version": "2.4.21",
+    "repository": "https://github.com/JetBrains/kotlin",
+    "evidence": [
+      {
+        "name": "kotlin.pom",
+        "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-compiler/2.4.21/kotlin-compiler-2.4.21.pom"
+      }
+    ]
+  },
+  {
+    "slug": "apache-hop",
+    "purl": "pkg:maven/org.apache.hop/hop-core",
+    "kind": "maven",
+    "version": "2.20.0",
+    "publisher": "https://hop.apache.org",
+    "evidence": [
+      {
+        "name": "apache-hop.pom",
+        "url": "https://repo.maven.apache.org/maven2/org/apache/hop/hop-core/2.20.0/hop-core-2.20.0.pom"
+      },
+      {
+        "name": "hop-parent.pom",
+        "url": "https://repo.maven.apache.org/maven2/org/apache/hop/hop/2.20.0/hop-2.20.0.pom"
+      }
+    ]
+  }
+]
