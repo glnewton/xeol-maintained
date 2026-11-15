@@ -91,7 +91,7 @@ Other documented identity discrepancies include an Angular PURL containing a lit
 
 ## XEOL-006 Advisory applicability is incomplete
 
-**November 15 update:** Native PyPI, Maven, NuGet, RubyGems and Packagist ordering, semantic ecosystem ordering and finite limits are implemented. Evaluation coverage on retained November 14 payloads rises from 11,051 declared SEMVER ranges to 39,895 evaluable ranges out of 41,270. Git ancestry and invalid/unrecognized forms remain unassessed. Legacy counts are labeled historical; Go assessment reports no legacy count.
+**November 15 update:** Native PyPI, Maven, NuGet, RubyGems and Packagist ordering, semantic ecosystem ordering and finite limits are implemented. Evaluation coverage on retained November 14 payloads rises from 11,051 declared SEMVER ranges to 39,895 evaluable ranges out of 41,270 without additional repository context. The latest reader also evaluates Git ancestry with an explicitly bound local repository/full installed commit; missing graph evidence and invalid/unrecognized forms remain unknown. Legacy counts are labeled historical; Go assessment reports no legacy count.
 
 **November 14 update:** Explicit versions and declared OSV SEMVER ranges now have source-age-aware applicability checks. Fixed/last-affected boundaries, multiple intervals, prerelease precedence, build metadata and withdrawal have regression tests. ECOSYSTEM/GIT ordering and finite limit constraints remain unassessed; legacy scanner vulnerability counts remain historical.
 
@@ -137,7 +137,7 @@ Other documented identity discrepancies include an Angular PURL containing a lit
 
 ## XEOL-010 Runtime and scanner validation limits
 
-**November 15 update:** The new Go assessment package and CLI pass focused/full tests and source/binary audits; 54 Python unit tests cover the new evaluators. Upstream parser comparison vectors, doctests, copied-source hashes and a pinned-package OSV audit are retained. Current release gates additionally check OVAL graph closure and Go/Python explicit states.
+**November 15 update:** The new Go assessment package and CLI pass focused/full tests and source/binary audits; 59 Python unit tests cover the new evaluators. Upstream parser comparison vectors, doctests, copied-source hashes and a pinned-package OSV audit are retained. Current release gates additionally check OVAL graph closure and Go/Python explicit states.
 
 **November 14 update:** Scanner builds verify the entire expected source tree as well as HEAD, use SHA-verified Go 1.27.4 and modernized dependencies including Syft 1.57.1, and pass the full Go suite with eight image fixtures. Source/binary govulncheck audits report zero findings; the local ar backport needs separate review and is not recognized as an upstream fixed version. See [security evidence and limits](SCANNER_SECURITY.md). There are now 29 Python tests, fourteen scoped queries, thirteen SBOM cases plus thirteen corresponding PURL cases and policy/error/upload checks. Validation reports status/level and full refresh requires a scanner unless --data-only is selected. The paragraph below describes baseline limitations.
 

@@ -26,11 +26,14 @@ The query evaluates OSV event intervals, including fixed/last-affected boundarie
 | RubyGems ECOSYSTEM | Native GemVersion ordering |
 | Packagist ECOSYSTEM | Pinned Google OSV Packagist comparator, including PHP-style/four-part releases; branch aliases remain unassessed |
 | npm/Go/crates.io ECOSYSTEM | Strict semantic versions; unsupported forms remain candidates |
-| GIT/unknown orderings | Unknown without the required graph/commit semantics |
+| GIT | Offline ancestry in an explicitly supplied complete repository, bound to a declared installed commit |
+| Unknown orderings | Unassessed |
 
 `evaluated_range_matches` contains assessed native and SEMVER matches. The older `semver_range_matches` field remains the SEMVER subset. Absence from an explicit version list alone does not prove unaffected status. Withdrawn advisories are excluded; stale source evidence cannot establish a current match. A vulnerability range result is not exploitability or lifecycle status.
 
 The pinned parsers and licenses are retained under [src/_vendor](../src/_vendor/README.md), with verified source-distribution/file hashes. Source-only tests require no Python package installation. `python scripts/audit-python-vendor.py` verifies the copies and queries OSV for the three pinned PyPI packages; the pinned Google comparator has separate source provenance.
+
+For Git ranges, a context file may contain a `git` list of objects with `purl`, `repository` (local path) and `commit` (full 40/64-character hash). The PURL identity and version must match the queried component. The local repository's origin must match the advisory repository; shallow/grafted graphs, missing objects and tags/prefixes remain unknown. Introductions, fixes, last-affected commits and independent limits use ancestry, including divergent branches. Transports/lazy fetching are disabled: no repository is downloaded during a query. The version-to-commit link is explicitly caller-declared and is not an artifact authentication claim. Provide this context with `--context`, just like the host example below.
 
 ## Ubuntu host evaluation
 

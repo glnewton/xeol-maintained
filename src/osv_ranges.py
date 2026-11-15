@@ -13,11 +13,14 @@ from _vendor.univers.maven import Version as MavenVersion
 from _vendor.univers.gem import GemVersion
 from _vendor.univers.nuget import Version as NuGetVersion, InvalidNuGetVersion
 from _vendor.osv.packagist import PackagistVersion
+from git_ranges import evaluate as evaluate_git
 
 
 def packagist_version(raw):
     # Branch aliases/wildcards are not concrete installed release versions.
-    if not re.fullmatch(r"v?\d[0-9A-Za-z._+-]*", raw) or re.search(r"(?:^|[.])(?:x|X)(?:[.\-]|$)", raw):
+    if not re.fullmatch(r"v?\d[0-9A-Za-z._+-]*", raw) or re.search(
+        r"(?:^|[.])(?:x|X)(?:[.\-]|$)", raw
+    ):
         raise ValueError("Packagist requires a concrete numeric release")
     return PackagistVersion(raw)
 
@@ -80,7 +83,9 @@ def parser_for(record, ecosystem=None):
     return native[ecosystem], ecosystem
 
 
-def evaluate_range(version, record, ecosystem=None):
+def evaluate_range(version, record, ecosystem=None, git_context=None):
+    if isinstance(record, dict) and record.get("type") == "GIT":
+        return evaluate_git(record, git_context)
     try:
         parser, ordering = parser_for(record, ecosystem)
 
@@ -148,13 +153,14 @@ def evaluate_range(version, record, ecosystem=None):
         return None, str(error)
 
 
-def assess(version, affected, ecosystem=None):
+def assess(version, affected, ecosystem=None, git_context=None):
     if not version:
         return "unknown", "installed version is required"
     if version in affected.get("versions", []):
         return "explicit", "version is explicitly listed"
     outcomes = [
-        evaluate_range(version, r, ecosystem) for r in affected.get("ranges", [])
+        evaluate_range(version, r, ecosystem, git_context)
+        for r in affected.get("ranges", [])
     ]
     if any(value is True for value, _ in outcomes):
         reasons = sorted({reason for value, reason in outcomes if value is True})

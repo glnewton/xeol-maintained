@@ -48,10 +48,10 @@ The compact database omits large advisory, vendor, registry, and distributor tab
 Example, after installing a release as described in the getting-started guide:
 
 ```bash
-python src/query.py --db releases/hardened-2026-11-14/knowledge.db \
+python src/query.py --db releases/maintained-2026-11-15/knowledge.db \
   package 'pkg:pypi/django@4.2.0'
 
-python src/query.py --db releases/hardened-2026-11-14/knowledge.db \
+python src/query.py --db releases/maintained-2026-11-15/knowledge.db \
   sbom examples/inventory.cdx.json --strict-unknown
 ```
 
@@ -78,7 +78,7 @@ See the [issue register](docs/KNOWN_ISSUES.md) for evidence, priorities, and com
 
 The [November 14 update](docs/RESEARCH_PROGRESS.md) adds CPE-only policy queries, malformed/conflicting SBOM handling, five-day freshness checks, OSV SEMVER evaluation, bounded retries, five publisher policy alternatives and an automated evidence restore command. There are **29 Python tests**, and the full Go suite passes, including eight image fixtures. The scanner now uses Syft 1.57.1 and SHA-verified Go 1.27.4. Source and binary vulnerability audits report zero findings; the [security report](docs/SCANNER_SECURITY.md) explains the advisory snapshot and local ar backport limitation. The dated November 13 measurements above remain the original baseline.
 
-The November 15 implementation adds [native OSV ordering and finite limits, full retained Ubuntu OVAL graphs, vendor phase/entitlement checks and Go `assess`](docs/APPLICABILITY.md). **54 Python tests**, 1,010 Maven/NuGet comparison vectors and parser examples pass. On the retained November 14 advisory payloads, event evaluation covers **39,895 of 41,270 ranges (96.7%)**, versus 11,051 declared SEMVER ranges previously. This is evaluation coverage, not a count of vulnerable installed packages. Debian binary/source transfer now requires exact version/architecture evidence and retains binNMU source versions. The Python runtime needs no package installation; the licensed version parsers are pinned under `src/_vendor`. Debian/Ubuntu comparisons and their semantic tests use system `dpkg`.
+The November 15 implementation adds [native OSV ordering/finite limits and optional offline Git ancestry, full retained Ubuntu OVAL graphs, vendor phase/entitlement checks and Go `assess`](docs/APPLICABILITY.md). **59 Python tests**, 1,010 Maven/NuGet comparison vectors and parser examples pass. On the retained November 14 advisory payloads, event evaluation covers **39,895 of 41,270 ranges (96.7%)**, versus 11,051 declared SEMVER ranges previously. This is evaluation coverage, not a count of vulnerable installed packages. Debian binary/source transfer now requires exact version/architecture evidence and retains binNMU source versions. The Python runtime needs no package installation; the licensed version parsers are pinned under `src/_vendor`. Debian/Ubuntu comparisons and their semantic tests use system `dpkg`.
 
 ## License and attribution
 

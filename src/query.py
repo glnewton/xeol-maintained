@@ -112,6 +112,22 @@ class Database:
         return result
 
     def advisories(self, identity, version):
+        git_context = None
+        contexts = (self.host_context or {}).get("git", [])
+        if not isinstance(contexts, list):
+            raise ValueError(
+                "Git context must be a list of explicit PURL/repository/commit associations"
+            )
+        for context in contexts:
+            if not isinstance(context, dict):
+                raise ValueError("each Git context must be an object")
+            declared = parse_purl(context.get("purl", ""))
+            if declared["bare"] == identity and declared["version"] == version:
+                if git_context is not None:
+                    raise ValueError(
+                        "ambiguous Git contexts for installed package/version"
+                    )
+                git_context = context
         rows = self.db.execute(
             "select a.id,a.modified,a.withdrawn,a.payload,a.source from advisory_packages p join advisories a on a.id=p.advisory_id where p.identity=?",
             (identity,),
@@ -147,7 +163,7 @@ class Database:
                 except ValueError:
                     continue
                 if k == identity:
-                    outcomes.append(assess(version, a, eco))
+                    outcomes.append(assess(version, a, eco, git_context))
             record = {
                 "id": row["id"],
                 "modified": row["modified"],
