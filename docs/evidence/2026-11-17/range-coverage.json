@@ -1,0 +1,70 @@
+{
+  "release": "releases/maintained-2026-11-17-r2",
+  "total_ranges": 41365,
+  "evaluable_without_extra_repository_context": 39990,
+  "git_ranges_requiring_explicit_context": 1330,
+  "non_git_unassessed_ranges": 45,
+  "by_kind": {
+    "Go/ECOSYSTEM": {
+      "total": 8,
+      "evaluable": 0
+    },
+    "Go/SEMVER": {
+      "total": 5210,
+      "evaluable": 5210
+    },
+    "Hex/SEMVER": {
+      "total": 8,
+      "evaluable": 8
+    },
+    "Maven/ECOSYSTEM": {
+      "total": 5745,
+      "evaluable": 5745
+    },
+    "None/GIT": {
+      "total": 1,
+      "evaluable": 0
+    },
+    "NuGet/ECOSYSTEM": {
+      "total": 6037,
+      "evaluable": 6037
+    },
+    "Packagist/ECOSYSTEM": {
+      "total": 2084,
+      "evaluable": 2084
+    },
+    "Pub/ECOSYSTEM": {
+      "total": 1,
+      "evaluable": 0
+    },
+    "PyPI/ECOSYSTEM": {
+      "total": 14198,
+      "evaluable": 14168
+    },
+    "PyPI/GIT": {
+      "total": 1329,
+      "evaluable": 0
+    },
+    "RubyGems/ECOSYSTEM": {
+      "total": 869,
+      "evaluable": 869
+    },
+    "SwiftURL/SEMVER": {
+      "total": 4,
+      "evaluable": 4
+    },
+    "crates.io/SEMVER": {
+      "total": 1481,
+      "evaluable": 1481
+    },
+    "npm/ECOSYSTEM": {
+      "total": 6,
+      "evaluable": 0
+    },
+    "npm/SEMVER": {
+      "total": 4384,
+      "evaluable": 4384
+    }
+  },
+  "note": "Parser/event capability using a boundary probe; not affected installed packages. Git requires explicit local graph/commit context."
+}

@@ -1,0 +1,1492 @@
+{
+  "base_sha256": "39d5aa84d295c9b029f4ef5ee5debabe96d7f2b726ea61cfd7461583dd7d0d6a",
+  "source_generated_at": "2026-11-17T03:28:48+00:00",
+  "source_snapshot_sha256": "e80e254a2f19cd4c35097ef42c65445aa29e334a1af9eafd29eb433ee222c78d",
+  "packaged_at": "2026-11-17T09:14:30.053138+00:00",
+  "mixed_freshness": true,
+  "before": {
+    "products": 90823,
+    "cycles": 221664,
+    "purls": 84186,
+    "cpes": 0,
+    "vulns": 123203
+  },
+  "counts": {
+    "products": 91312,
+    "cycles": 231081,
+    "purls": 84736,
+    "cpes": 508,
+    "vulns": 123203,
+    "vendor_lifecycle": 4263,
+    "vendor_bridges": 979,
+    "identity_bridges": 1161,
+    "quarantine": 156,
+    "advisories": 20084,
+    "advisory_packages": 23371,
+    "distro_security": 4195,
+    "distro_support": 80,
+    "distro_packages": 136046,
+    "registry_resources": 185,
+    "ubuntu_oval": 78095,
+    "ubuntu_oval_packages": 506713,
+    "ubuntu_oval_nodes": 25515,
+    "ubuntu_oval_graph_coverage": 2
+  },
+  "current_products": 489,
+  "policy_coverage": {
+    "policy_resources": 489,
+    "scanner_purl_policy_products": 222,
+    "unambiguous_literal_cpe_policy_products": 291,
+    "purl_cpe_union_policy_products": 380,
+    "project_query_policy_products": 489,
+    "project_query_only_policy_products": 109,
+    "package_manager_purl_policy_products": 113,
+    "container_purl_policy_products": 82,
+    "repository_purl_policy_products": 157,
+    "artifact_mapped_policies_with_a_matching_latest_version": 348,
+    "artifact_mapped_policies_needing_version_or_context_rules": 8,
+    "note": "Structural mapping coverage; it does not count installed, supported or affected packages. A project query requires an explicitly named project/version and does not infer artifact identity or contract eligibility."
+  },
+  "current_mapping_rows_refreshed": 238,
+  "reviewed_artifact_mappings": [
+    {
+      "slug": "thumbor",
+      "purl": "pkg:pypi/thumbor",
+      "kind": "pypi",
+      "version": "7.8.0",
+      "repository": "https://github.com/thumbor/thumbor",
+      "evidence": [
+        {
+          "name": "thumbor.json",
+          "url": "https://pypi.org/pypi/thumbor/7.8.0/json"
+        },
+        {
+          "name": "thumbor-pyproject.toml",
+          "url": "https://raw.githubusercontent.com/thumbor/thumbor/7.8.0/pyproject.toml"
+        }
+      ],
+      "proofs": [
+        {
+          "file": "identity-evidence/thumbor.json",
+          "url": "https://pypi.org/pypi/thumbor/7.8.0/json",
+          "sha256": "927baf3a72228742b6454a58b3dbd5cb34e1ccadefbf6e471e50c9451ec2cb47",
+          "retrieved_at": "2026-11-17T08:14:08.601164+00:00"
+        },
+        {
+          "file": "identity-evidence/thumbor-pyproject.toml",
+          "url": "https://raw.githubusercontent.com/thumbor/thumbor/7.8.0/pyproject.toml",
+          "sha256": "7dda89656f9c366c2e200e6e1715a714aaf320ca3a71cc713c7e83f50cc1ff8d",
+          "retrieved_at": "2026-11-17T08:14:08.584245+00:00"
+        }
+      ],
+      "oldest_evidence_at": "2026-11-17T08:14:08.584245+00:00"
+    },
+    {
+      "slug": "twig",
+      "purl": "pkg:composer/twig/twig",
+      "kind": "composer",
+      "version": "3.30.0",
+      "repository": "https://github.com/twigphp/Twig",
+      "evidence": [
+        {
+          "name": "twig.json",
+          "url": "https://repo.packagist.org/p2/twig/twig.json"
+        }
+      ],
+      "proofs": [
+        {
+          "file": "identity-evidence/twig.json",
+          "url": "https://repo.packagist.org/p2/twig/twig.json",
+          "sha256": "340e47f06e968391b145ed7564c512f7fd018522a06c4b109097df125cb5bb78",
+          "retrieved_at": "2026-11-17T08:14:08.715536+00:00"
+        }
+      ],
+      "oldest_evidence_at": "2026-11-17T08:14:08.715536+00:00"
+    },
+    {
+      "slug": "cert-manager",
+      "purl": "pkg:golang/github.com/cert-manager/cert-manager",
+      "kind": "golang",
+      "version": "v1.21.3",
+      "repository": "https://github.com/cert-manager/cert-manager",
+      "evidence": [
+        {
+          "name": "cert-manager.mod",
+          "url": "https://raw.githubusercontent.com/cert-manager/cert-manager/v1.21.3/go.mod"
+        },
+        {
+          "name": "cert-manager.info",
+          "url": "https://proxy.golang.org/github.com/cert-manager/cert-manager/@v/v1.21.3.info"
+        }
+      ],
+      "proofs": [
+        {
+          "file": "identity-evidence/cert-manager.mod",
+          "url": "https://raw.githubusercontent.com/cert-manager/cert-manager/v1.21.3/go.mod",
+          "sha256": "510da8ae6fabd64062b860b599b642d1109ea68b9da87b42d5517113e99975b7",
+          "retrieved_at": "2026-11-17T08:14:07.965688+00:00"
+        },
+        {
+          "file": "identity-evidence/cert-manager.info",
+          "url": "https://proxy.golang.org/github.com/cert-manager/cert-manager/@v/v1.21.3.info",
+          "sha256": "c6ab6437af8fe052b0f46e60ff664ee6f395339a83349bf27e49fb9f36a2383f",
+          "retrieved_at": "2026-11-17T08:14:07.965432+00:00"
+        }
+      ],
+      "oldest_evidence_at": "2026-11-17T08:14:07.965432+00:00"
+    },
+    {
+      "slug": "dapr",
+      "purl": "pkg:golang/github.com/dapr/dapr",
+      "kind": "golang",
+      "version": "v1.19.1",
+      "repository": "https://github.com/dapr/dapr",
+      "evidence": [
+        {
+          "name": "dapr.mod",
+          "url": "https://raw.githubusercontent.com/dapr/dapr/v1.19.1/go.mod"
+        },
+        {
+          "name": "dapr.info",
+          "url": "https://proxy.golang.org/github.com/dapr/dapr/@v/v1.19.1.info"
+        }
+      ],
+      "proofs": [
+        {
+          "file": "identity-evidence/dapr.mod",
+          "url": "https://raw.githubusercontent.com/dapr/dapr/v1.19.1/go.mod",
+          "sha256": "744705f8e937fc1ceffd3b3710f3bc0ce7084c018e29d59943f0d5c255977df5",
+          "retrieved_at": "2026-11-17T08:14:08.038766+00:00"
+        },
+        {
+          "file": "identity-evidence/dapr.info",
+          "url": "https://proxy.golang.org/github.com/dapr/dapr/@v/v1.19.1.info",
+          "sha256": "670104403957b26d48fad513f9a71db054ea566dc3c86bd8a715c9d05006c74c",
+          "retrieved_at": "2026-11-17T08:14:07.967412+00:00"
+        }
+      ],
+      "oldest_evidence_at": "2026-11-17T08:14:07.967412+00:00"
+    },
+    {
+      "slug": "telegraf",
+      "purl": "pkg:golang/github.com/influxdata/telegraf",
+      "kind": "golang",
+      "version": "v1.40.3",
+      "repository": "https://github.com/influxdata/telegraf",
+      "evidence": [
+        {
+          "name": "telegraf.mod",
+          "url": "https://raw.githubusercontent.com/influxdata/telegraf/v1.40.3/go.mod"
+        },
+        {
+          "name": "telegraf.info",
+          "url": "https://proxy.golang.org/github.com/influxdata/telegraf/@v/v1.40.3.info"
+        }
+      ],
+      "proofs": [
+        {
+          "file": "identity-evidence/telegraf.mod",
+          "url": "https://raw.githubusercontent.com/influxdata/telegraf/v1.40.3/go.mod",
+          "sha256": "41dce79e62c0034d4c2e61ed3c499abb012b68920e0a0eaafcd158a9f62b0d67",
+          "retrieved_at": "2026-11-17T08:14:08.515801+00:00"
+        },
+        {
+          "file": "identity-evidence/telegraf.info",
+          "url": "https://proxy.golang.org/github.com/influxdata/telegraf/@v/v1.40.3.info",
+          "sha256": "0d1750357117ce0f7b0a6476b3c23f91b637004858e2949d27678be9b9d2455a",
+          "retrieved_at": "2026-11-17T08:14:08.453906+00:00"
+        }
+      ],
+      "oldest_evidence_at": "2026-11-17T08:14:08.453906+00:00"
+    },
+    {
+      "slug": "metallb",
+      "purl": "pkg:golang/go.universe.tf/metallb",
+      "kind": "golang",
+      "version": "v0.16.2",
+      "repository": "https://github.com/metallb/metallb",
+      "policy_source": "metallb-page.md",
+      "evidence": [
+        {
+          "name": "metallb.mod",
+          "url": "https://raw.githubusercontent.com/metallb/metallb/v0.16.2/go.mod"
+        },
+        {
+          "name": "metallb.info",
+          "url": "https://proxy.golang.org/go.universe.tf/metallb/@v/v0.16.2.info"
+        },
+        {
+          "name": "metallb-page.md",
+          "url": "https://raw.githubusercontent.com/endoflife-date/endoflife.date/master/products/metallb.md"
+        }
+      ],
+      "proofs": [
+        {
+          "file": "identity-evidence/metallb.mod",
+          "url": "https://raw.githubusercontent.com/metallb/metallb/v0.16.2/go.mod",
+          "sha256": "e34b1becd62ebcfdd323ec5fed941dbfefc0f742817a0721717b76618504e92b",
+          "retrieved_at": "2026-11-17T08:14:08.433433+00:00"
+        },
+        {
+          "file": "identity-evidence/metallb.info",
+          "url": "https://proxy.golang.org/go.universe.tf/metallb/@v/v0.16.2.info",
+          "sha256": "2d6ee273d637a061b39c0f4ccc11fbc7d2f0950610785f206b819d36f44e6f40",
+          "retrieved_at": "2026-11-17T08:14:08.433161+00:00"
+        },
+        {
+          "file": "identity-evidence/metallb-page.md",
+          "url": "https://raw.githubusercontent.com/endoflife-date/endoflife.date/master/products/metallb.md",
+          "sha256": "d9313539c40c19afa6797489e4765312468dd606e2e3b04289504d223e6e4a93",
+          "retrieved_at": "2026-11-17T08:14:08.314305+00:00"
+        }
+      ],
+      "oldest_evidence_at": "2026-11-17T08:14:08.314305+00:00"
+    },
+    {
+      "slug": "kuma",
+      "purl": "pkg:golang/github.com/kumahq/kuma/v3",
+      "kind": "golang",
+      "version": "v3.0.1",
+      "repository": "https://github.com/kumahq/kuma",
+      "evidence": [
+        {
+          "name": "kuma.mod",
+          "url": "https://raw.githubusercontent.com/kumahq/kuma/v3.0.1/go.mod"
+        },
+        {
+          "name": "kuma.info",
+          "url": "https://proxy.golang.org/github.com/kumahq/kuma/v3/@v/v3.0.1.info"
+        }
+      ],
+      "proofs": [
+        {
+          "file": "identity-evidence/kuma.mod",
+          "url": "https://raw.githubusercontent.com/kumahq/kuma/v3.0.1/go.mod",
+          "sha256": "777ee2fc818ae5c8311dd0d454ccb05ef74d35dd973e608bc1b7f8cd11a2ea91",
+          "retrieved_at": "2026-11-17T08:14:08.269759+00:00"
+        },
+        {
+          "file": "identity-evidence/kuma.info",
+          "url": "https://proxy.golang.org/github.com/kumahq/kuma/v3/@v/v3.0.1.info",
+          "sha256": "52826aad450fd3421da78c98858a8d44405195b7dd571b3fbfe943d90cc70cb9",
+          "retrieved_at": "2026-11-17T08:14:08.241318+00:00"
+        }
+      ],
+      "oldest_evidence_at": "2026-11-17T08:14:08.241318+00:00"
+    },
+    {
+      "slug": "kuma",
+      "purl": "pkg:golang/github.com/kumahq/kuma/v2",
+      "kind": "golang",
+      "version": "v2.14.7",
+      "repository": "https://github.com/kumahq/kuma",
+      "evidence": [
+        {
+          "name": "kuma-v2.mod",
+          "url": "https://raw.githubusercontent.com/kumahq/kuma/v2.14.7/go.mod"
+        },
+        {
+          "name": "kuma-v2.info",
+          "url": "https://proxy.golang.org/github.com/kumahq/kuma/v2/@v/v2.14.7.info"
+        }
+      ],
+      "proofs": [
+        {
+          "file": "identity-evidence/kuma-v2.mod",
+          "url": "https://raw.githubusercontent.com/kumahq/kuma/v2.14.7/go.mod",
+          "sha256": "8b3542de2c6c64fc75d79621df63b39e4e2a5eb025a640208923dbf9c6a8d5de",
+          "retrieved_at": "2026-11-17T08:14:08.204561+00:00"
+        },
+        {
+          "file": "identity-evidence/kuma-v2.info",
+          "url": "https://proxy.golang.org/github.com/kumahq/kuma/v2/@v/v2.14.7.info",
+          "sha256": "a4a965ee8fb7ea2642e54010f8920d8e954ea136209ad49be07b92a035f3b6cf",
+          "retrieved_at": "2026-11-17T08:14:08.203709+00:00"
+        }
+      ],
+      "oldest_evidence_at": "2026-11-17T08:14:08.203709+00:00"
+    },
+    {
+      "slug": "cloud-sql-auth-proxy",
+      "purl": "pkg:golang/github.com/GoogleCloudPlatform/cloud-sql-proxy/v2",
+      "kind": "golang",
+      "version": "v2.28.0",
+      "repository": "https://github.com/GoogleCloudPlatform/cloud-sql-proxy",
+      "evidence": [
+        {
+          "name": "cloud-sql-auth-proxy.mod",
+          "url": "https://raw.githubusercontent.com/GoogleCloudPlatform/cloud-sql-proxy/v2.28.0/go.mod"
+        },
+        {
+          "name": "cloud-sql-auth-proxy.info",
+          "url": "https://proxy.golang.org/github.com/!google!cloud!platform/cloud-sql-proxy/v2/@v/v2.28.0.info"
+        }
+      ],
+      "proofs": [
+        {
+          "file": "identity-evidence/cloud-sql-auth-proxy.mod",
+          "url": "https://raw.githubusercontent.com/GoogleCloudPlatform/cloud-sql-proxy/v2.28.0/go.mod",
+          "sha256": "236fbfacc3384d75b468af5ab73d5effaf228c491e4162d7930626c1e2c0be28",
+          "retrieved_at": "2026-11-17T08:14:07.967000+00:00"
+        },
+        {
+          "file": "identity-evidence/cloud-sql-auth-proxy.info",
+          "url": "https://proxy.golang.org/github.com/!google!cloud!platform/cloud-sql-proxy/v2/@v/v2.28.0.info",
+          "sha256": "c2eabaca9981e3fa6d3bd8447f4a3998329bf73df29bf61bca235945eaae7a36",
+          "retrieved_at": "2026-11-17T08:14:07.966246+00:00"
+        }
+      ],
+      "oldest_evidence_at": "2026-11-17T08:14:07.966246+00:00"
+    },
+    {
+      "slug": "kotlin",
+      "purl": "pkg:maven/org.jetbrains.kotlin/kotlin-compiler",
+      "kind": "maven",
+      "version": "2.4.21",
+      "repository": "https://github.com/JetBrains/kotlin",
+      "evidence": [
+        {
+          "name": "kotlin.pom",
+          "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-compiler/2.4.21/kotlin-compiler-2.4.21.pom"
+        }
+      ],
+      "proofs": [
+        {
+          "file": "identity-evidence/kotlin.pom",
+          "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-compiler/2.4.21/kotlin-compiler-2.4.21.pom",
+          "sha256": "ecd152a8be61c15da6a0c99d3a97fc50d4ad502a97f2c517ba7f3b15e613ffff",
+          "retrieved_at": "2026-11-17T08:14:08.196638+00:00"
+        }
+      ],
+      "oldest_evidence_at": "2026-11-17T08:14:08.196638+00:00"
+    },
+    {
+      "slug": "apache-hop",
+      "purl": "pkg:maven/org.apache.hop/hop-core",
+      "kind": "maven",
+      "version": "2.20.0",
+      "publisher": "https://hop.apache.org",
+      "evidence": [
+        {
+          "name": "apache-hop.pom",
+          "url": "https://repo.maven.apache.org/maven2/org/apache/hop/hop-core/2.20.0/hop-core-2.20.0.pom"
+        },
+        {
+          "name": "hop-parent.pom",
+          "url": "https://repo.maven.apache.org/maven2/org/apache/hop/hop/2.20.0/hop-2.20.0.pom"
+        }
+      ],
+      "proofs": [
+        {
+          "file": "identity-evidence/apache-hop.pom",
+          "url": "https://repo.maven.apache.org/maven2/org/apache/hop/hop-core/2.20.0/hop-core-2.20.0.pom",
+          "sha256": "628ae0e363501367c9de0974c96cfc598248c9b64ece66104343855a0478358a",
+          "retrieved_at": "2026-11-17T08:14:07.965204+00:00"
+        },
+        {
+          "file": "identity-evidence/hop-parent.pom",
+          "url": "https://repo.maven.apache.org/maven2/org/apache/hop/hop/2.20.0/hop-2.20.0.pom",
+          "sha256": "1e13ba9214c9c568e2369dc74cde6fa1cbbb1920c04b9824a0728783b272c094",
+          "retrieved_at": "2026-11-17T08:14:08.108094+00:00"
+        }
+      ],
+      "oldest_evidence_at": "2026-11-17T08:14:07.965204+00:00"
+    },
+    {
+      "slug": "bitcoin-core",
+      "purl": "pkg:github/bitcoin/bitcoin",
+      "kind": "github",
+      "version": "v32.1",
+      "repository": "https://github.com/bitcoin/bitcoin",
+      "repository_file": "bitcoin-core-repository.json",
+      "ref_file": "bitcoin-core-tag.json",
+      "artifact_scope": "Declared repository release tag; binary, container, registry publication and contract eligibility are separate",
+      "policy_binding": {
+        "file": "bitcoin-core-policy.md",
+        "key": "github_releases"
+      },
+      "annotated_file": "bitcoin-core-annotated.json",
+      "additional_releases": [
+        {
+          "version": "v29.5",
+          "ref_file": "bitcoin-core-ended-tag.json",
+          "annotated_file": "bitcoin-core-ended-annotated.json"
+        }
+      ],
+      "evidence": [
+        {
+          "name": "bitcoin-core-repository.json",
+          "url": "https://api.github.com/repos/bitcoin/bitcoin"
+        },
+        {
+          "name": "bitcoin-core-tag.json",
+          "url": "https://api.github.com/repos/bitcoin/bitcoin/git/ref/tags/v32.1"
+        },
+        {
+          "name": "bitcoin-core-policy.md",
+          "url": "https://raw.githubusercontent.com/endoflife-date/endoflife.date/master/products/bitcoin-core.md"
+        },
+        {
+          "name": "bitcoin-core-annotated.json",
+          "url": "https://api.github.com/repos/bitcoin/bitcoin/git/tags/94f59fa45ea443882655625f4a647608274453e2"
+        },
+        {
+          "name": "bitcoin-core-ended-tag.json",
+          "url": "https://api.github.com/repos/bitcoin/bitcoin/git/ref/tags/v29.5"
+        },
+        {
+          "name": "bitcoin-core-ended-annotated.json",
+          "url": "https://api.github.com/repos/bitcoin/bitcoin/git/tags/3cf3b6a6adbdc6d45960cd119b48f239d03e017a"
+        }
+      ],
+      "proofs": [
+        {
+          "file": "identity-evidence/bitcoin-core-repository.json",
+          "url": "https://api.github.com/repos/bitcoin/bitcoin",
+          "sha256": "7c3fe6ea69643bb036949feba8a8ea5d84e3dd1c9925e5c1c95c1202d399a0f0",
+          "retrieved_at": "2026-11-17T08:21:18.132768+00:00"
+        },
+        {
+          "file": "identity-evidence/bitcoin-core-tag.json",
+          "url": "https://api.github.com/repos/bitcoin/bitcoin/git/ref/tags/v32.1",
+          "sha256": "010349e3638629fe1d92db9295c2fdb996dec9f40a5d2204064f27423b1748cf",
+          "retrieved_at": "2026-11-17T08:21:18.133283+00:00"
+        },
+        {
+          "file": "identity-evidence/bitcoin-core-policy.md",
+          "url": "https://raw.githubusercontent.com/endoflife-date/endoflife.date/master/products/bitcoin-core.md",
+          "sha256": "9b5f128e23cba6298375769e897f924480c85f441ee54bea36e29c7ec4670d98",
+          "retrieved_at": "2026-11-17T08:21:18.133026+00:00"
+        },
+        {
+          "file": "identity-evidence/bitcoin-core-annotated.json",
+          "url": "https://api.github.com/repos/bitcoin/bitcoin/git/tags/94f59fa45ea443882655625f4a647608274453e2",
+          "sha256": "abc6672f51c1fc2b7f6d78b45989656e1f9228919d77c1c99ba3bd894d409aef",
+          "retrieved_at": "2026-11-17T08:21:22.674359+00:00"
+        },
+        {
+          "file": "identity-evidence/bitcoin-core-ended-tag.json",
+          "url": "https://api.github.com/repos/bitcoin/bitcoin/git/ref/tags/v29.5",
+          "sha256": "b7b66c6a0016ad3cfffad0190f22d94084cc6b6f15216c2f43217f69ed1190df",
+          "retrieved_at": "2026-11-17T08:21:18.134234+00:00"
+        },
+        {
+          "file": "identity-evidence/bitcoin-core-ended-annotated.json",
+          "url": "https://api.github.com/repos/bitcoin/bitcoin/git/tags/3cf3b6a6adbdc6d45960cd119b48f239d03e017a",
+          "sha256": "21d8a5bc9276dde4fe55ba56df08104201cb5bbf80b6abc5c12ffd63f8814c8e",
+          "retrieved_at": "2026-11-17T08:21:22.674166+00:00"
+        }
+      ],
+      "oldest_evidence_at": "2026-11-17T08:21:18.132768+00:00"
+    },
+    {
+      "slug": "meilisearch",
+      "purl": "pkg:github/meilisearch/meilisearch",
+      "kind": "github",
+      "version": "v1.56.2",
+      "repository": "https://github.com/meilisearch/meilisearch",
+      "repository_file": "meilisearch-repository.json",
+      "ref_file": "meilisearch-tag.json",
+      "artifact_scope": "Declared repository release tag; binary, container, registry publication and contract eligibility are separate",
+      "additional_releases": [
+        {
+          "version": "v1.55.1",
+          "ref_file": "meilisearch-ended-tag.json"
+        }
+      ],
+      "evidence": [
+        {
+          "name": "meilisearch-repository.json",
+          "url": "https://api.github.com/repos/meilisearch/meilisearch"
+        },
+        {
+          "name": "meilisearch-tag.json",
+          "url": "https://api.github.com/repos/meilisearch/meilisearch/git/ref/tags/v1.56.2"
+        },
+        {
+          "name": "meilisearch-ended-tag.json",
+          "url": "https://api.github.com/repos/meilisearch/meilisearch/git/ref/tags/v1.55.1"
+        }
+      ],
+      "proofs": [
+        {
+          "file": "identity-evidence/meilisearch-repository.json",
+          "url": "https://api.github.com/repos/meilisearch/meilisearch",
+          "sha256": "66fff0981378b0d9525b6fc123895decf2f70aa328bfae66cf62ce6fb96f37f5",
+          "retrieved_at": "2026-11-17T08:21:18.524398+00:00"
+        },
+        {
+          "file": "identity-evidence/meilisearch-tag.json",
+          "url": "https://api.github.com/repos/meilisearch/meilisearch/git/ref/tags/v1.56.2",
+          "sha256": "1e019687190607df84199ff95aa2e62b8d25de43d2b1ec00d0c71d7186681b6f",
+          "retrieved_at": "2026-11-17T08:21:18.828941+00:00"
+        },
+        {
+          "file": "identity-evidence/meilisearch-ended-tag.json",
+          "url": "https://api.github.com/repos/meilisearch/meilisearch/git/ref/tags/v1.55.1",
+          "sha256": "f53a04837af118ec16701b6b7c7f32f23baaa2fc6b70a51f0d0016e7297bd4ff",
+          "retrieved_at": "2026-11-17T08:21:19.065718+00:00"
+        }
+      ],
+      "oldest_evidence_at": "2026-11-17T08:21:18.524398+00:00"
+    },
+    {
+      "slug": "notepad-plus-plus",
+      "purl": "pkg:github/notepad-plus-plus/notepad-plus-plus",
+      "kind": "github",
+      "version": "v8.9.9.1",
+      "repository": "https://github.com/notepad-plus-plus/notepad-plus-plus",
+      "repository_file": "notepad-plus-plus-repository.json",
+      "ref_file": "notepad-plus-plus-tag.json",
+      "artifact_scope": "Declared repository release tag; binary, container, registry publication and contract eligibility are separate",
+      "policy_binding": {
+        "file": "notepad-plus-plus-policy.md",
+        "key": "git"
+      },
+      "additional_releases": [
+        {
+          "version": "v8.8.9",
+          "ref_file": "notepad-plus-plus-ended-tag.json"
+        }
+      ],
+      "evidence": [
+        {
+          "name": "notepad-plus-plus-repository.json",
+          "url": "https://api.github.com/repos/notepad-plus-plus/notepad-plus-plus"
+        },
+        {
+          "name": "notepad-plus-plus-tag.json",
+          "url": "https://api.github.com/repos/notepad-plus-plus/notepad-plus-plus/git/ref/tags/v8.9.9.1"
+        },
+        {
+          "name": "notepad-plus-plus-policy.md",
+          "url": "https://raw.githubusercontent.com/endoflife-date/endoflife.date/master/products/notepad-plus-plus.md"
+        },
+        {
+          "name": "notepad-plus-plus-ended-tag.json",
+          "url": "https://api.github.com/repos/notepad-plus-plus/notepad-plus-plus/git/ref/tags/v8.8.9"
+        }
+      ],
+      "proofs": [
+        {
+          "file": "identity-evidence/notepad-plus-plus-repository.json",
+          "url": "https://api.github.com/repos/notepad-plus-plus/notepad-plus-plus",
+          "sha256": "406969f4ccc44a3af31c9689a57828a67560aac684cef199143db0d054fe405f",
+          "retrieved_at": "2026-11-17T08:21:19.089118+00:00"
+        },
+        {
+          "file": "identity-evidence/notepad-plus-plus-tag.json",
+          "url": "https://api.github.com/repos/notepad-plus-plus/notepad-plus-plus/git/ref/tags/v8.9.9.1",
+          "sha256": "2698c0e6b04cbb92627e3e4d0d14faf8239778dfadf68cf48b00a00089a80617",
+          "retrieved_at": "2026-11-17T08:21:19.480866+00:00"
+        },
+        {
+          "file": "identity-evidence/notepad-plus-plus-policy.md",
+          "url": "https://raw.githubusercontent.com/endoflife-date/endoflife.date/master/products/notepad-plus-plus.md",
+          "sha256": "4015a3642f0177a856715f975972dc959f3e84e3c6f3874d17dd8393d5460343",
+          "retrieved_at": "2026-11-17T08:21:19.357475+00:00"
+        },
+        {
+          "file": "identity-evidence/notepad-plus-plus-ended-tag.json",
+          "url": "https://api.github.com/repos/notepad-plus-plus/notepad-plus-plus/git/ref/tags/v8.8.9",
+          "sha256": "a44b982fa13f97a91daf6f46483272f7443d40aad2926c4598075fb925c4c1e5",
+          "retrieved_at": "2026-11-17T08:21:19.518619+00:00"
+        }
+      ],
+      "oldest_evidence_at": "2026-11-17T08:21:19.089118+00:00"
+    },
+    {
+      "slug": "weakforced",
+      "purl": "pkg:github/powerdns/weakforced",
+      "kind": "github",
+      "version": "v3.2.0",
+      "repository": "https://github.com/PowerDNS/weakforced",
+      "repository_file": "weakforced-repository.json",
+      "ref_file": "weakforced-tag.json",
+      "artifact_scope": "Declared repository release tag; binary, container, registry publication and contract eligibility are separate",
+      "annotated_file": "weakforced-annotated.json",
+      "additional_releases": [
+        {
+          "version": "v3.0.1",
+          "ref_file": "weakforced-ended-tag.json",
+          "annotated_file": "weakforced-ended-annotated.json"
+        }
+      ],
+      "evidence": [
+        {
+          "name": "weakforced-repository.json",
+          "url": "https://api.github.com/repos/PowerDNS/weakforced"
+        },
+        {
+          "name": "weakforced-tag.json",
+          "url": "https://api.github.com/repos/PowerDNS/weakforced/git/ref/tags/v3.2.0"
+        },
+        {
+          "name": "weakforced-annotated.json",
+          "url": "https://api.github.com/repos/PowerDNS/weakforced/git/tags/4ba7d83e6614d05e09f57b0327be301117e1452a"
+        },
+        {
+          "name": "weakforced-ended-tag.json",
+          "url": "https://api.github.com/repos/PowerDNS/weakforced/git/ref/tags/v3.0.1"
+        },
+        {
+          "name": "weakforced-ended-annotated.json",
+          "url": "https://api.github.com/repos/PowerDNS/weakforced/git/tags/5c2881213c509adfd9cf944ae165f226ab673814"
+        }
+      ],
+      "proofs": [
+        {
+          "file": "identity-evidence/weakforced-repository.json",
+          "url": "https://api.github.com/repos/PowerDNS/weakforced",
+          "sha256": "5a500436085495fe8c3dd942e04669f48f125b15e583381416153e41c7bd5f2a",
+          "retrieved_at": "2026-11-17T08:21:19.748406+00:00"
+        },
+        {
+          "file": "identity-evidence/weakforced-tag.json",
+          "url": "https://api.github.com/repos/PowerDNS/weakforced/git/ref/tags/v3.2.0",
+          "sha256": "35b5f7d39175ffc039456a14af32a6053e29c636fb394ebfb57e71486c77b146",
+          "retrieved_at": "2026-11-17T08:21:19.979995+00:00"
+        },
+        {
+          "file": "identity-evidence/weakforced-annotated.json",
+          "url": "https://api.github.com/repos/PowerDNS/weakforced/git/tags/4ba7d83e6614d05e09f57b0327be301117e1452a",
+          "sha256": "47c67cd36acd051a75d9c7e2444d3eec371a4933ad86ae9cccca8f350fba6761",
+          "retrieved_at": "2026-11-17T08:21:22.675450+00:00"
+        },
+        {
+          "file": "identity-evidence/weakforced-ended-tag.json",
+          "url": "https://api.github.com/repos/PowerDNS/weakforced/git/ref/tags/v3.0.1",
+          "sha256": "ae85b7baaff3f0f0d7a8e58309869bdc878260c25b6f5ab0248fdcad86dcc291",
+          "retrieved_at": "2026-11-17T08:21:20.081446+00:00"
+        },
+        {
+          "file": "identity-evidence/weakforced-ended-annotated.json",
+          "url": "https://api.github.com/repos/PowerDNS/weakforced/git/tags/5c2881213c509adfd9cf944ae165f226ab673814",
+          "sha256": "db166722d1b6b72de9bea49edfb32309a2d431a84a0dd79bf53ec07a0d2dd75a",
+          "retrieved_at": "2026-11-17T08:21:22.675893+00:00"
+        }
+      ],
+      "oldest_evidence_at": "2026-11-17T08:21:19.748406+00:00"
+    },
+    {
+      "slug": "chef-supermarket",
+      "purl": "pkg:github/chef/supermarket",
+      "kind": "github",
+      "version": "5.3.7",
+      "repository": "https://github.com/chef/supermarket",
+      "repository_file": "chef-supermarket-repository.json",
+      "ref_file": "chef-supermarket-tag.json",
+      "artifact_scope": "Declared repository release tag; binary, container, registry publication and contract eligibility are separate",
+      "policy_binding": {
+        "file": "chef-supermarket-policy.md",
+        "key": "repository"
+      },
+      "annotated_file": "chef-supermarket-annotated.json",
+      "additional_releases": [
+        {
+          "version": "4.2.89",
+          "ref_file": "chef-supermarket-ended-tag.json",
+          "annotated_file": "chef-supermarket-ended-annotated.json"
+        }
+      ],
+      "evidence": [
+        {
+          "name": "chef-supermarket-repository.json",
+          "url": "https://api.github.com/repos/chef/supermarket"
+        },
+        {
+          "name": "chef-supermarket-tag.json",
+          "url": "https://api.github.com/repos/chef/supermarket/git/ref/tags/5.3.7"
+        },
+        {
+          "name": "chef-supermarket-policy.md",
+          "url": "https://raw.githubusercontent.com/endoflife-date/endoflife.date/master/products/chef-supermarket.md"
+        },
+        {
+          "name": "chef-supermarket-annotated.json",
+          "url": "https://api.github.com/repos/chef/supermarket/git/tags/425e0c06acd9e5367466ff6cec91e4ff3dff9eaa"
+        },
+        {
+          "name": "chef-supermarket-ended-tag.json",
+          "url": "https://api.github.com/repos/chef/supermarket/git/ref/tags/4.2.89"
+        },
+        {
+          "name": "chef-supermarket-ended-annotated.json",
+          "url": "https://api.github.com/repos/chef/supermarket/git/tags/2cf44a596f6886e3eb6dcb964e31b4f78014f580"
+        }
+      ],
+      "proofs": [
+        {
+          "file": "identity-evidence/chef-supermarket-repository.json",
+          "url": "https://api.github.com/repos/chef/supermarket",
+          "sha256": "d21cf7165a6812a10924c947c24187c2f9bb31bb1bbdaafd230cac26a28d8e37",
+          "retrieved_at": "2026-11-17T08:21:20.232084+00:00"
+        },
+        {
+          "file": "identity-evidence/chef-supermarket-tag.json",
+          "url": "https://api.github.com/repos/chef/supermarket/git/ref/tags/5.3.7",
+          "sha256": "11f662ebec299ce175d23c62369418f40e4a5dd810547b8b431b6b9ab8e2c44a",
+          "retrieved_at": "2026-11-17T08:21:20.552710+00:00"
+        },
+        {
+          "file": "identity-evidence/chef-supermarket-policy.md",
+          "url": "https://raw.githubusercontent.com/endoflife-date/endoflife.date/master/products/chef-supermarket.md",
+          "sha256": "bafbba86d937dd4e77e34f2e54595f89df008fb8e6ef35cf13b4299b8e09ea35",
+          "retrieved_at": "2026-11-17T08:21:20.324084+00:00"
+        },
+        {
+          "file": "identity-evidence/chef-supermarket-annotated.json",
+          "url": "https://api.github.com/repos/chef/supermarket/git/tags/425e0c06acd9e5367466ff6cec91e4ff3dff9eaa",
+          "sha256": "18a275cac0dc314a39d6bb5f878b27c21f63f7383c1bbd9fcf24351277bcfddd",
+          "retrieved_at": "2026-11-17T08:21:22.956337+00:00"
+        },
+        {
+          "file": "identity-evidence/chef-supermarket-ended-tag.json",
+          "url": "https://api.github.com/repos/chef/supermarket/git/ref/tags/4.2.89",
+          "sha256": "61ff5ec55749c739d00697cbad031a35418d9b9770f096ed73122f69922cdf36",
+          "retrieved_at": "2026-11-17T08:21:20.565403+00:00"
+        },
+        {
+          "file": "identity-evidence/chef-supermarket-ended-annotated.json",
+          "url": "https://api.github.com/repos/chef/supermarket/git/tags/2cf44a596f6886e3eb6dcb964e31b4f78014f580",
+          "sha256": "2657d33b318c5096ef12338ba3525ec113b80e3b66b5eea6a7803334719ef1e8",
+          "retrieved_at": "2026-11-17T08:21:23.041168+00:00"
+        }
+      ],
+      "oldest_evidence_at": "2026-11-17T08:21:20.232084+00:00"
+    },
+    {
+      "slug": "chef-workstation",
+      "purl": "pkg:github/chef/chef-workstation",
+      "kind": "github",
+      "version": "25.14.2",
+      "repository": "https://github.com/chef/chef-workstation",
+      "repository_file": "chef-workstation-repository.json",
+      "ref_file": "chef-workstation-tag.json",
+      "artifact_scope": "Declared repository release tag; binary, container, registry publication and contract eligibility are separate",
+      "policy_binding": {
+        "file": "chef-workstation-policy.md",
+        "key": "repository"
+      },
+      "annotated_file": "chef-workstation-annotated.json",
+      "additional_releases": [
+        {
+          "version": "24.12.1073",
+          "ref_file": "chef-workstation-ended-tag.json"
+        }
+      ],
+      "evidence": [
+        {
+          "name": "chef-workstation-repository.json",
+          "url": "https://api.github.com/repos/chef/chef-workstation"
+        },
+        {
+          "name": "chef-workstation-tag.json",
+          "url": "https://api.github.com/repos/chef/chef-workstation/git/ref/tags/25.14.2"
+        },
+        {
+          "name": "chef-workstation-policy.md",
+          "url": "https://raw.githubusercontent.com/endoflife-date/endoflife.date/master/products/chef-workstation.md"
+        },
+        {
+          "name": "chef-workstation-annotated.json",
+          "url": "https://api.github.com/repos/chef/chef-workstation/git/tags/6a3051d12e4a1567b4474115b05acf0713983ced"
+        },
+        {
+          "name": "chef-workstation-ended-tag.json",
+          "url": "https://api.github.com/repos/chef/chef-workstation/git/ref/tags/24.12.1073"
+        }
+      ],
+      "proofs": [
+        {
+          "file": "identity-evidence/chef-workstation-repository.json",
+          "url": "https://api.github.com/repos/chef/chef-workstation",
+          "sha256": "1abe320a12d7b034aa22d0b1d5f6d98d79454f48adcee59a2887babf0609c029",
+          "retrieved_at": "2026-11-17T08:21:20.595450+00:00"
+        },
+        {
+          "file": "identity-evidence/chef-workstation-tag.json",
+          "url": "https://api.github.com/repos/chef/chef-workstation/git/ref/tags/25.14.2",
+          "sha256": "5b15580685ed81c75bf74377b2cbf622b8c8fbde4854c773b93a25d14f61a395",
+          "retrieved_at": "2026-11-17T08:21:20.849086+00:00"
+        },
+        {
+          "file": "identity-evidence/chef-workstation-policy.md",
+          "url": "https://raw.githubusercontent.com/endoflife-date/endoflife.date/master/products/chef-workstation.md",
+          "sha256": "a4875e58e6f8f6c4fa52f290c2fe71467c9dd998b96cdb0d3157934c148509b3",
+          "retrieved_at": "2026-11-17T08:21:20.848916+00:00"
+        },
+        {
+          "file": "identity-evidence/chef-workstation-annotated.json",
+          "url": "https://api.github.com/repos/chef/chef-workstation/git/tags/6a3051d12e4a1567b4474115b05acf0713983ced",
+          "sha256": "93784efc8b0b105d80fd5e344a05b8a34589b2a2f3e58533519807c739ca3634",
+          "retrieved_at": "2026-11-17T08:21:23.320601+00:00"
+        },
+        {
+          "file": "identity-evidence/chef-workstation-ended-tag.json",
+          "url": "https://api.github.com/repos/chef/chef-workstation/git/ref/tags/24.12.1073",
+          "sha256": "63fc1095759da30c7ff2dadc47e377a4cbd567ed845c260c982b38070cf7acaa",
+          "retrieved_at": "2026-11-17T08:21:21.036275+00:00"
+        }
+      ],
+      "oldest_evidence_at": "2026-11-17T08:21:20.595450+00:00"
+    },
+    {
+      "slug": "dbt-core",
+      "purl": "pkg:github/dbt-labs/dbt",
+      "kind": "github",
+      "version": "v2.0.11",
+      "repository": "https://github.com/dbt-labs/dbt",
+      "repository_file": "dbt-core-repository.json",
+      "ref_file": "dbt-core-tag.json",
+      "artifact_scope": "Declared repository release tag; binary, container, registry publication and contract eligibility are separate",
+      "annotated_file": "dbt-core-annotated.json",
+      "additional_releases": [
+        {
+          "version": "v1.10.23",
+          "ref_file": "dbt-core-ended-tag.json"
+        }
+      ],
+      "repository_alias_files": [
+        "dbt-core-old-repository.json"
+      ],
+      "evidence": [
+        {
+          "name": "dbt-core-repository.json",
+          "url": "https://api.github.com/repos/dbt-labs/dbt"
+        },
+        {
+          "name": "dbt-core-tag.json",
+          "url": "https://api.github.com/repos/dbt-labs/dbt/git/ref/tags/v2.0.11"
+        },
+        {
+          "name": "dbt-core-annotated.json",
+          "url": "https://api.github.com/repos/dbt-labs/dbt/git/tags/9e3fd768721d49dbfd89ad4b332ecea88ba5ea85"
+        },
+        {
+          "name": "dbt-core-ended-tag.json",
+          "url": "https://api.github.com/repos/dbt-labs/dbt/git/ref/tags/v1.10.23"
+        },
+        {
+          "name": "dbt-core-old-repository.json",
+          "url": "https://api.github.com/repos/dbt-labs/dbt-core"
+        },
+        {
+          "name": "dbt-core-readme-v2.md",
+          "url": "https://raw.githubusercontent.com/dbt-labs/dbt/v2.0.11/README.md"
+        },
+        {
+          "name": "dbt-core-pyproject-v2.toml",
+          "url": "https://raw.githubusercontent.com/dbt-labs/dbt/v2.0.11/pyproject.toml"
+        }
+      ],
+      "proofs": [
+        {
+          "file": "identity-evidence/dbt-core-repository.json",
+          "url": "https://api.github.com/repos/dbt-labs/dbt",
+          "sha256": "3a6de0d4841b24d39dc7abba8ea30b5d3fc1dd180bfc4f0e0dc31902d230f6ae",
+          "retrieved_at": "2026-11-17T08:21:21.208982+00:00"
+        },
+        {
+          "file": "identity-evidence/dbt-core-tag.json",
+          "url": "https://api.github.com/repos/dbt-labs/dbt/git/ref/tags/v2.0.11",
+          "sha256": "f638e6040838acf4bd492f309c9aeafdaa9f7c053cc87da9710169fcb7405c83",
+          "retrieved_at": "2026-11-17T08:21:21.490274+00:00"
+        },
+        {
+          "file": "identity-evidence/dbt-core-annotated.json",
+          "url": "https://api.github.com/repos/dbt-labs/dbt/git/tags/9e3fd768721d49dbfd89ad4b332ecea88ba5ea85",
+          "sha256": "fe71dac6309a3f6d86f774daed3aae26ea3e73dc2bb5bdf0cdffd7dc18c9027d",
+          "retrieved_at": "2026-11-17T08:21:23.370459+00:00"
+        },
+        {
+          "file": "identity-evidence/dbt-core-ended-tag.json",
+          "url": "https://api.github.com/repos/dbt-labs/dbt/git/ref/tags/v1.10.23",
+          "sha256": "03d8a4815cd947302d364366001d7fdd250ad59e4b3c48aff79d143526ff5bea",
+          "retrieved_at": "2026-11-17T08:21:21.618948+00:00"
+        },
+        {
+          "file": "identity-evidence/dbt-core-old-repository.json",
+          "url": "https://api.github.com/repos/dbt-labs/dbt-core",
+          "sha256": "3a6de0d4841b24d39dc7abba8ea30b5d3fc1dd180bfc4f0e0dc31902d230f6ae",
+          "retrieved_at": "2026-11-17T08:23:22.945417+00:00"
+        },
+        {
+          "file": "identity-evidence/dbt-core-readme-v2.md",
+          "url": "https://raw.githubusercontent.com/dbt-labs/dbt/v2.0.11/README.md",
+          "sha256": "a003fe448ca06aebb748467227d2dc8b8be263173c6c070400efb95dfb9cb618",
+          "retrieved_at": "2026-11-17T08:23:22.944868+00:00"
+        },
+        {
+          "file": "identity-evidence/dbt-core-pyproject-v2.toml",
+          "url": "https://raw.githubusercontent.com/dbt-labs/dbt/v2.0.11/pyproject.toml",
+          "sha256": "1aaf0a5db85224692bd1f3f8e672d66a56c6982fca9d1b4bc27242fab85f1a1f",
+          "retrieved_at": "2026-11-17T08:23:22.945175+00:00"
+        }
+      ],
+      "oldest_evidence_at": "2026-11-17T08:21:21.208982+00:00"
+    }
+  ],
+  "blocked_reasons": {
+    "image tag/digest-to-software-version and maintenance contract not established": 3,
+    "downstream support requires distro release, revision and source-package policy": 145,
+    "malformed or ambiguous historical PURL": 3,
+    "ZIO historical lifecycle exactly duplicates PowerShell; no independent ZIO support date": 1,
+    "misspelled JDBC artifact; correct package already has current mapping": 1,
+    "application skeleton; resolve the installed laravel/framework dependency": 1,
+    "legacy runtime package publication is unverified; do not transfer related package policy": 1,
+    "mirror provider EOL dates lack an authoritative policy; registry verifies releases only": 1
+  },
+  "backlog": {
+    "identity_without_lifecycle": 83674,
+    "linked_to_official_vendor_resource": 978,
+    "linked_to_current_project": 1049,
+    "historical_lifecycle_needs_identity_or_source": 799,
+    "historical_unmapped_identity": 4319,
+    "withheld_requires_context_or_policy": 4
+  },
+  "advisory_feeds": {
+    "PyPI": {
+      "feed_records": 26952,
+      "matched_records": 9469
+    },
+    "npm": {
+      "feed_records": 232593,
+      "matched_records": 2740
+    },
+    "Maven": {
+      "feed_records": 7257,
+      "matched_records": 2255
+    },
+    "Go": {
+      "feed_records": 9958,
+      "matched_records": 2770
+    },
+    "crates.io": {
+      "feed_records": 3148,
+      "matched_records": 1273
+    },
+    "NuGet": {
+      "feed_records": 2014,
+      "matched_records": 593
+    },
+    "RubyGems": {
+      "feed_records": 5533,
+      "matched_records": 411
+    },
+    "Packagist": {
+      "feed_records": 7456,
+      "matched_records": 717
+    }
+  },
+  "ubuntu_oval_counts": {
+    "jammy": 40763,
+    "noble": 37332
+  },
+  "registry_parse_errors": [],
+  "dotnet_vendor_date_differences": [],
+  "resources": {
+    "total": 676,
+    "retrieved": 663,
+    "failed": 13,
+    "failed_with_publisher_alternative": 5
+  },
+  "database_sha256": "9fc4c17384fbf4d3ce6769b2c36111d0f4a6011a5b70c6844cca145c1c57412e",
+  "source_product_ids": {
+    "adonisjs": 2147442910,
+    "akeneo-pim": 2147442911,
+    "alibaba-ack": 2147442912,
+    "alibaba-dragonwell": 2147442913,
+    "almalinux": 2147442914,
+    "alpine-linux": 2147442915,
+    "amazon-aurora-mysql": 2147442916,
+    "amazon-aurora-postgresql": 2147442917,
+    "amazon-cdk": 2147442918,
+    "amazon-corretto": 2147442919,
+    "amazon-documentdb": 2147442920,
+    "amazon-eks": 2147442921,
+    "amazon-elasticache-redis": 2147442922,
+    "amazon-elasticsearch": 2147442923,
+    "amazon-glue": 2147442924,
+    "amazon-linux": 2147442925,
+    "amazon-mq-activemq": 2147442926,
+    "amazon-mq-rabbitmq": 2147442927,
+    "amazon-msk": 2147442928,
+    "amazon-neptune": 2147442929,
+    "amazon-opensearch": 2147442930,
+    "amazon-rds-mariadb": 2147442931,
+    "amazon-rds-mysql": 2147442932,
+    "amazon-rds-postgresql": 2147442933,
+    "android": 2147442934,
+    "angular": 2147442935,
+    "angularjs": 2147442936,
+    "ansible-core": 2147442937,
+    "ansible": 2147442938,
+    "claude": 2147442939,
+    "antix": 2147442940,
+    "apache-activemq": 2147442941,
+    "apache-airflow": 2147442942,
+    "ant": 2147442943,
+    "apache-apisix": 2147442944,
+    "apache-artemis": 2147442945,
+    "apache-camel": 2147442946,
+    "apache-cassandra": 2147442947,
+    "apache-celeborn": 2147442948,
+    "apache-couchdb": 2147442949,
+    "apache-flink": 2147442950,
+    "apache-groovy": 2147442951,
+    "apache-hadoop": 2147442952,
+    "apache-hop": 2147442953,
+    "apache-http-server": 2147442954,
+    "apache-kafka": 2147442955,
+    "apache-lucene": 2147442956,
+    "apache-maven": 2147442957,
+    "apache-nifi": 2147442958,
+    "apache-pulsar": 2147442959,
+    "apache-spark": 2147442960,
+    "apache-struts": 2147442961,
+    "apache-subversion": 2147442962,
+    "api-platform": 2147442963,
+    "tvos": 2147442964,
+    "apple-watch": 2147442965,
+    "arangodb": 2147442966,
+    "argo-cd": 2147442967,
+    "argo-workflows": 2147442968,
+    "artifactory": 2147442969,
+    "authentik": 2147442970,
+    "aws-lambda": 2147442971,
+    "azul-zulu": 2147442972,
+    "azure-database-for-mysql": 2147442973,
+    "azure-database-for-postgresql": 2147442974,
+    "azure-devops-server": 2147442975,
+    "azure-kubernetes-service": 2147442976,
+    "backdrop": 2147442977,
+    "bamboo": 2147442978,
+    "bazel": 2147442979,
+    "beats": 2147442980,
+    "behat": 2147442981,
+    "bellsoft-liberica": 2147442982,
+    "big-ip": 2147442983,
+    "bigbluebutton": 2147442984,
+    "bind-9": 2147442985,
+    "bitbucket": 2147442986,
+    "bitcoin-core": 2147442987,
+    "blender": 2147442988,
+    "bootstrap": 2147442989,
+    "boundary": 2147442990,
+    "bun": 2147442991,
+    "cachet": 2147442992,
+    "caddy": 2147442993,
+    "cakephp": 2147442994,
+    "calico": 2147442995,
+    "centos-stream": 2147442996,
+    "centos": 2147442997,
+    "centreon": 2147442998,
+    "ceph": 2147442999,
+    "cert-manager": 2147443000,
+    "cfengine": 2147443001,
+    "checkmk": 2147443002,
+    "chef-infra-client": 2147443003,
+    "chef-infra-server": 2147443004,
+    "chef-inspec": 2147443005,
+    "chef-supermarket": 2147443006,
+    "chef-workstation": 2147443007,
+    "chrome": 2147443008,
+    "chromecast": 2147443009,
+    "cilium": 2147443010,
+    "cisco-ios-xe": 2147443011,
+    "citrix-vad": 2147443012,
+    "ckeditor": 2147443013,
+    "clamav": 2147443014,
+    "clear-linux": 2147443015,
+    "clickhouse": 2147443016,
+    "cloud-sql-auth-proxy": 2147443017,
+    "cnspec": 2147443018,
+    "cockroachdb": 2147443019,
+    "coder": 2147443020,
+    "coldfusion": 2147443021,
+    "commvault": 2147443022,
+    "composer": 2147443023,
+    "concrete-cms": 2147443024,
+    "confluence": 2147443025,
+    "consul": 2147443026,
+    "containerd": 2147443027,
+    "contao": 2147443028,
+    "contour": 2147443029,
+    "controlm": 2147443030,
+    "cos": 2147443031,
+    "couchbase-server": 2147443032,
+    "craft-cms": 2147443033,
+    "dapr": 2147443034,
+    "dbt-core": 2147443035,
+    "dce": 2147443036,
+    "debian": 2147443037,
+    "deno": 2147443038,
+    "dependency-track": 2147443039,
+    "devuan": 2147443040,
+    "discourse": 2147443041,
+    "django": 2147443042,
+    "docker-engine": 2147443043,
+    "dotnet": 2147443044,
+    "dotnetfx": 2147443045,
+    "dovecot": 2147443046,
+    "dropwizard": 2147443047,
+    "drupal": 2147443048,
+    "drush": 2147443049,
+    "duckdb": 2147443050,
+    "eclipse-jetty": 2147443051,
+    "eclipse-temurin": 2147443052,
+    "elasticsearch": 2147443053,
+    "electron": 2147443054,
+    "elixir": 2147443055,
+    "emberjs": 2147443056,
+    "envoy": 2147443057,
+    "erlang": 2147443058,
+    "eslint": 2147443059,
+    "etcd": 2147443060,
+    "eurolinux": 2147443061,
+    "exim": 2147443062,
+    "express": 2147443063,
+    "external-dns": 2147443064,
+    "fairphone": 2147443065,
+    "fedora": 2147443066,
+    "ffmpeg": 2147443067,
+    "filemaker": 2147443068,
+    "firefox": 2147443069,
+    "fluent-bit": 2147443070,
+    "flux": 2147443071,
+    "font-awesome": 2147443072,
+    "foreman": 2147443073,
+    "forgejo": 2147443074,
+    "fortios": 2147443075,
+    "foundationdb": 2147443076,
+    "freebsd": 2147443077,
+    "freedesktop-sdk": 2147443078,
+    "gatekeeper": 2147443079,
+    "geoserver": 2147443080,
+    "gerrit": 2147443081,
+    "ghc": 2147443082,
+    "git": 2147443083,
+    "github-actions-runner-images": 2147443084,
+    "gitlab-runner": 2147443085,
+    "gitlab": 2147443086,
+    "gleam": 2147443087,
+    "go": 2147443088,
+    "goaccess": 2147443089,
+    "godot": 2147443090,
+    "google-kubernetes-engine": 2147443091,
+    "google-nexus": 2147443092,
+    "gorilla": 2147443093,
+    "graalvm-ce": 2147443094,
+    "gradle": 2147443095,
+    "grafana-loki": 2147443096,
+    "grafana": 2147443097,
+    "grails": 2147443098,
+    "graylog": 2147443099,
+    "greenlight": 2147443100,
+    "grumphp": 2147443101,
+    "grunt": 2147443102,
+    "gstreamer": 2147443103,
+    "guzzle": 2147443104,
+    "haproxy-ingress": 2147443105,
+    "haproxy": 2147443106,
+    "harbor": 2147443107,
+    "hashicorp-packer": 2147443108,
+    "hashicorp-vault": 2147443109,
+    "hbase": 2147443110,
+    "heroku-postgres": 2147443111,
+    "hibernate-orm": 2147443112,
+    "ibm-aix": 2147443113,
+    "ibm-db2": 2147443114,
+    "ibm-i": 2147443115,
+    "ibm-mq": 2147443116,
+    "ibm-semeru-runtime": 2147443117,
+    "icinga-web": 2147443118,
+    "icinga": 2147443119,
+    "idl": 2147443120,
+    "influxdb": 2147443121,
+    "intel-processors": 2147443122,
+    "internet-explorer": 2147443123,
+    "ionic": 2147443124,
+    "ios": 2147443125,
+    "ipad": 2147443126,
+    "ipados": 2147443127,
+    "iphone": 2147443128,
+    "isc-dhcp": 2147443129,
+    "istio": 2147443130,
+    "jaeger": 2147443131,
+    "jekyll": 2147443132,
+    "jenkins": 2147443133,
+    "jfrog-xray": 2147443134,
+    "jhipster": 2147443135,
+    "jira-service-management": 2147443136,
+    "jira-software": 2147443137,
+    "joomla": 2147443138,
+    "jquery-ui": 2147443139,
+    "jquery": 2147443140,
+    "jreleaser": 2147443141,
+    "jruby": 2147443142,
+    "julia": 2147443143,
+    "karpenter": 2147443144,
+    "kde-plasma": 2147443145,
+    "keda": 2147443146,
+    "keycloak": 2147443147,
+    "kiali": 2147443148,
+    "kibana": 2147443149,
+    "kindle": 2147443150,
+    "kirby": 2147443151,
+    "knative": 2147443152,
+    "kong-gateway": 2147443153,
+    "kotlin": 2147443154,
+    "kubernetes-csi-node-driver-registrar": 2147443155,
+    "kubernetes-node-feature-discovery": 2147443156,
+    "kubernetes": 2147443157,
+    "kuma": 2147443158,
+    "kyverno": 2147443159,
+    "laravel": 2147443160,
+    "ldap-account-manager": 2147443161,
+    "libreoffice": 2147443162,
+    "lineageos": 2147443163,
+    "linux": 2147443164,
+    "linuxmint": 2147443165,
+    "liquibase-secure": 2147443166,
+    "liquibase": 2147443167,
+    "livewire": 2147443168,
+    "log4j": 2147443169,
+    "logstash": 2147443170,
+    "longhorn": 2147443171,
+    "looker": 2147443172,
+    "lua": 2147443173,
+    "macos": 2147443174,
+    "mageia": 2147443175,
+    "magento": 2147443176,
+    "mandrel": 2147443177,
+    "mariadb": 2147443178,
+    "mastodon": 2147443179,
+    "matomo": 2147443180,
+    "mattermost": 2147443181,
+    "mautic": 2147443182,
+    "mediawiki": 2147443183,
+    "meilisearch": 2147443184,
+    "memcached": 2147443185,
+    "metabase": 2147443186,
+    "metallb": 2147443187,
+    "micronaut": 2147443188,
+    "microsoft-build-of-openjdk": 2147443189,
+    "mongodb": 2147443190,
+    "moodle": 2147443191,
+    "motorola-mobility": 2147443192,
+    "msexchange": 2147443193,
+    "mssqlserver": 2147443194,
+    "mulesoft-runtime": 2147443195,
+    "mxlinux": 2147443196,
+    "mysql": 2147443197,
+    "neo4j": 2147443198,
+    "neos": 2147443199,
+    "nestjs": 2147443200,
+    "netapp-ontap": 2147443201,
+    "netbackup-appliance-os": 2147443202,
+    "netbsd": 2147443203,
+    "nextcloud": 2147443204,
+    "nextjs": 2147443205,
+    "nexus": 2147443206,
+    "nginx": 2147443207,
+    "nix": 2147443208,
+    "nixos": 2147443209,
+    "nodejs": 2147443210,
+    "nokia": 2147443211,
+    "nomad": 2147443212,
+    "notepad-plus-plus": 2147443213,
+    "numpy": 2147443214,
+    "nura": 2147443215,
+    "nutanix-aos": 2147443216,
+    "nutanix-files": 2147443217,
+    "nutanix-prism": 2147443218,
+    "nuxt": 2147443219,
+    "nvidia": 2147443220,
+    "nvidia-gpu": 2147443221,
+    "nvm": 2147443222,
+    "office": 2147443223,
+    "horizon": 2147443224,
+    "oneplus": 2147443225,
+    "oniguruma": 2147443226,
+    "openai-api-models": 2147443227,
+    "openbao": 2147443228,
+    "openbsd": 2147443229,
+    "openjdk-builds-from-oracle": 2147443230,
+    "opensearch": 2147443231,
+    "openssl": 2147443232,
+    "opensuse": 2147443233,
+    "opentofu": 2147443234,
+    "openvpn": 2147443235,
+    "openwrt": 2147443236,
+    "openzfs": 2147443237,
+    "opnsense": 2147443238,
+    "oracle-apex": 2147443239,
+    "oracle-database": 2147443240,
+    "oracle-graalvm": 2147443241,
+    "oracle-jdk": 2147443242,
+    "oracle-linux": 2147443243,
+    "oracle-solaris": 2147443244,
+    "otobo": 2147443245,
+    "ovirt": 2147443246,
+    "cortex-xdr": 2147443247,
+    "pangp": 2147443248,
+    "panos": 2147443249,
+    "pci-dss": 2147443250,
+    "perl": 2147443251,
+    "pgadmin": 2147443252,
+    "phoenix-framework": 2147443253,
+    "php": 2147443254,
+    "phpbb": 2147443255,
+    "phpmyadmin": 2147443256,
+    "pigeonhole": 2147443257,
+    "pixel-watch": 2147443258,
+    "pixel": 2147443259,
+    "plesk": 2147443260,
+    "plone": 2147443261,
+    "pnpm": 2147443262,
+    "podman": 2147443263,
+    "pop-os": 2147443264,
+    "postfix": 2147443265,
+    "postgresql": 2147443266,
+    "postmarketos": 2147443267,
+    "powershell": 2147443268,
+    "privatebin": 2147443269,
+    "proftpd": 2147443270,
+    "prometheus": 2147443271,
+    "protractor": 2147443272,
+    "proxmox-backup-server": 2147443273,
+    "proxmox-datacenter-manager": 2147443274,
+    "proxmox-mail-gateway": 2147443275,
+    "proxmox-ve": 2147443276,
+    "puppet": 2147443277,
+    "python": 2147443278,
+    "qt": 2147443279,
+    "quarkus-framework": 2147443280,
+    "quasar": 2147443281,
+    "rabbitmq": 2147443282,
+    "rancher": 2147443283,
+    "raspberry-pi": 2147443284,
+    "react-native": 2147443285,
+    "react": 2147443286,
+    "red-hat-ansible-automation-platform": 2147443287,
+    "redhat-build-of-openjdk": 2147443288,
+    "redhat-jboss-eap": 2147443289,
+    "red-hat-openshift": 2147443290,
+    "redhat-satellite": 2147443291,
+    "redis": 2147443292,
+    "redmine": 2147443293,
+    "renovate": 2147443294,
+    "rhel": 2147443295,
+    "robo": 2147443296,
+    "rocket-chat": 2147443297,
+    "rocky-linux": 2147443298,
+    "ros-2": 2147443299,
+    "ros": 2147443300,
+    "roundcube": 2147443301,
+    "routeros": 2147443302,
+    "rtpengine": 2147443303,
+    "rails": 2147443304,
+    "ruby": 2147443305,
+    "rust": 2147443306,
+    "salt": 2147443307,
+    "samba": 2147443308,
+    "samsung-galaxy-tab": 2147443309,
+    "samsung-galaxy-watch": 2147443310,
+    "samsung-mobile": 2147443311,
+    "sapmachine": 2147443312,
+    "scala": 2147443313,
+    "sharepoint": 2147443314,
+    "shopware": 2147443315,
+    "silverstripe": 2147443316,
+    "slackware": 2147443317,
+    "sles": 2147443318,
+    "sns-firmware": 2147443319,
+    "sns-hardware": 2147443320,
+    "sns-smc": 2147443321,
+    "solr": 2147443322,
+    "sonarqube-community": 2147443323,
+    "sonarqube-server": 2147443324,
+    "sony-xperia": 2147443325,
+    "sourcegraph": 2147443326,
+    "splunk": 2147443327,
+    "spring-boot": 2147443328,
+    "spring-cloud": 2147443329,
+    "spring-framework": 2147443330,
+    "spring-security": 2147443331,
+    "sqlite": 2147443332,
+    "squid": 2147443333,
+    "statamic": 2147443334,
+    "steamos": 2147443335,
+    "strapi": 2147443336,
+    "surface": 2147443337,
+    "suse-linux-micro": 2147443338,
+    "suse-manager": 2147443339,
+    "svelte": 2147443340,
+    "sylius": 2147443341,
+    "symfony": 2147443342,
+    "tails": 2147443343,
+    "tailwind-css": 2147443344,
+    "tarantool": 2147443345,
+    "tarteaucitron": 2147443346,
+    "telegraf": 2147443347,
+    "teleport": 2147443348,
+    "terraform": 2147443349,
+    "thumbor": 2147443350,
+    "tls": 2147443351,
+    "tomcat": 2147443352,
+    "traefik": 2147443353,
+    "truenas": 2147443354,
+    "twig": 2147443355,
+    "typo3": 2147443356,
+    "ubuntu": 2147443357,
+    "umbraco": 2147443358,
+    "unity": 2147443359,
+    "unrealircd": 2147443360,
+    "valkey": 2147443361,
+    "veeam-backup-and-replication": 2147443362,
+    "veeam-backup-for-microsoft-365": 2147443363,
+    "veeam-one": 2147443364,
+    "vinyl-cache": 2147443365,
+    "virtualbox": 2147443366,
+    "visionos": 2147443367,
+    "visual-cobol": 2147443368,
+    "visual-studio": 2147443369,
+    "vitess": 2147443370,
+    "vmware-cloud-foundation": 2147443371,
+    "esxi": 2147443372,
+    "vmware-harbor-registry": 2147443373,
+    "photon": 2147443374,
+    "vmware-srm": 2147443375,
+    "vcenter": 2147443376,
+    "vue": 2147443377,
+    "vuetify": 2147443378,
+    "wagtail": 2147443379,
+    "watchos": 2147443380,
+    "weakforced": 2147443381,
+    "weechat": 2147443382,
+    "windows-embedded": 2147443383,
+    "windows-nano-server": 2147443384,
+    "windows-powershell": 2147443385,
+    "windows-server-core": 2147443386,
+    "windows-server": 2147443387,
+    "windows": 2147443388,
+    "wireshark": 2147443389,
+    "wordpress": 2147443390,
+    "xcp-ng": 2147443391,
+    "yarn": 2147443392,
+    "yocto": 2147443393,
+    "youtrack": 2147443394,
+    "zabbix": 2147443395,
+    "zentyal": 2147443396,
+    "zerto": 2147443397,
+    "zookeeper": 2147443398
+  },
+  "scope": "upstream project lifecycle; explicit distro context required for downstream support; historical records are not current evidence",
+  "knowledge_database_sha256": "08b2ab34f56792b4562a22fba968b8185bea105abeca3dd72dd6d1606ad2dac3",
+  "knowledge_compressed_sha256": "b29d059dfd20c45832be701873544d82490561c179adeb4ae0a444758d6a4384",
+  "archive_sha256": "d670d8401051c17bb5431006e60519e73d9e7f70c325b0078821c9b558df124e",
+  "scan_export_bytes": 146686976,
+  "knowledge_database_bytes": 1193606144
+}

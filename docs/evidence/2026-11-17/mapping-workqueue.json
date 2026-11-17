@@ -1,0 +1,1053 @@
+{
+  "unmapped_policies": 109,
+  "unmapped_by_category": {
+    "app": 10,
+    "database": 2,
+    "device": 20,
+    "framework": 4,
+    "lang": 10,
+    "os": 20,
+    "server-app": 16,
+    "service": 25,
+    "standard": 2
+  },
+  "unmapped_by_next_evidence": {
+    "distribution, edition/build, architecture and binary/source relationship": 20,
+    "exact device model, firmware and publisher support policy": 20,
+    "implementation product and version; a standard is not a software artifact": 2,
+    "provider resource ID, deployed engine/version and service policy": 25,
+    "publisher artifact coordinates and release-version relationship": 42
+  },
+  "unmapped": [
+    {
+      "slug": "alibaba-ack",
+      "category": "service",
+      "next_evidence": "provider resource ID, deployed engine/version and service policy",
+      "policy_reference": "https://www.alibabacloud.com/help/en/ack/ack-managed-and-ack-dedicated/user-guide/support-for-kubernetes-versions",
+      "catalogue_reference": "https://endoflife.date/alibaba-ack"
+    },
+    {
+      "slug": "amazon-aurora-mysql",
+      "category": "service",
+      "next_evidence": "provider resource ID, deployed engine/version and service policy",
+      "policy_reference": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraMySQLReleaseNotes/AuroraMySQL.release-calendars.html",
+      "catalogue_reference": "https://endoflife.date/amazon-aurora-mysql"
+    },
+    {
+      "slug": "amazon-aurora-postgresql",
+      "category": "service",
+      "next_evidence": "provider resource ID, deployed engine/version and service policy",
+      "policy_reference": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraPostgreSQLReleaseNotes/aurorapostgresql-release-calendar.html",
+      "catalogue_reference": "https://endoflife.date/amazon-aurora-postgresql"
+    },
+    {
+      "slug": "amazon-documentdb",
+      "category": "service",
+      "next_evidence": "provider resource ID, deployed engine/version and service policy",
+      "policy_reference": null,
+      "catalogue_reference": "https://endoflife.date/amazon-documentdb"
+    },
+    {
+      "slug": "amazon-eks",
+      "category": "service",
+      "next_evidence": "provider resource ID, deployed engine/version and service policy",
+      "policy_reference": "https://docs.aws.amazon.com/eks/latest/userguide/kubernetes-versions.html",
+      "catalogue_reference": "https://endoflife.date/amazon-eks"
+    },
+    {
+      "slug": "amazon-elasticache-redis",
+      "category": "service",
+      "next_evidence": "provider resource ID, deployed engine/version and service policy",
+      "policy_reference": "https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/engine-versions.html",
+      "catalogue_reference": "https://endoflife.date/amazon-elasticache-redis"
+    },
+    {
+      "slug": "amazon-elasticsearch",
+      "category": "service",
+      "next_evidence": "provider resource ID, deployed engine/version and service policy",
+      "policy_reference": "https://docs.aws.amazon.com/opensearch-service/latest/developerguide/what-is.html#choosing-version",
+      "catalogue_reference": "https://endoflife.date/amazon-elasticsearch"
+    },
+    {
+      "slug": "amazon-glue",
+      "category": "service",
+      "next_evidence": "provider resource ID, deployed engine/version and service policy",
+      "policy_reference": "https://docs.aws.amazon.com/glue/latest/dg/glue-version-support-policy.html",
+      "catalogue_reference": "https://endoflife.date/amazon-glue"
+    },
+    {
+      "slug": "amazon-mq-activemq",
+      "category": "service",
+      "next_evidence": "provider resource ID, deployed engine/version and service policy",
+      "policy_reference": "https://docs.aws.amazon.com/amazon-mq/latest/developer-guide/activemq-version-management.html",
+      "catalogue_reference": "https://endoflife.date/amazon-mq-activemq"
+    },
+    {
+      "slug": "amazon-mq-rabbitmq",
+      "category": "service",
+      "next_evidence": "provider resource ID, deployed engine/version and service policy",
+      "policy_reference": "https://docs.aws.amazon.com/amazon-mq/latest/developer-guide/rabbitmq-version-support.html",
+      "catalogue_reference": "https://endoflife.date/amazon-mq-rabbitmq"
+    },
+    {
+      "slug": "amazon-msk",
+      "category": "service",
+      "next_evidence": "provider resource ID, deployed engine/version and service policy",
+      "policy_reference": "https://docs.aws.amazon.com/msk/latest/developerguide/version-support.html",
+      "catalogue_reference": "https://endoflife.date/amazon-msk"
+    },
+    {
+      "slug": "amazon-neptune",
+      "category": "service",
+      "next_evidence": "provider resource ID, deployed engine/version and service policy",
+      "policy_reference": "https://docs.aws.amazon.com/neptune/latest/userguide/engine-releases.html",
+      "catalogue_reference": "https://endoflife.date/amazon-neptune"
+    },
+    {
+      "slug": "amazon-opensearch",
+      "category": "service",
+      "next_evidence": "provider resource ID, deployed engine/version and service policy",
+      "policy_reference": "https://docs.aws.amazon.com/opensearch-service/latest/developerguide/what-is.html#choosing-version",
+      "catalogue_reference": "https://endoflife.date/amazon-opensearch"
+    },
+    {
+      "slug": "amazon-rds-mariadb",
+      "category": "service",
+      "next_evidence": "provider resource ID, deployed engine/version and service policy",
+      "policy_reference": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/MariaDB.Concepts.VersionMgmt.html",
+      "catalogue_reference": "https://endoflife.date/amazon-rds-mariadb"
+    },
+    {
+      "slug": "amazon-rds-mysql",
+      "category": "service",
+      "next_evidence": "provider resource ID, deployed engine/version and service policy",
+      "policy_reference": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/MySQL.Concepts.VersionMgmt.html",
+      "catalogue_reference": "https://endoflife.date/amazon-rds-mysql"
+    },
+    {
+      "slug": "amazon-rds-postgresql",
+      "category": "service",
+      "next_evidence": "provider resource ID, deployed engine/version and service policy",
+      "policy_reference": "https://docs.aws.amazon.com/AmazonRDS/latest/PostgreSQLReleaseNotes/postgresql-release-calendar.html",
+      "catalogue_reference": "https://endoflife.date/amazon-rds-postgresql"
+    },
+    {
+      "slug": "apache-subversion",
+      "category": "server-app",
+      "next_evidence": "publisher artifact coordinates and release-version relationship",
+      "policy_reference": "https://subversion.apache.org/roadmap.html",
+      "catalogue_reference": "https://endoflife.date/apache-subversion"
+    },
+    {
+      "slug": "apple-watch",
+      "category": "device",
+      "next_evidence": "exact device model, firmware and publisher support policy",
+      "policy_reference": "https://support.apple.com/watch",
+      "catalogue_reference": "https://endoflife.date/apple-watch"
+    },
+    {
+      "slug": "aws-lambda",
+      "category": "service",
+      "next_evidence": "provider resource ID, deployed engine/version and service policy",
+      "policy_reference": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html",
+      "catalogue_reference": "https://endoflife.date/aws-lambda"
+    },
+    {
+      "slug": "azure-database-for-mysql",
+      "category": "service",
+      "next_evidence": "provider resource ID, deployed engine/version and service policy",
+      "policy_reference": "https://learn.microsoft.com/azure/mysql/concepts-version-policy",
+      "catalogue_reference": "https://endoflife.date/azure-database-for-mysql"
+    },
+    {
+      "slug": "azure-database-for-postgresql",
+      "category": "service",
+      "next_evidence": "provider resource ID, deployed engine/version and service policy",
+      "policy_reference": "https://learn.microsoft.com/en-us/azure/postgresql/configure-maintain/concepts-version-policy",
+      "catalogue_reference": "https://endoflife.date/azure-database-for-postgresql"
+    },
+    {
+      "slug": "azure-kubernetes-service",
+      "category": "service",
+      "next_evidence": "provider resource ID, deployed engine/version and service policy",
+      "policy_reference": "https://learn.microsoft.com/azure/aks/supported-kubernetes-versions",
+      "catalogue_reference": "https://endoflife.date/azure-kubernetes-service"
+    },
+    {
+      "slug": "big-ip",
+      "category": "os",
+      "next_evidence": "distribution, edition/build, architecture and binary/source relationship",
+      "policy_reference": "https://my.f5.com/manage/s/article/K5903",
+      "catalogue_reference": "https://endoflife.date/big-ip"
+    },
+    {
+      "slug": "cisco-ios-xe",
+      "category": "os",
+      "next_evidence": "distribution, edition/build, architecture and binary/source relationship",
+      "policy_reference": "https://www.cisco.com/c/en/us/products/collateral/ios-nx-os-software/ios-xe-16/bulletin-c25-2378701.html",
+      "catalogue_reference": "https://endoflife.date/cisco-ios-xe"
+    },
+    {
+      "slug": "citrix-vad",
+      "category": "app",
+      "next_evidence": "publisher artifact coordinates and release-version relationship",
+      "policy_reference": "https://www.citrix.com/support/product-lifecycle/product-matrix.html",
+      "catalogue_reference": "https://endoflife.date/citrix-vad"
+    },
+    {
+      "slug": "claude",
+      "category": "service",
+      "next_evidence": "provider resource ID, deployed engine/version and service policy",
+      "policy_reference": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
+      "catalogue_reference": "https://endoflife.date/claude"
+    },
+    {
+      "slug": "cockroachdb",
+      "category": "database",
+      "next_evidence": "publisher artifact coordinates and release-version relationship",
+      "policy_reference": "https://docs.cockroachlabs.com/docs/releases/release-support-policy",
+      "catalogue_reference": "https://endoflife.date/cockroachdb"
+    },
+    {
+      "slug": "cortex-xdr",
+      "category": "app",
+      "next_evidence": "publisher artifact coordinates and release-version relationship",
+      "policy_reference": "https://www.paloaltonetworks.com/services/support/end-of-life-announcements/end-of-life-summary",
+      "catalogue_reference": "https://endoflife.date/cortex-xdr"
+    },
+    {
+      "slug": "dce",
+      "category": "server-app",
+      "next_evidence": "publisher artifact coordinates and release-version relationship",
+      "policy_reference": "https://docs.daocloud.io/en/dce/support.html",
+      "catalogue_reference": "https://endoflife.date/dce"
+    },
+    {
+      "slug": "devuan",
+      "category": "os",
+      "next_evidence": "distribution, edition/build, architecture and binary/source relationship",
+      "policy_reference": "https://www.devuan.org/os/releases",
+      "catalogue_reference": "https://endoflife.date/devuan"
+    },
+    {
+      "slug": "dotnetfx",
+      "category": "framework",
+      "next_evidence": "publisher artifact coordinates and release-version relationship",
+      "policy_reference": "https://dotnet.microsoft.com/download/dotnet-framework",
+      "catalogue_reference": "https://endoflife.date/dotnetfx"
+    },
+    {
+      "slug": "fairphone",
+      "category": "device",
+      "next_evidence": "exact device model, firmware and publisher support policy",
+      "policy_reference": "https://forum.fairphone.com/t/fairphone-product-release-cycle/52652",
+      "catalogue_reference": "https://endoflife.date/fairphone"
+    },
+    {
+      "slug": "filemaker",
+      "category": "app",
+      "next_evidence": "publisher artifact coordinates and release-version relationship",
+      "policy_reference": "https://support.claris.com/s/article/Claris-support-policy",
+      "catalogue_reference": "https://endoflife.date/filemaker"
+    },
+    {
+      "slug": "freedesktop-sdk",
+      "category": "framework",
+      "next_evidence": "publisher artifact coordinates and release-version relationship",
+      "policy_reference": "https://freedesktop-sdk.gitlab.io/documentation/wiki/Releases.html",
+      "catalogue_reference": "https://endoflife.date/freedesktop-sdk"
+    },
+    {
+      "slug": "ghc",
+      "category": "lang",
+      "next_evidence": "publisher artifact coordinates and release-version relationship",
+      "policy_reference": "https://gitlab.haskell.org/ghc/ghc/-/wikis/GHC-status",
+      "catalogue_reference": "https://endoflife.date/ghc"
+    },
+    {
+      "slug": "github-actions-runner-images",
+      "category": "service",
+      "next_evidence": "provider resource ID, deployed engine/version and service policy",
+      "policy_reference": null,
+      "catalogue_reference": "https://endoflife.date/github-actions-runner-images"
+    },
+    {
+      "slug": "google-kubernetes-engine",
+      "category": "service",
+      "next_evidence": "provider resource ID, deployed engine/version and service policy",
+      "policy_reference": "https://docs.cloud.google.com/kubernetes-engine/docs/release-schedule",
+      "catalogue_reference": "https://endoflife.date/google-kubernetes-engine"
+    },
+    {
+      "slug": "google-nexus",
+      "category": "device",
+      "next_evidence": "exact device model, firmware and publisher support policy",
+      "policy_reference": "https://support.google.com/nexus/answer/11227897",
+      "catalogue_reference": "https://endoflife.date/google-nexus"
+    },
+    {
+      "slug": "heroku-postgres",
+      "category": "service",
+      "next_evidence": "provider resource ID, deployed engine/version and service policy",
+      "policy_reference": "https://devcenter.heroku.com/articles/heroku-postgres-version-support",
+      "catalogue_reference": "https://endoflife.date/heroku-postgres"
+    },
+    {
+      "slug": "horizon",
+      "category": "app",
+      "next_evidence": "publisher artifact coordinates and release-version relationship",
+      "policy_reference": "https://docs.omnissa.com/bundle/Product-Lifecycle-Matrix/page/lifecyclematrix.html",
+      "catalogue_reference": "https://endoflife.date/horizon"
+    },
+    {
+      "slug": "ibm-i",
+      "category": "os",
+      "next_evidence": "distribution, edition/build, architecture and binary/source relationship",
+      "policy_reference": "https://www.ibm.com/support/pages/release-life-cycle",
+      "catalogue_reference": "https://endoflife.date/ibm-i"
+    },
+    {
+      "slug": "ibm-semeru-runtime",
+      "category": "lang",
+      "next_evidence": "publisher artifact coordinates and release-version relationship",
+      "policy_reference": "https://www.ibm.com/support/pages/node/6451203",
+      "catalogue_reference": "https://endoflife.date/ibm-semeru-runtime"
+    },
+    {
+      "slug": "idl",
+      "category": "lang",
+      "next_evidence": "publisher artifact coordinates and release-version relationship",
+      "policy_reference": "https://www.nv5geospatialsoftware.com/Support/Self-Help-Tools/Help-Articles/Help-Articles-Detail/nv5-geospatial-technical-support-supported-versions-1",
+      "catalogue_reference": "https://endoflife.date/idl"
+    },
+    {
+      "slug": "intel-processors",
+      "category": "device",
+      "next_evidence": "exact device model, firmware and publisher support policy",
+      "policy_reference": "https://www.intel.com/content/www/us/en/support/articles/000022396/processors.html",
+      "catalogue_reference": "https://endoflife.date/intel-processors"
+    },
+    {
+      "slug": "internet-explorer",
+      "category": "app",
+      "next_evidence": "publisher artifact coordinates and release-version relationship",
+      "policy_reference": "https://learn.microsoft.com/lifecycle/faq/internet-explorer-microsoft-edge#what-is-the-lifecycle-policy-for-internet-explorer-",
+      "catalogue_reference": "https://endoflife.date/internet-explorer"
+    },
+    {
+      "slug": "ipad",
+      "category": "device",
+      "next_evidence": "exact device model, firmware and publisher support policy",
+      "policy_reference": null,
+      "catalogue_reference": "https://endoflife.date/ipad"
+    },
+    {
+      "slug": "iphone",
+      "category": "device",
+      "next_evidence": "exact device model, firmware and publisher support policy",
+      "policy_reference": null,
+      "catalogue_reference": "https://endoflife.date/iphone"
+    },
+    {
+      "slug": "jfrog-xray",
+      "category": "server-app",
+      "next_evidence": "publisher artifact coordinates and release-version relationship",
+      "policy_reference": "https://docs.jfrog.com/releases/docs/security-end-of-life",
+      "catalogue_reference": "https://endoflife.date/jfrog-xray"
+    },
+    {
+      "slug": "kindle",
+      "category": "device",
+      "next_evidence": "exact device model, firmware and publisher support policy",
+      "policy_reference": "https://www.amazon.com/gp/help/customer/display.html?nodeId=GF3LDHSB5YM9BYF7",
+      "catalogue_reference": "https://endoflife.date/kindle"
+    },
+    {
+      "slug": "mandrel",
+      "category": "lang",
+      "next_evidence": "publisher artifact coordinates and release-version relationship",
+      "policy_reference": null,
+      "catalogue_reference": "https://endoflife.date/mandrel"
+    },
+    {
+      "slug": "microsoft-build-of-openjdk",
+      "category": "lang",
+      "next_evidence": "publisher artifact coordinates and release-version relationship",
+      "policy_reference": "https://learn.microsoft.com/java/openjdk/support",
+      "catalogue_reference": "https://endoflife.date/microsoft-build-of-openjdk"
+    },
+    {
+      "slug": "motorola-mobility",
+      "category": "device",
+      "next_evidence": "exact device model, firmware and publisher support policy",
+      "policy_reference": "https://en-us.support.motorola.com/app/software-security-update",
+      "catalogue_reference": "https://endoflife.date/motorola-mobility"
+    },
+    {
+      "slug": "mulesoft-runtime",
+      "category": "server-app",
+      "next_evidence": "publisher artifact coordinates and release-version relationship",
+      "policy_reference": "https://docs.mulesoft.com/release-notes/mule-runtime/lts-edge-release-cadence",
+      "catalogue_reference": "https://endoflife.date/mulesoft-runtime"
+    },
+    {
+      "slug": "mxlinux",
+      "category": "os",
+      "next_evidence": "distribution, edition/build, architecture and binary/source relationship",
+      "policy_reference": "https://mxlinux.org/release-cycle/",
+      "catalogue_reference": "https://endoflife.date/mxlinux"
+    },
+    {
+      "slug": "netapp-ontap",
+      "category": "os",
+      "next_evidence": "distribution, edition/build, architecture and binary/source relationship",
+      "policy_reference": "https://mysupport.netapp.com/site/info/version-support",
+      "catalogue_reference": "https://endoflife.date/netapp-ontap"
+    },
+    {
+      "slug": "netbackup-appliance-os",
+      "category": "os",
+      "next_evidence": "distribution, edition/build, architecture and binary/source relationship",
+      "policy_reference": "https://sort.veritas.com/eosl",
+      "catalogue_reference": "https://endoflife.date/netbackup-appliance-os"
+    },
+    {
+      "slug": "nokia",
+      "category": "device",
+      "next_evidence": "exact device model, firmware and publisher support policy",
+      "policy_reference": "https://www.nokia.com/phones/en_int/security-updates",
+      "catalogue_reference": "https://endoflife.date/nokia"
+    },
+    {
+      "slug": "nura",
+      "category": "os",
+      "next_evidence": "distribution, edition/build, architecture and binary/source relationship",
+      "policy_reference": "https://docs.nura.eco/pmaports/main/releases.html",
+      "catalogue_reference": "https://endoflife.date/nura"
+    },
+    {
+      "slug": "nutanix-aos",
+      "category": "os",
+      "next_evidence": "distribution, edition/build, architecture and binary/source relationship",
+      "policy_reference": "https://www.nutanix.com/support-services/support-policies-and-faqs",
+      "catalogue_reference": "https://endoflife.date/nutanix-aos"
+    },
+    {
+      "slug": "nutanix-files",
+      "category": "server-app",
+      "next_evidence": "publisher artifact coordinates and release-version relationship",
+      "policy_reference": "https://www.nutanix.com/support-services/support-policies-and-faqs",
+      "catalogue_reference": "https://endoflife.date/nutanix-files"
+    },
+    {
+      "slug": "nutanix-prism",
+      "category": "server-app",
+      "next_evidence": "publisher artifact coordinates and release-version relationship",
+      "policy_reference": "https://www.nutanix.com/support-services/support-policies-and-faqs",
+      "catalogue_reference": "https://endoflife.date/nutanix-prism"
+    },
+    {
+      "slug": "nvidia-gpu",
+      "category": "device",
+      "next_evidence": "exact device model, firmware and publisher support policy",
+      "policy_reference": "https://www.nvidia.com/en-us/geforce/graphics-cards/",
+      "catalogue_reference": "https://endoflife.date/nvidia-gpu"
+    },
+    {
+      "slug": "oneplus",
+      "category": "device",
+      "next_evidence": "exact device model, firmware and publisher support policy",
+      "policy_reference": "https://community.oneplus.com/thread/1462181",
+      "catalogue_reference": "https://endoflife.date/oneplus"
+    },
+    {
+      "slug": "openai-api-models",
+      "category": "service",
+      "next_evidence": "provider resource ID, deployed engine/version and service policy",
+      "policy_reference": "https://developers.openai.com/api/docs/deprecations",
+      "catalogue_reference": "https://endoflife.date/openai-api-models"
+    },
+    {
+      "slug": "oracle-apex",
+      "category": "framework",
+      "next_evidence": "publisher artifact coordinates and release-version relationship",
+      "policy_reference": "https://www.oracle.com/database/technologies/appdev/apex/collateral/#assistance",
+      "catalogue_reference": "https://endoflife.date/oracle-apex"
+    },
+    {
+      "slug": "oracle-database",
+      "category": "database",
+      "next_evidence": "publisher artifact coordinates and release-version relationship",
+      "policy_reference": "https://support.oracle.com/knowledgefs?docId=742060",
+      "catalogue_reference": "https://endoflife.date/oracle-database"
+    },
+    {
+      "slug": "oracle-graalvm",
+      "category": "lang",
+      "next_evidence": "publisher artifact coordinates and release-version relationship",
+      "policy_reference": "https://docs.oracle.com/en/graalvm/support-roadmap.html",
+      "catalogue_reference": "https://endoflife.date/oracle-graalvm"
+    },
+    {
+      "slug": "panos",
+      "category": "os",
+      "next_evidence": "distribution, edition/build, architecture and binary/source relationship",
+      "policy_reference": "https://www.paloaltonetworks.com/services/support/end-of-life-announcements/end-of-life-summary",
+      "catalogue_reference": "https://endoflife.date/panos"
+    },
+    {
+      "slug": "pci-dss",
+      "category": "standard",
+      "next_evidence": "implementation product and version; a standard is not a software artifact",
+      "policy_reference": "https://blog.pcisecuritystandards.org/updated-pci-dss-v4.0-timeline",
+      "catalogue_reference": "https://endoflife.date/pci-dss"
+    },
+    {
+      "slug": "pixel",
+      "category": "device",
+      "next_evidence": "exact device model, firmware and publisher support policy",
+      "policy_reference": "https://support.google.com/nexus/answer/4457705",
+      "catalogue_reference": "https://endoflife.date/pixel"
+    },
+    {
+      "slug": "pixel-watch",
+      "category": "device",
+      "next_evidence": "exact device model, firmware and publisher support policy",
+      "policy_reference": "https://support.google.com/product-documentation/answer/12799779",
+      "catalogue_reference": "https://endoflife.date/pixel-watch"
+    },
+    {
+      "slug": "pop-os",
+      "category": "os",
+      "next_evidence": "distribution, edition/build, architecture and binary/source relationship",
+      "policy_reference": "https://pop-os.github.io/docs/introduction/pop-development-roadmap.html#does-pop_os-offer-an-lts-version",
+      "catalogue_reference": "https://endoflife.date/pop-os"
+    },
+    {
+      "slug": "postmarketos",
+      "category": "os",
+      "next_evidence": "distribution, edition/build, architecture and binary/source relationship",
+      "policy_reference": "https://docs.postmarketos.org/pmaports/main/releases.html",
+      "catalogue_reference": "https://endoflife.date/postmarketos"
+    },
+    {
+      "slug": "raspberry-pi",
+      "category": "device",
+      "next_evidence": "exact device model, firmware and publisher support policy",
+      "policy_reference": null,
+      "catalogue_reference": "https://endoflife.date/raspberry-pi"
+    },
+    {
+      "slug": "redhat-build-of-openjdk",
+      "category": "lang",
+      "next_evidence": "publisher artifact coordinates and release-version relationship",
+      "policy_reference": "https://access.redhat.com/articles/1299013",
+      "catalogue_reference": "https://endoflife.date/redhat-build-of-openjdk"
+    },
+    {
+      "slug": "redhat-jboss-eap",
+      "category": "server-app",
+      "next_evidence": "publisher artifact coordinates and release-version relationship",
+      "policy_reference": "https://access.redhat.com/support/policy/updates/jboss_notes",
+      "catalogue_reference": "https://endoflife.date/redhat-jboss-eap"
+    },
+    {
+      "slug": "redhat-satellite",
+      "category": "server-app",
+      "next_evidence": "publisher artifact coordinates and release-version relationship",
+      "policy_reference": "https://access.redhat.com/support/policy/updates/satellite",
+      "catalogue_reference": "https://endoflife.date/redhat-satellite"
+    },
+    {
+      "slug": "ros-2",
+      "category": "framework",
+      "next_evidence": "publisher artifact coordinates and release-version relationship",
+      "policy_reference": "https://docs.ros.org/en/rolling/Releases.html",
+      "catalogue_reference": "https://endoflife.date/ros-2"
+    },
+    {
+      "slug": "rtpengine",
+      "category": "server-app",
+      "next_evidence": "publisher artifact coordinates and release-version relationship",
+      "policy_reference": null,
+      "catalogue_reference": "https://endoflife.date/rtpengine"
+    },
+    {
+      "slug": "samsung-galaxy-tab",
+      "category": "device",
+      "next_evidence": "exact device model, firmware and publisher support policy",
+      "policy_reference": "https://security.samsungmobile.com/workScope.smsb",
+      "catalogue_reference": "https://endoflife.date/samsung-galaxy-tab"
+    },
+    {
+      "slug": "samsung-galaxy-watch",
+      "category": "device",
+      "next_evidence": "exact device model, firmware and publisher support policy",
+      "policy_reference": "https://security.samsungmobile.com/workScope.smsb",
+      "catalogue_reference": "https://endoflife.date/samsung-galaxy-watch"
+    },
+    {
+      "slug": "samsung-mobile",
+      "category": "device",
+      "next_evidence": "exact device model, firmware and publisher support policy",
+      "policy_reference": "https://security.samsungmobile.com/workScope.smsb",
+      "catalogue_reference": "https://endoflife.date/samsung-mobile"
+    },
+    {
+      "slug": "sapmachine",
+      "category": "lang",
+      "next_evidence": "publisher artifact coordinates and release-version relationship",
+      "policy_reference": "https://sapmachine.io/docs/maintenance-and-support",
+      "catalogue_reference": "https://endoflife.date/sapmachine"
+    },
+    {
+      "slug": "sharepoint",
+      "category": "server-app",
+      "next_evidence": "publisher artifact coordinates and release-version relationship",
+      "policy_reference": "https://learn.microsoft.com/lifecycle/products/?terms=SharePoint%20Server",
+      "catalogue_reference": "https://endoflife.date/sharepoint"
+    },
+    {
+      "slug": "sns-firmware",
+      "category": "os",
+      "next_evidence": "distribution, edition/build, architecture and binary/source relationship",
+      "policy_reference": "https://documentation.stormshield.eu/PLC/SNS/en/Content/SNS_Product_Life_Cycle/Matrices_firmwares.htm",
+      "catalogue_reference": "https://endoflife.date/sns-firmware"
+    },
+    {
+      "slug": "sns-hardware",
+      "category": "device",
+      "next_evidence": "exact device model, firmware and publisher support policy",
+      "policy_reference": null,
+      "catalogue_reference": "https://endoflife.date/sns-hardware"
+    },
+    {
+      "slug": "sns-smc",
+      "category": "os",
+      "next_evidence": "distribution, edition/build, architecture and binary/source relationship",
+      "policy_reference": null,
+      "catalogue_reference": "https://endoflife.date/sns-smc"
+    },
+    {
+      "slug": "sonarqube-server",
+      "category": "server-app",
+      "next_evidence": "publisher artifact coordinates and release-version relationship",
+      "policy_reference": "https://docs.sonarsource.com/sonarqube-server/server-update-and-maintenance/update/release-cycle-model",
+      "catalogue_reference": "https://endoflife.date/sonarqube-server"
+    },
+    {
+      "slug": "sony-xperia",
+      "category": "device",
+      "next_evidence": "exact device model, firmware and publisher support policy",
+      "policy_reference": null,
+      "catalogue_reference": "https://endoflife.date/sony-xperia"
+    },
+    {
+      "slug": "surface",
+      "category": "device",
+      "next_evidence": "exact device model, firmware and publisher support policy",
+      "policy_reference": "https://learn.microsoft.com/surface/surface-driver-firmware-lifecycle-support",
+      "catalogue_reference": "https://endoflife.date/surface"
+    },
+    {
+      "slug": "suse-manager",
+      "category": "server-app",
+      "next_evidence": "publisher artifact coordinates and release-version relationship",
+      "policy_reference": "https://www.suse.com/support/policy-products/#manager",
+      "catalogue_reference": "https://endoflife.date/suse-manager"
+    },
+    {
+      "slug": "tls",
+      "category": "standard",
+      "next_evidence": "implementation product and version; a standard is not a software artifact",
+      "policy_reference": null,
+      "catalogue_reference": "https://endoflife.date/tls"
+    },
+    {
+      "slug": "truenas",
+      "category": "os",
+      "next_evidence": "distribution, edition/build, architecture and binary/source relationship",
+      "policy_reference": "https://www.truenas.com/docs/softwarestatus/",
+      "catalogue_reference": "https://endoflife.date/truenas"
+    },
+    {
+      "slug": "veeam-backup-and-replication",
+      "category": "app",
+      "next_evidence": "publisher artifact coordinates and release-version relationship",
+      "policy_reference": "https://www.veeam.com/product-lifecycle.html",
+      "catalogue_reference": "https://endoflife.date/veeam-backup-and-replication"
+    },
+    {
+      "slug": "veeam-backup-for-microsoft-365",
+      "category": "app",
+      "next_evidence": "publisher artifact coordinates and release-version relationship",
+      "policy_reference": "https://www.veeam.com/product-lifecycle.html",
+      "catalogue_reference": "https://endoflife.date/veeam-backup-for-microsoft-365"
+    },
+    {
+      "slug": "veeam-one",
+      "category": "app",
+      "next_evidence": "publisher artifact coordinates and release-version relationship",
+      "policy_reference": "https://www.veeam.com/product-lifecycle.html",
+      "catalogue_reference": "https://endoflife.date/veeam-one"
+    },
+    {
+      "slug": "visual-cobol",
+      "category": "lang",
+      "next_evidence": "publisher artifact coordinates and release-version relationship",
+      "policy_reference": "https://www.microfocus.com/lifecycle/",
+      "catalogue_reference": "https://endoflife.date/visual-cobol"
+    },
+    {
+      "slug": "visual-studio",
+      "category": "app",
+      "next_evidence": "publisher artifact coordinates and release-version relationship",
+      "policy_reference": "https://learn.microsoft.com/visualstudio/productinfo/vs-servicing",
+      "catalogue_reference": "https://endoflife.date/visual-studio"
+    },
+    {
+      "slug": "vmware-cloud-foundation",
+      "category": "server-app",
+      "next_evidence": "publisher artifact coordinates and release-version relationship",
+      "policy_reference": "https://ftpdocs.broadcom.com/WebInterface/phpdocs/0/MSPSaccount/COMPAT/AllProdDates.HTML",
+      "catalogue_reference": "https://endoflife.date/vmware-cloud-foundation"
+    },
+    {
+      "slug": "vmware-harbor-registry",
+      "category": "server-app",
+      "next_evidence": "publisher artifact coordinates and release-version relationship",
+      "policy_reference": null,
+      "catalogue_reference": "https://endoflife.date/vmware-harbor-registry"
+    },
+    {
+      "slug": "vmware-srm",
+      "category": "server-app",
+      "next_evidence": "publisher artifact coordinates and release-version relationship",
+      "policy_reference": "https://ftpdocs.broadcom.com/WebInterface/phpdocs/0/MSPSaccount/COMPAT/AllProdDates.HTML",
+      "catalogue_reference": "https://endoflife.date/vmware-srm"
+    },
+    {
+      "slug": "windows-embedded",
+      "category": "os",
+      "next_evidence": "distribution, edition/build, architecture and binary/source relationship",
+      "policy_reference": "https://learn.microsoft.com/lifecycle/products/?terms=Windows%20Embedded",
+      "catalogue_reference": "https://endoflife.date/windows-embedded"
+    },
+    {
+      "slug": "windows-powershell",
+      "category": "lang",
+      "next_evidence": "publisher artifact coordinates and release-version relationship",
+      "policy_reference": "https://learn.microsoft.com/powershell/scripting/install/powershell-support-lifecycle?view=powershell-5.1#windows-powershell-release-history",
+      "catalogue_reference": "https://endoflife.date/windows-powershell"
+    },
+    {
+      "slug": "windows-server",
+      "category": "os",
+      "next_evidence": "distribution, edition/build, architecture and binary/source relationship",
+      "policy_reference": "https://learn.microsoft.com/lifecycle/products/?terms=Windows%20Server",
+      "catalogue_reference": "https://endoflife.date/windows-server"
+    },
+    {
+      "slug": "windows-server-core",
+      "category": "os",
+      "next_evidence": "distribution, edition/build, architecture and binary/source relationship",
+      "policy_reference": "https://learn.microsoft.com/virtualization/windowscontainers/deploy-containers/base-image-lifecycle",
+      "catalogue_reference": "https://endoflife.date/windows-server-core"
+    },
+    {
+      "slug": "xcp-ng",
+      "category": "os",
+      "next_evidence": "distribution, edition/build, architecture and binary/source relationship",
+      "policy_reference": "https://xcp-ng.org/docs/releases.html",
+      "catalogue_reference": "https://endoflife.date/xcp-ng"
+    },
+    {
+      "slug": "youtrack",
+      "category": "server-app",
+      "next_evidence": "publisher artifact coordinates and release-version relationship",
+      "policy_reference": null,
+      "catalogue_reference": "https://endoflife.date/youtrack"
+    },
+    {
+      "slug": "zentyal",
+      "category": "os",
+      "next_evidence": "distribution, edition/build, architecture and binary/source relationship",
+      "policy_reference": "https://zentyal.com/release-policy/",
+      "catalogue_reference": "https://endoflife.date/zentyal"
+    },
+    {
+      "slug": "zerto",
+      "category": "app",
+      "next_evidence": "publisher artifact coordinates and release-version relationship",
+      "policy_reference": "https://help.zerto.com/bundle/Lifecycle.Matrix.HTML/page/product_version_lifecycle_matrix_for_zerto.html",
+      "catalogue_reference": "https://endoflife.date/zerto"
+    }
+  ],
+  "mapped_policies_needing_version_or_context_rules": [
+    {
+      "slug": "chromecast",
+      "category": "device",
+      "examples": [
+        {
+          "reported_version": "UTTK.260317.003",
+          "expected_cycle": "chromecast-google-tv-streamer",
+          "selected_cycle": null,
+          "matches": false
+        },
+        {
+          "reported_version": "UTTC.250917.004",
+          "expected_cycle": "chromecast-google-tv-hd",
+          "selected_cycle": null,
+          "matches": false
+        },
+        {
+          "reported_version": "UTTC.250917.004",
+          "expected_cycle": "chromecast-google-tv-4k",
+          "selected_cycle": null,
+          "matches": false
+        },
+        {
+          "reported_version": "1.56.291998",
+          "expected_cycle": "chromecast-3",
+          "selected_cycle": null,
+          "matches": false
+        },
+        {
+          "reported_version": "1.56.469779",
+          "expected_cycle": "chromecast-ultra",
+          "selected_cycle": null,
+          "matches": false
+        }
+      ]
+    },
+    {
+      "slug": "clear-linux",
+      "category": "os",
+      "examples": [
+        {
+          "reported_version": "43800",
+          "expected_cycle": "current",
+          "selected_cycle": null,
+          "matches": false
+        }
+      ]
+    },
+    {
+      "slug": "cos",
+      "category": "os",
+      "examples": [
+        {
+          "reported_version": "cos-133-19999-44-197",
+          "expected_cycle": "cos-133",
+          "selected_cycle": null,
+          "matches": false
+        },
+        {
+          "reported_version": "cos-129-19506-625-25",
+          "expected_cycle": "cos-129",
+          "selected_cycle": null,
+          "matches": false
+        },
+        {
+          "reported_version": "cos-125-19216-801-29",
+          "expected_cycle": "cos-125",
+          "selected_cycle": null,
+          "matches": false
+        },
+        {
+          "reported_version": "cos-121-18867-652-49",
+          "expected_cycle": "cos-121",
+          "selected_cycle": null,
+          "matches": false
+        },
+        {
+          "reported_version": "cos-117-18613-767-2",
+          "expected_cycle": "cos-117",
+          "selected_cycle": null,
+          "matches": false
+        }
+      ]
+    },
+    {
+      "slug": "nvidia",
+      "category": "app",
+      "examples": [
+        {
+          "reported_version": "620.70.06",
+          "expected_cycle": "r620-linux",
+          "selected_cycle": null,
+          "matches": false
+        },
+        {
+          "reported_version": "621.14",
+          "expected_cycle": "r620-windows",
+          "selected_cycle": null,
+          "matches": false
+        },
+        {
+          "reported_version": "616.92",
+          "expected_cycle": "r615-windows",
+          "selected_cycle": null,
+          "matches": false
+        },
+        {
+          "reported_version": "615.71.10",
+          "expected_cycle": "r615-linux",
+          "selected_cycle": null,
+          "matches": false
+        },
+        {
+          "reported_version": "610.88",
+          "expected_cycle": "r610-windows",
+          "selected_cycle": null,
+          "matches": false
+        }
+      ]
+    },
+    {
+      "slug": "proftpd",
+      "category": "server-app",
+      "examples": [
+        {
+          "reported_version": "1.3.9e",
+          "expected_cycle": "1.3.9",
+          "selected_cycle": null,
+          "matches": false
+        },
+        {
+          "reported_version": "1.3.8d",
+          "expected_cycle": "1.3.8",
+          "selected_cycle": null,
+          "matches": false
+        },
+        {
+          "reported_version": "1.3.7f",
+          "expected_cycle": "1.3.7",
+          "selected_cycle": null,
+          "matches": false
+        },
+        {
+          "reported_version": "1.3.6e",
+          "expected_cycle": "1.3.6",
+          "selected_cycle": null,
+          "matches": false
+        },
+        {
+          "reported_version": "1.3.5e",
+          "expected_cycle": "1.3.5",
+          "selected_cycle": null,
+          "matches": false
+        }
+      ]
+    },
+    {
+      "slug": "unity",
+      "category": "app",
+      "examples": [
+        {
+          "reported_version": "6000.6.9f1",
+          "expected_cycle": "6000.6",
+          "selected_cycle": null,
+          "matches": false
+        },
+        {
+          "reported_version": "6000.5.11f1",
+          "expected_cycle": "6000.5",
+          "selected_cycle": null,
+          "matches": false
+        },
+        {
+          "reported_version": "6000.4.12f1",
+          "expected_cycle": "6000.4",
+          "selected_cycle": null,
+          "matches": false
+        },
+        {
+          "reported_version": "6000.3.28f1",
+          "expected_cycle": "6000.3",
+          "selected_cycle": null,
+          "matches": false
+        },
+        {
+          "reported_version": "6000.2.15f1",
+          "expected_cycle": "6000.2",
+          "selected_cycle": null,
+          "matches": false
+        }
+      ]
+    },
+    {
+      "slug": "windows",
+      "category": "os",
+      "examples": [
+        {
+          "reported_version": "10.0.26300",
+          "expected_cycle": "11-26h2-e",
+          "selected_cycle": null,
+          "matches": false
+        },
+        {
+          "reported_version": "10.0.26300",
+          "expected_cycle": "11-26h2-w",
+          "selected_cycle": null,
+          "matches": false
+        },
+        {
+          "reported_version": "10.0.28000",
+          "expected_cycle": "11-26h1-e",
+          "selected_cycle": null,
+          "matches": false
+        },
+        {
+          "reported_version": "10.0.28000",
+          "expected_cycle": "11-26h1-w",
+          "selected_cycle": null,
+          "matches": false
+        },
+        {
+          "reported_version": "10.0.26200",
+          "expected_cycle": "11-25h2-e",
+          "selected_cycle": null,
+          "matches": false
+        }
+      ]
+    },
+    {
+      "slug": "windows-nano-server",
+      "category": "os",
+      "examples": [
+        {
+          "reported_version": "10.0.26100",
+          "expected_cycle": "2025",
+          "selected_cycle": null,
+          "matches": false
+        },
+        {
+          "reported_version": "10.0.20348",
+          "expected_cycle": "2022",
+          "selected_cycle": null,
+          "matches": false
+        },
+        {
+          "reported_version": "10.0.19042",
+          "expected_cycle": "20h2",
+          "selected_cycle": null,
+          "matches": false
+        },
+        {
+          "reported_version": "10.0.19041",
+          "expected_cycle": "2004",
+          "selected_cycle": null,
+          "matches": false
+        },
+        {
+          "reported_version": "10.0.18363",
+          "expected_cycle": "1909",
+          "selected_cycle": null,
+          "matches": false
+        }
+      ]
+    }
+  ],
+  "note": "Research routing is not a lifecycle verdict or proof that a policy has a package identifier. Version probes use source-reported latest strings; passing one is not validation of every release or installed artifact."
+}

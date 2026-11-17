@@ -1,6 +1,6 @@
 # Known issues and remaining discrepancies
 
-This is the current issue register. The [latest results](evidence/2026-11-15-r2/README.md) distinguish completed work from evidence still missing. Older dated reports preserve their original measurements. IDs are local documentation references, not hosted tickets. **Scoped implementation** means the stated inputs and evidence types are supported; it does not mean every product, distribution or support contract is covered.
+This is the current issue register. The [latest results](evidence/2026-11-17/README.md) distinguish completed work from evidence still missing. Older dated reports preserve their original measurements. IDs are local documentation references, not hosted tickets. **Scoped implementation** means the stated inputs and evidence types are supported; it does not mean every product, distribution or support contract is covered.
 
 | ID | Current state | Remaining work |
 | --- | --- | --- |
@@ -29,11 +29,11 @@ The original MetroStar/epyon run now returns no artifacts. A current public scan
 
 ## XEOL-002 Catalog size overstates coverage
 
-All **489 collected policies** have cycles available to explicit project/version queries. **211 policies** have active scanner PURLs, **286** have usable unambiguous literal CPEs, and the union is **368**. The remaining **121** require explicit project lookup rather than an inferred artifact identity. These are structural coverage measures, not counts of installed or supported packages. Hardware, hosted services and software libraries may need different kinds of evidence.
+All **489 collected policies** have cycles available to explicit project/version queries. **222 policies** have active scanner PURLs, **291** have unambiguous literal CPE product identifiers, and the union is **380**. The remaining **109** require explicit project lookup rather than an inferred artifact identity. These are structural coverage measures, not counts of installed or supported packages. Hardware, hosted services and software libraries may need different kinds of evidence.
 
-The current release generates `policy-coverage.json` and `policy-coverage.csv`, with one row per policy and explicit unusable/ambiguous identifiers. The [reviewed mapping workflow](IDENTITY_MAPPINGS.md) adds eleven coordinates for ten policies and rejects missing, mismatched or migrated publisher evidence. Erlang/Joomla escaped CPE literals add two usable policy mappings.
+The current release generates `policy-coverage.json` and `policy-coverage.csv`, with one row per policy and explicit unusable/ambiguous identifiers. Source-reported latest-version probes distinguish 348 policies with a matching example, eight needing version/context rules and 24 without examples. The work queue separates 42 software artifact reviews from 67 service/device/OS/standard contexts; see [coverage goals](COVERAGE_GOALS.md). The [reviewed mapping workflow](IDENTITY_MAPPINGS.md) now retains eighteen coordinates for seventeen policies, including seven source-only repository mappings and rejects missing, mismatched or migrated publisher evidence. Erlang/Joomla escaped CPE literals add two usable policy mappings.
 
-The historical backlog has a different denominator: **85,676 entries with PURLs or cycles**. Its generated `resource-backlog.csv` separates verified bridges, candidate project/vendor resources, unrecovered lifecycle sources and entries with no established policy. **83,595 entries still have no established lifecycle policy**; this does not prove that all publish EOL schedules or that advisory/registry data supplies one.
+The historical backlog has a different denominator: **85,676 entries with PURLs or cycles**. Its generated `resource-backlog.csv` separates verified bridges, candidate project/vendor resources, unrecovered lifecycle sources and entries with no established policy. **83,593 entries still have no established lifecycle policy**; this does not prove that all publish EOL schedules or that advisory/registry data supplies one.
 
 **Closure:** expand evidence-backed mappings and authoritative policies within the declared scope; report denominators and exact before/after results. Do not generate identities from labels or call all catalog rows lifecycle coverage.
 
@@ -64,7 +64,7 @@ Microsoft, Adobe, Broadcom and Red Hat phase rules are implemented over **4,263 
 
 ## XEOL-005 Distributor context is partial
 
-Debian indexes cover **bookworm/trixie main and security, amd64 plus architecture-all entries**, with **135,955 binary/source rows**. Version and architecture establish binary-to-source transfer. An explicit source coordinate can be recognized from the source index even when it has no CVE records; absence of advisories does not invalidate its identity.
+Debian indexes cover **bookworm/trixie main and security, amd64 plus architecture-all entries**, with **136,046 binary/source rows**. Version and architecture establish binary-to-source transfer. An explicit source coordinate can be recognized from the source index even when it has no CVE records; absence of advisories does not invalidate its identity.
 
 Both bookworm's split files and Debian 13's combined support format are retained: **80 support rules**, including 32 trixie rules. The publisher's explicit supported exception overrides broader limited patterns. That package-specific field does not establish the distribution's overall lifecycle or eligibility. Unindexed binary versions, mismatched architectures, stale evidence and undeclared context remain unknown.
 
@@ -76,7 +76,7 @@ Jammy/Noble OVAL retains complete test/object/state/variable graphs and evaluate
 
 Explicit affected versions, strict OSV SEMVER, native PyPI/Maven/NuGet/RubyGems/Packagist ordering and finite limits are implemented. Git ancestry works only with a bound local complete repository and full installed commit. It does not guess tags or fetch repositories.
 
-[Current range measurements](evidence/2026-11-15-r2/range-coverage.json) distinguish evaluation capability from affected installed packages. [Unassessed non-Git ranges](evidence/2026-11-15-r2/range-discrepancies.json) retain each advisory, package, boundary and reason so contributors can investigate malformed or unsupported forms. Git context requirements are measured separately.
+[Current range measurements](evidence/2026-11-17/range-coverage.json) distinguish evaluation capability from affected installed packages. [Unassessed non-Git ranges](evidence/2026-11-17/range-discrepancies.json) retain each advisory, package, boundary and reason so contributors can investigate malformed or unsupported forms. Git context requirements are measured separately.
 
 The original **123,203 scanner vulnerability rows remain historical**. The legacy count is labeled historical; Go `assess` reports lifecycle states without presenting that count as current vulnerability evidence.
 
@@ -100,7 +100,7 @@ Legacy findings-only scans can return no finding for both unknown and supported 
 
 ## XEOL-009 Source exceptions and feed drift
 
-The current extended snapshot retains **640 resources**, **626 successful downloads** and **14 original failures/fallbacks**. Six failed policy URLs now have scoped publisher alternatives, including Neo4j's customer-support reference guide. That guide provides contract context, not a complete dated lifecycle schedule.
+The current extended snapshot retains **676 resources**, **663 successful downloads** and **13 failures/fallbacks**. Five failed policy URLs have scoped publisher alternatives; Ionic's primary page has recovered. These alternatives include Neo4j's customer-support reference guide. That guide provides contract context, not a complete dated lifecycle schedule.
 
 Remaining failures include inaccessible antiX/Oracle-build policy URLs, unresolved image endpoints, the intentionally unverified Grails coordinate and bounded oversized npm metadata. Next/Renovate latest-only metadata is available separately. A 404 or missing support page does not establish EOL. Full exceptions and source hashes remain in the release manifest and `source-exceptions.json`.
 
@@ -119,6 +119,8 @@ Known-advisory audits report no findings against their recorded databases; that 
 Full refresh requires scanner validation unless `--data-only` is explicit. Failed candidates do not advance `latest.json`. The latest restoration archive includes the verified base, full raw snapshot, exact builder code, runtime identity, scanner and matching audits. Clean restore verifies all retained files and compares both database files and compressed outputs. Proxy-aware HTTP is blocked during restoration; OS-level network isolation is not asserted.
 
 The generated report now reads current validation, coverage, downloads and release paths. It requires matching proofs for all four output files before claiming byte reproducibility. The source handoff excludes data, toolchains, caches and credentials.
+
+Historical replay remains time-sensitive: the archived full refresh also rechecks current-source age. For an expired snapshot, the archived standalone build/package commands can reconstruct data bytes, with hashes compared independently; this does not make the old evidence current.
 
 **Closure:** configure a selected remote repository, durable data/evidence storage, retention policy and actual authenticated refresh/promotion/download schedule. The prepared GitHub workflow and 90-day CI artifacts are not an active durable service. No remote publication has occurred.
 

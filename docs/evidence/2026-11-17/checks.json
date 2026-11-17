@@ -1,0 +1,15 @@
+{
+  "data_release": "releases/maintained-2026-11-17-r2",
+  "builder_revision": "b5e3aecbd1bccf47fcf07c4314c58aaa84bb999b",
+  "python_unit_tests": 83,
+  "shared_version_contract_cases": 22,
+  "release_checks": 30,
+  "scoped_queries": 52,
+  "go_python_reviewed_artifact_cases": 26,
+  "all_release_checks_passed": true,
+  "reference_database_mode": "compressed-only for clean restoration",
+  "baseline_latest_version_probe": 336,
+  "current_latest_version_probe": 348,
+  "baseline_probe_selector_revision": "eb6a6ad",
+  "selector_probe_note": "The prior snapshot probe used the prior four-component contract; latest strings are source-reported examples, not installed artifact authentication."
+}

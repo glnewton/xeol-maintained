@@ -1,0 +1,72 @@
+[
+  {
+    "name": "bitcoin-core v32.1",
+    "purl": "pkg:github/bitcoin/bitcoin@v32.1",
+    "expected": false
+  },
+  {
+    "name": "bitcoin-core v29.5",
+    "purl": "pkg:github/bitcoin/bitcoin@v29.5",
+    "expected": true
+  },
+  {
+    "name": "meilisearch v1.56.2",
+    "purl": "pkg:github/meilisearch/meilisearch@v1.56.2",
+    "expected": false
+  },
+  {
+    "name": "meilisearch v1.55.1",
+    "purl": "pkg:github/meilisearch/meilisearch@v1.55.1",
+    "expected": true
+  },
+  {
+    "name": "notepad-plus-plus v8.9.9.1",
+    "purl": "pkg:github/notepad-plus-plus/notepad-plus-plus@v8.9.9.1",
+    "expected": false
+  },
+  {
+    "name": "notepad-plus-plus v8.8.9",
+    "purl": "pkg:github/notepad-plus-plus/notepad-plus-plus@v8.8.9",
+    "expected": true
+  },
+  {
+    "name": "weakforced v3.2.0",
+    "purl": "pkg:github/powerdns/weakforced@v3.2.0",
+    "expected": false
+  },
+  {
+    "name": "weakforced v3.0.1",
+    "purl": "pkg:github/powerdns/weakforced@v3.0.1",
+    "expected": true
+  },
+  {
+    "name": "chef-supermarket 5.3.7",
+    "purl": "pkg:github/chef/supermarket@5.3.7",
+    "expected": false
+  },
+  {
+    "name": "chef-supermarket 4.2.89",
+    "purl": "pkg:github/chef/supermarket@4.2.89",
+    "expected": true
+  },
+  {
+    "name": "chef-workstation 25.14.2",
+    "purl": "pkg:github/chef/chef-workstation@25.14.2",
+    "expected": false
+  },
+  {
+    "name": "chef-workstation 24.12.1073",
+    "purl": "pkg:github/chef/chef-workstation@24.12.1073",
+    "expected": true
+  },
+  {
+    "name": "dbt-core v2.0.11",
+    "purl": "pkg:github/dbt-labs/dbt@v2.0.11",
+    "expected": false
+  },
+  {
+    "name": "dbt-core v1.10.23",
+    "purl": "pkg:github/dbt-labs/dbt@v1.10.23",
+    "expected": true
+  }
+]

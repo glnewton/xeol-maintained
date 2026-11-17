@@ -4,7 +4,7 @@ Build and investigate a Xeol-compatible end-of-life database from a verified his
 
 **Status: community reconstruction, with mixed-age data and incomplete coverage.** The foundation is the recovered July 23, 2026 mirror. The September 2 database has **not** been recovered. July 23 is the mirror's packaging date, not proof that its contents were current that day. This project is independent of Xeol and HeroDevs; it is not their original production database builder.
 
-The latest [validated release and comparison](docs/evidence/2026-11-15-r2/README.md) covers **368 policies through artifact mappings** (211 with scanner PURLs), up from 356. It adds Debian 13 support exceptions and passes 73 Python tests, 30 release gates and 34 scoped queries. All 489 policies support explicit project/version lookup; 121 still lack a verified artifact mapping.
+The latest [November 17 results](docs/evidence/2026-11-17/README.md) report **222 products with package identifiers and lifecycle cycles**, versus **81 in the recovered July database**. Within the same 489-policy catalog, identifier coverage is **380 versus 368** in the prior build; 348 policies have at least one matching source-reported latest-version example. There are **109 unmapped policies**, plus separate version/context limits. **83 Python tests, 30 release gates and 52 scoped queries pass.**
 
 ## Start here
 
@@ -16,7 +16,7 @@ The latest [validated release and comparison](docs/evidence/2026-11-15-r2/README
 | Query a release, build the scanner, or rebuild data | [Getting started](docs/GETTING_STARTED.md) |
 | Understand unresolved discrepancies | [Known issues and acceptance criteria](docs/KNOWN_ISSUES.md) |
 | Compare the maintained data with the recovered July database | [Measured database and scanner comparison](docs/COMPARISON.md) |
-| See current gap-closing work | [Latest identity, distributor and evidence results](docs/evidence/2026-11-15-r2/README.md) |
+| See current gap-closing work | [Latest mapping, version and evidence results](docs/evidence/2026-11-17/README.md) |
 | Evaluate native advisory ranges, host OVAL, vendor phases and explicit Go statuses | [Applicability and policy assessment](docs/APPLICABILITY.md) |
 | Understand the pipeline and matching rules | [Architecture](docs/ARCHITECTURE.md), [data model](docs/DATA_MODEL.md) |
 | Try small public inputs | [Examples](examples/README.md) |
@@ -26,6 +26,7 @@ The latest [validated release and comparison](docs/evidence/2026-11-15-r2/README
 | Inspect the measured baseline and checksums | [November 13 evidence snapshot](docs/evidence/2026-11-13/README.md) |
 | Inspect the November 14 hardened snapshot | [November 14 evidence snapshot](docs/evidence/2026-11-14/README.md) |
 | Inspect native applicability, current data and reader proofs | [November 15 evidence snapshot](docs/evidence/2026-11-15/README.md) |
+| Review the current cohort, work queue and reproduction proof | [November 17 evidence snapshot](docs/evidence/2026-11-17/README.md) |
 
 Run these commands from the repository root with Python 3.12:
 

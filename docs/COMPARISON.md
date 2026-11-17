@@ -1,5 +1,7 @@
 # Recovered July snapshot versus maintained November release
 
+The latest [November 17 results](evidence/2026-11-17/README.md) measure **81 → 222** products with PURLs and lifecycle cycles and **301 → 750** distinct PURL strings linked to cycles. On the fixed 489-policy cohort, identity coverage is **368 → 380**; eleven of twelve gains have matching source-reported version routes, while NVIDIA still needs platform/branch context. The standard July diagnostic keeps six finding changes; fourteen additional source-tag cases produce seven justified new EOL findings.
+
 The latest [November 15 r2 comparison](evidence/2026-11-15-r2/README.md) raises scanner policy coverage to **211 versus July's 81**, with **731 versus 301** distinct PURL strings linked to cycles. PURL/CPE artifact coverage is 368 policies, up from 356 in the preceding maintained release. The same 13-case July diagnostic retains six finding differences. Detailed original tables below remain the November 13 baseline.
 
 The [November 15 evidence](evidence/2026-11-15/README.md) repeats the comparison with refreshed inputs and adds measured applicability, provenance and reader checks. It retains the core coverage and six scanner finding changes below.

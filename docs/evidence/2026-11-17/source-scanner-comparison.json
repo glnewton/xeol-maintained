@@ -1,0 +1,108 @@
+{
+  "scanner_sha256": "8243cba7eabbde9b9f6fc3f088a750fc62d298f64cbf7aa01c83672f5a50800d",
+  "cases_sha256": "320537238a0a4e8a963d958f318b367bb9506f375f9784c63eea2ab956da7c87",
+  "method": "Same maintained scanner binary and Syft fixture for both databases, lookahead 0d, isolated caches, empty config/API key, network updates and age gate disabled, database hashes validated. Only cache metadata checksum is filled; original databases are unchanged.",
+  "limitation": "Curated diagnostic cases reuse maintained validation expectations, not independent random ground truth. No finding is not a support verdict. This isolates database changes, not scanner-code changes.",
+  "cases": [
+    {
+      "name": "bitcoin-core v32.1",
+      "purl": "pkg:github/bitcoin/bitcoin@v32.1",
+      "baseline_eol_finding": false,
+      "maintained_eol_finding": false,
+      "expected_maintained_finding": false
+    },
+    {
+      "name": "bitcoin-core v29.5",
+      "purl": "pkg:github/bitcoin/bitcoin@v29.5",
+      "baseline_eol_finding": false,
+      "maintained_eol_finding": true,
+      "expected_maintained_finding": true
+    },
+    {
+      "name": "meilisearch v1.56.2",
+      "purl": "pkg:github/meilisearch/meilisearch@v1.56.2",
+      "baseline_eol_finding": false,
+      "maintained_eol_finding": false,
+      "expected_maintained_finding": false
+    },
+    {
+      "name": "meilisearch v1.55.1",
+      "purl": "pkg:github/meilisearch/meilisearch@v1.55.1",
+      "baseline_eol_finding": false,
+      "maintained_eol_finding": true,
+      "expected_maintained_finding": true
+    },
+    {
+      "name": "notepad-plus-plus v8.9.9.1",
+      "purl": "pkg:github/notepad-plus-plus/notepad-plus-plus@v8.9.9.1",
+      "baseline_eol_finding": false,
+      "maintained_eol_finding": false,
+      "expected_maintained_finding": false
+    },
+    {
+      "name": "notepad-plus-plus v8.8.9",
+      "purl": "pkg:github/notepad-plus-plus/notepad-plus-plus@v8.8.9",
+      "baseline_eol_finding": false,
+      "maintained_eol_finding": true,
+      "expected_maintained_finding": true
+    },
+    {
+      "name": "weakforced v3.2.0",
+      "purl": "pkg:github/powerdns/weakforced@v3.2.0",
+      "baseline_eol_finding": false,
+      "maintained_eol_finding": false,
+      "expected_maintained_finding": false
+    },
+    {
+      "name": "weakforced v3.0.1",
+      "purl": "pkg:github/powerdns/weakforced@v3.0.1",
+      "baseline_eol_finding": false,
+      "maintained_eol_finding": true,
+      "expected_maintained_finding": true
+    },
+    {
+      "name": "chef-supermarket 5.3.7",
+      "purl": "pkg:github/chef/supermarket@5.3.7",
+      "baseline_eol_finding": false,
+      "maintained_eol_finding": false,
+      "expected_maintained_finding": false
+    },
+    {
+      "name": "chef-supermarket 4.2.89",
+      "purl": "pkg:github/chef/supermarket@4.2.89",
+      "baseline_eol_finding": false,
+      "maintained_eol_finding": true,
+      "expected_maintained_finding": true
+    },
+    {
+      "name": "chef-workstation 25.14.2",
+      "purl": "pkg:github/chef/chef-workstation@25.14.2",
+      "baseline_eol_finding": false,
+      "maintained_eol_finding": false,
+      "expected_maintained_finding": false
+    },
+    {
+      "name": "chef-workstation 24.12.1073",
+      "purl": "pkg:github/chef/chef-workstation@24.12.1073",
+      "baseline_eol_finding": false,
+      "maintained_eol_finding": true,
+      "expected_maintained_finding": true
+    },
+    {
+      "name": "dbt-core v2.0.11",
+      "purl": "pkg:github/dbt-labs/dbt@v2.0.11",
+      "baseline_eol_finding": false,
+      "maintained_eol_finding": false,
+      "expected_maintained_finding": false
+    },
+    {
+      "name": "dbt-core v1.10.23",
+      "purl": "pkg:github/dbt-labs/dbt@v1.10.23",
+      "baseline_eol_finding": false,
+      "maintained_eol_finding": true,
+      "expected_maintained_finding": true
+    }
+  ],
+  "changed_findings": 7,
+  "maintained_matches_stored_expectations": true
+}

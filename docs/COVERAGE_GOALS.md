@@ -19,9 +19,9 @@ The comparison tool matches policy slugs present in both snapshots. It reports n
 ```bash
 python src/policy_coverage.py \
   --previous docs/evidence/2026-11-15-r2/policy-coverage.json \
-  --current releases/maintained-2026-11-17/policy-coverage.json \
+  --current releases/maintained-2026-11-17-r2/policy-coverage.json \
   --upstream data/sources/2026-11-17/products-full.json \
-  --out releases/maintained-2026-11-17/coverage-delta.json
+  --out releases/maintained-2026-11-17-r2/coverage-delta.json
 ```
 
 This makes a growing source catalog visible without counting new entries as fixes to the original backlog. `mapping-workqueue.json`/`.csv` route every remaining unmapped policy by its source category and separately list mapped identities with unresolved version examples. Those categories guide research and do not assign support verdicts.

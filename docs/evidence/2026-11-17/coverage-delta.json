@@ -1,0 +1,55 @@
+{
+  "previous_policy_count": 489,
+  "current_policy_count": 489,
+  "shared_policy_cohort": 489,
+  "previous_mapped_in_shared_cohort": 368,
+  "current_mapped_in_shared_cohort": 380,
+  "gained_artifact_mappings": [
+    "bitcoin-core",
+    "chef-supermarket",
+    "chef-workstation",
+    "dbt-core",
+    "elixir",
+    "geoserver",
+    "meilisearch",
+    "nix",
+    "notepad-plus-plus",
+    "nvidia",
+    "rocket-chat",
+    "weakforced"
+  ],
+  "lost_artifact_mappings": [],
+  "new_policy_slugs": [],
+  "removed_policy_slugs": [],
+  "gain_attribution": {
+    "bitcoin-core": "reviewed mapping or reader change",
+    "chef-supermarket": "reviewed mapping or reader change",
+    "chef-workstation": "reviewed mapping or reader change",
+    "dbt-core": "reviewed mapping or reader change",
+    "elixir": "upstream identifiers",
+    "geoserver": "upstream identifiers",
+    "meilisearch": "reviewed mapping or reader change",
+    "nix": "upstream identifiers",
+    "notepad-plus-plus": "reviewed mapping or reader change",
+    "nvidia": "upstream identifiers",
+    "rocket-chat": "upstream identifiers",
+    "weakforced": "reviewed mapping or reader change"
+  },
+  "gains_with_matching_latest_version": [
+    "bitcoin-core",
+    "chef-supermarket",
+    "chef-workstation",
+    "dbt-core",
+    "elixir",
+    "geoserver",
+    "meilisearch",
+    "nix",
+    "notepad-plus-plus",
+    "rocket-chat",
+    "weakforced"
+  ],
+  "gains_needing_context_or_version_rules": [
+    "nvidia"
+  ],
+  "note": "Matched policy slugs define the common denominator. Source additions/removals are separate from mapping gains; repository, container and package-manager PURLs describe different artifact scopes and may overlap."
+}

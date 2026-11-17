@@ -1,0 +1,36 @@
+[
+  {
+    "policy": "sonarqube-server",
+    "result": "No mapping enabled from the community source release",
+    "observed_release": "26.11.0.134175",
+    "release_url": "https://github.com/SonarSource/sonarqube/releases/tag/26.11.0.134175",
+    "release_scope": "See details in the [community announcement](https://community.sonarsource.com/t/sonarqube-community-build-26-11-0-134175-released/190946), and more in the [release notes](https://sonarsource.atlassian.net/issues?jql=project%20%3D%2010139%20and%20fixVersion%20%3D%2040902%20and%20issuetype%20!%3D%20Maintenance).",
+    "reason": "The lifecycle policy covers Server/LTA releases. The current public source release explicitly describes Community Build; the editions and version lines cannot be equated."
+  },
+  {
+    "policy": "cockroachdb",
+    "result": "Exact latest source tag unverified",
+    "requested_url": "https://api.github.com/repos/cockroachdb/cockroach/git/ref/tags/v26.3.0",
+    "status": "404",
+    "older_verified_ref": "refs/tags/v26.2.11",
+    "older_object": {
+      "sha": "ae0352a9739b14e0b27f2b9d907dec30e0408ad3",
+      "type": "commit",
+      "url": "https://api.github.com/repos/cockroachdb/cockroach/git/commits/ae0352a9739b14e0b27f2b9d907dec30e0408ad3"
+    },
+    "reason": "The exact latest-tag lookup returned 404; an older source tag does not establish the latest artifact/version relationship. This does not prove no other published artifact exists."
+  },
+  {
+    "policy": "apache-subversion",
+    "result": "GitHub mirror not enabled under the current binding rules",
+    "github_description": "Mirror of Apache Subversion",
+    "verified_ref": "refs/tags/1.15.0",
+    "object": {
+      "sha": "5d95778e9c3c0c44ae79e4391bad9b3f5d081b78",
+      "type": "tag",
+      "url": "https://api.github.com/repos/apache/subversion/git/tags/5d95778e9c3c0c44ae79e4391bad9b3f5d081b78"
+    },
+    "publisher_page": "https://subversion.apache.org/source-code.html",
+    "reason": "The retained canonical source page and curator metadata do not supply the repository binding required by this adapter. An official SCM/mirror relationship or distribution coordinate remains to verify."
+  }
+]

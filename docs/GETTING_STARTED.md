@@ -21,7 +21,7 @@ Replace `/path/to/` with the location of the bundle supplied by the person shari
 
 The code archive contains **no database**. Obtain the database and evidence artifacts from the person sharing the project or a future release publisher. No permanent public download service is configured.
 
-For the current evaluated snapshot, place `knowledge.db.gz`, `xeol-db.tar.gz`, `summary.json`, and `validation.json` under `releases/maintained-2026-11-15-r2/`. Compare their hashes with the [recorded evidence](evidence/2026-11-15-r2/README.md) or the matching release manifest before using them. From the repository root:
+For the current evaluated snapshot, place `knowledge.db.gz`, `xeol-db.tar.gz`, `summary.json`, and `validation.json` under `releases/maintained-2026-11-17-r2/`. Compare their hashes with the [recorded evidence](evidence/2026-11-17/README.md) or the matching release manifest before using them. From the repository root:
 
 ```bash
 python - <<'PY'
@@ -29,17 +29,17 @@ import gzip
 import pathlib
 import shutil
 
-release = pathlib.Path('releases/maintained-2026-11-15-r2')
+release = pathlib.Path('releases/maintained-2026-11-17-r2')
 target = release / 'knowledge.db'
 with gzip.open(release / 'knowledge.db.gz', 'rb') as source, target.open('xb') as output:
     shutil.copyfileobj(source, output)
 PY
 
-python src/query.py --db releases/maintained-2026-11-15-r2/knowledge.db \
+python src/query.py --db releases/maintained-2026-11-17-r2/knowledge.db \
   package 'pkg:pypi/django@4.2.0'
-python src/query.py --db releases/maintained-2026-11-15-r2/knowledge.db \
+python src/query.py --db releases/maintained-2026-11-17-r2/knowledge.db \
   vendor 'Access 2010'
-python src/query.py --db releases/maintained-2026-11-15-r2/knowledge.db \
+python src/query.py --db releases/maintained-2026-11-17-r2/knowledge.db \
   sbom examples/inventory.cdx.json --strict-unknown
 ```
 
@@ -59,7 +59,7 @@ The Python query paths share a five-day freshness policy. Stale/missing/future l
 Distributor example, requiring `dpkg` on the machine running the query:
 
 ```bash
-python src/query.py --db releases/maintained-2026-11-15-r2/knowledge.db package \
+python src/query.py --db releases/maintained-2026-11-17-r2/knowledge.db package \
   'pkg:deb/debian/mariadb-server@1:10.11.6-0+deb12u1' --distro debian:bookworm
 ```
 
@@ -87,7 +87,7 @@ export XEOL_DB_VALIDATE_BY_HASH_ON_START=true
 export XEOL_CHECK_FOR_APP_UPDATE=false
 export XEOL_API_KEY=''
 
-bin/xeol db import releases/maintained-2026-11-15-r2/xeol-db.tar.gz
+bin/xeol db import releases/maintained-2026-11-17-r2/xeol-db.tar.gz
 bin/xeol db status
 bin/xeol sbom:examples/inventory.syft.json -o json -l 0d
 ```
@@ -124,7 +124,7 @@ A required missing source, corrupt input, parse error, or failing validation sto
 python -c 'import json; print(json.load(open("latest.json"))["release"])'
 ```
 
-Use that printed path in place of `releases/maintained-2026-11-15-r2` in query commands for the new release.
+Use that printed path in place of `releases/maintained-2026-11-17-r2` in query commands for the new release.
 
 ## Rebuild from retained inputs
 

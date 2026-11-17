@@ -1,0 +1,62 @@
+{
+  "jammy": {
+    "context": {
+      "distribution": "ubuntu:jammy",
+      "architecture": "amd64",
+      "complete_inventory": true,
+      "packages": [
+        {
+          "name": "openssl",
+          "version": "3.0.2-0ubuntu1.19",
+          "architecture": "amd64"
+        }
+      ],
+      "kernel": {
+        "release": "5.15.0-52-generic",
+        "machine": "x86_64"
+      }
+    },
+    "summary": {
+      "not_affected": 30427,
+      "affected": 10335
+    },
+    "freshness": {
+      "as_of": "2026-11-17T08:14:09.482593+00:00",
+      "max_age_days": 5,
+      "status": "current",
+      "usable": true,
+      "age_seconds": 4389.679
+    },
+    "note": "Controlled complete inventory; not this machine inventory and not a support eligibility claim."
+  },
+  "noble": {
+    "context": {
+      "distribution": "ubuntu:noble",
+      "architecture": "amd64",
+      "complete_inventory": true,
+      "packages": [
+        {
+          "name": "openssl",
+          "version": "3.0.13-0ubuntu3.3",
+          "architecture": "amd64"
+        }
+      ],
+      "kernel": {
+        "release": "6.8.0-31-generic",
+        "machine": "x86_64"
+      }
+    },
+    "summary": {
+      "not_affected": 26994,
+      "affected": 10337
+    },
+    "freshness": {
+      "as_of": "2026-11-17T08:14:09.488419+00:00",
+      "max_age_days": 5,
+      "status": "current",
+      "usable": true,
+      "age_seconds": 4397.104
+    },
+    "note": "Controlled complete inventory; not this machine inventory and not a support eligibility claim."
+  }
+}

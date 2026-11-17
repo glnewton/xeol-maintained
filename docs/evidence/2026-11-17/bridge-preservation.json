@@ -1,0 +1,47 @@
+{
+  "original_bridge_records": 1157,
+  "current_bridge_records": 1161,
+  "lost_legacy_policy_pairs": [],
+  "new_legacy_policy_pairs": [
+    [
+      -617962248,
+      "dropwizard"
+    ],
+    [
+      -344167201,
+      "kotlin"
+    ]
+  ],
+  "case_normalized_records": [
+    [
+      -1510543221,
+      "icinga-web",
+      "case-insensitive GitHub source coordinate",
+      "Icinga/icingaweb2"
+    ],
+    [
+      -1297826542,
+      "icinga",
+      "case-insensitive GitHub source coordinate",
+      "Icinga/icinga-core"
+    ],
+    [
+      49003975,
+      "kong-gateway",
+      "case-insensitive GitHub source coordinate",
+      "Kong/kong"
+    ],
+    [
+      609332701,
+      "icinga-web",
+      "case-insensitive GitHub source coordinate",
+      "Icinga/icinga-web"
+    ],
+    [
+      1704163238,
+      "icinga",
+      "case-insensitive GitHub source coordinate",
+      "Icinga/icinga2"
+    ]
+  ]
+}

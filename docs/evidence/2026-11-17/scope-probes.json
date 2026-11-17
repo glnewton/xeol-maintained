@@ -1,0 +1,70 @@
+{
+  "temurin": {
+    "cpe": "cpe:2.3:a:eclipse:temurin",
+    "status": "supported",
+    "scope": "explicitly declared CPE product; support contract not inferred",
+    "product": "Eclipse Temurin",
+    "slug": "eclipse-temurin",
+    "version": "27.0.1.0.2+1",
+    "source": "endoflife.date",
+    "source_as_of": "2026-11-17T03:28:48+00:00",
+    "cycle": "27",
+    "eol_date": "2027-03-23",
+    "freshness": {
+      "as_of": "2026-11-17T03:28:48+00:00",
+      "max_age_days": 5,
+      "status": "current",
+      "usable": true,
+      "age_seconds": 21234.73
+    },
+    "coverage": "current_cpe_mapping"
+  },
+  "nvidia": {
+    "cpe": "cpe:2.3:a:nvidia:gpu_display_driver",
+    "status": "unknown",
+    "scope": "explicitly declared CPE product; support contract not inferred",
+    "product": "NVIDIA Driver",
+    "slug": "nvidia",
+    "version": "620.70.06",
+    "source": "endoflife.date",
+    "source_as_of": "2026-11-17T03:28:48+00:00",
+    "reason": "no verified cycle for this version",
+    "coverage": "current_cpe_mapping"
+  },
+  "dbt_source": {
+    "purl": "pkg:github/dbt-labs/dbt@v2.0.11",
+    "identity": "pkg:github/dbt-labs/dbt",
+    "version": "v2.0.11",
+    "scope": "default",
+    "status": "supported",
+    "coverage": "current_mapping",
+    "source": "reviewed-publisher-identity",
+    "source_as_of": "2026-11-17T03:28:48+00:00",
+    "freshness": {
+      "as_of": "2026-11-17T03:28:48+00:00",
+      "max_age_days": 5,
+      "status": "current",
+      "usable": true,
+      "age_seconds": 21234.73
+    },
+    "product": "dbt Core",
+    "cycle": "2.0",
+    "eol_date": "2027-09-14",
+    "support_phases": {
+      "eoasFrom": null,
+      "eolFrom": "2027-09-14",
+      "eoesFrom": null,
+      "isMaintained": true
+    }
+  },
+  "dbt_pypi": {
+    "purl": "pkg:pypi/dbt-core@2.0.11",
+    "identity": "pkg:pypi/dbt-core",
+    "version": "2.0.11",
+    "scope": "default",
+    "status": "unknown",
+    "coverage": "historical_only",
+    "reason": "historical policy has not been refreshed",
+    "historical_mapping_count": 1
+  }
+}

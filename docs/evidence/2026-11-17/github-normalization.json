@@ -1,0 +1,22 @@
+{
+  "specification": "https://raw.githubusercontent.com/package-url/purl-spec/main/types/github-definition.json",
+  "source_sha256": "72708ea3c3636d2d44ea626e13618c2f739b74fe5e23715e51f111f3401c36ae",
+  "namespace": {
+    "requirement": "required",
+    "case_sensitive": false,
+    "native_name": "user or organization",
+    "note": "The namespace is the user or organization. It is not case sensitive and shall be lowercased."
+  },
+  "name": {
+    "requirement": "required",
+    "case_sensitive": false,
+    "native_name": "repository name",
+    "note": "The name is the repository name. It is not case sensitive and shall be lowercased."
+  },
+  "version": {
+    "requirement": "optional",
+    "native_name": "commit or tag",
+    "note": "The version is a commit or tag."
+  },
+  "scope": "GitHub names fold case; Go paths, tag versions and qualifier/subpath values keep their declared case."
+}

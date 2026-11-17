@@ -1,0 +1,47 @@
+{
+  "checked_at": "2026-11-17T09:54:03.771907+00:00",
+  "unit_tests": 83,
+  "unit_test_exit_code": 0,
+  "unit_log_sha256": "246d04722655108b748cb5d7ef7c2213bdf3013a050a6fe7a872ef6733204dde",
+  "documentation": "Checked 221 local links in 26 Markdown files.",
+  "scanner_audit_matches_binary_and_patch": true,
+  "scanner_binary_sha256": "8243cba7eabbde9b9f6fc3f088a750fc62d298f64cbf7aa01c83672f5a50800d",
+  "binary_archive_sha256": "10e7293ed6e18a1934571521a5f4dc5f757bda49eb019c03713c197819ef7f32",
+  "installed_database_matches_release": true,
+  "database_sha256": "9fc4c17384fbf4d3ce6769b2c36111d0f4a6011a5b70c6844cca145c1c57412e",
+  "installed_assessment": {
+    "packages": [
+      {
+        "purl": "pkg:github/meilisearch/meilisearch@v1.55.1",
+        "identity": "pkg:github/meilisearch/meilisearch",
+        "version": "v1.55.1",
+        "status": "eol",
+        "scope": "default",
+        "coverage": "current_mapping",
+        "product": "Meilisearch",
+        "cycle": "1.55",
+        "eol_date": "2026-10-26T00:00:00Z",
+        "source": "reviewed-publisher-identity",
+        "source_as_of": "2026-11-17T03:28:48+00:00"
+      },
+      {
+        "purl": "pkg:github/dbt-labs/dbt@v2.0.11",
+        "identity": "pkg:github/dbt-labs/dbt",
+        "version": "v2.0.11",
+        "status": "supported",
+        "scope": "default",
+        "coverage": "current_mapping",
+        "product": "dbt Core",
+        "cycle": "2.0",
+        "eol_date": "2027-09-14T00:00:00Z",
+        "source": "reviewed-publisher-identity",
+        "source_as_of": "2026-11-17T03:28:48+00:00"
+      }
+    ],
+    "scope_note": "Current upstream lifecycle evidence; unknown is not supported. Vendor and distributor eligibility are separate. No historical vulnerability counts are reported.",
+    "summary": {
+      "eol": 1,
+      "supported": 1
+    }
+  }
+}

@@ -1,0 +1,225 @@
+[
+  {
+    "name": "bitnami/drupal.json",
+    "url": "https://hub.docker.com/v2/repositories/bitnami/drupal-nginx/",
+    "required": false,
+    "retrieved_at": "2026-11-17T08:13:25.003021+00:00",
+    "attempts": [
+      {
+        "number": 1,
+        "error": "HTTP Error 404: Not Found",
+        "status": 404
+      }
+    ],
+    "status": 404,
+    "error": "HTTP Error 404: Not Found",
+    "resolution": "Image/version and maintainer-policy evidence required; a missing endpoint does not establish EOL."
+  },
+  {
+    "name": "bitnami/wordpress.json",
+    "url": "https://hub.docker.com/v2/repositories/bitnami/wordpress-intel/",
+    "required": false,
+    "retrieved_at": "2026-11-17T08:13:25.064722+00:00",
+    "attempts": [
+      {
+        "number": 1,
+        "error": "HTTP Error 404: Not Found",
+        "status": 404
+      }
+    ],
+    "status": 404,
+    "error": "HTTP Error 404: Not Found",
+    "resolution": "Image/version and maintainer-policy evidence required; a missing endpoint does not establish EOL."
+  },
+  {
+    "name": "policies/antix.body",
+    "url": "https://www.antixforum.com/forums/topic/when-is-end-of-support-for-stable-antix-versions-17-19/#post-26424",
+    "required": false,
+    "retrieved_at": "2026-11-17T08:13:27.735172+00:00",
+    "attempts": [
+      {
+        "number": 1,
+        "error": "HTTP Error 403: Forbidden",
+        "status": 403
+      }
+    ],
+    "status": 403,
+    "error": "HTTP Error 403: Forbidden",
+    "resolution": "Source unavailable; no lifecycle fact inferred."
+  },
+  {
+    "name": "policies/joomla.body",
+    "url": "https://docs.joomla.org/Release_and_support_cycle",
+    "required": false,
+    "retrieved_at": "2026-11-17T08:13:44.349841+00:00",
+    "attempts": [
+      {
+        "number": 1,
+        "error": "HTTP Error 403: Forbidden",
+        "status": 403
+      }
+    ],
+    "status": 403,
+    "error": "HTTP Error 403: Forbidden",
+    "alternative_evidence": "policy-alternatives/joomla.body",
+    "resolution": "Scoped publisher alternative retained at policy-alternatives/joomla.body; original failure retained."
+  },
+  {
+    "name": "policies/kindle.body",
+    "url": "https://www.amazon.com/gp/help/customer/display.html?nodeId=GF3LDHSB5YM9BYF7",
+    "required": false,
+    "retrieved_at": "2026-11-17T08:13:45.410819+00:00",
+    "attempts": [
+      {
+        "number": 1,
+        "error": "HTTP Error 503: Service Unavailable",
+        "status": 503,
+        "retry_delay_seconds": 1
+      },
+      {
+        "number": 2,
+        "error": "HTTP Error 503: Service Unavailable",
+        "status": 503,
+        "retry_delay_seconds": 2
+      },
+      {
+        "number": 3,
+        "error": "HTTP Error 503: Service Unavailable",
+        "status": 503
+      }
+    ],
+    "status": 503,
+    "error": "HTTP Error 503: Service Unavailable",
+    "alternative_evidence": "policy-alternatives/kindle.body",
+    "resolution": "Scoped publisher alternative retained at policy-alternatives/kindle.body; original failure retained."
+  },
+  {
+    "name": "policies/neo4j.body",
+    "url": "https://neo4j.com/terms/support-terms/",
+    "required": false,
+    "retrieved_at": "2026-11-17T08:13:50.917846+00:00",
+    "attempts": [
+      {
+        "number": 1,
+        "error": "HTTP Error 403: Forbidden",
+        "status": 403
+      }
+    ],
+    "status": 403,
+    "error": "HTTP Error 403: Forbidden",
+    "alternative_evidence": "policy-alternatives/neo4j.body",
+    "resolution": "Scoped publisher alternative retained at policy-alternatives/neo4j.body; original failure retained."
+  },
+  {
+    "name": "policies/openjdk-builds-from-oracle.body",
+    "url": "https://jdk.java.net/",
+    "required": false,
+    "retrieved_at": "2026-11-17T08:13:53.547805+00:00",
+    "attempts": [
+      {
+        "number": 1,
+        "error": "HTTP Error 403: Forbidden",
+        "status": 403
+      }
+    ],
+    "status": 403,
+    "error": "HTTP Error 403: Forbidden",
+    "resolution": "Source unavailable; no lifecycle fact inferred."
+  },
+  {
+    "name": "policies/opensuse.body",
+    "url": "https://en.opensuse.org/Lifetime",
+    "required": false,
+    "retrieved_at": "2026-11-17T08:13:53.731866+00:00",
+    "attempts": [
+      {
+        "number": 1,
+        "error": "HTTP Error 403: Forbidden",
+        "status": 403
+      }
+    ],
+    "status": 403,
+    "error": "HTTP Error 403: Forbidden",
+    "alternative_evidence": "policy-alternatives/opensuse.body",
+    "resolution": "Scoped publisher alternative retained at policy-alternatives/opensuse.body; original failure retained."
+  },
+  {
+    "name": "policies/wordpress.body",
+    "url": "https://codex.wordpress.org/Supported_Versions",
+    "required": false,
+    "retrieved_at": "2026-11-17T08:14:05.691831+00:00",
+    "attempts": [
+      {
+        "number": 1,
+        "error": "HTTP Error 403: Forbidden",
+        "status": 403
+      }
+    ],
+    "status": 403,
+    "error": "HTTP Error 403: Forbidden",
+    "alternative_evidence": "policy-alternatives/wordpress.body",
+    "resolution": "Scoped publisher alternative retained at policy-alternatives/wordpress.body; original failure retained."
+  },
+  {
+    "name": "rapidfort/wordpress.json",
+    "url": "https://hub.docker.com/v2/repositories/rapidfort/wordpress/",
+    "required": false,
+    "retrieved_at": "2026-11-17T08:13:25.139676+00:00",
+    "attempts": [
+      {
+        "number": 1,
+        "error": "HTTP Error 404: Not Found",
+        "status": 404
+      }
+    ],
+    "status": 404,
+    "error": "HTTP Error 404: Not Found",
+    "resolution": "Image/version and maintainer-policy evidence required; a missing endpoint does not establish EOL."
+  },
+  {
+    "name": "registry/maven/org.apache.grails%2Fgrails.body",
+    "url": "https://repo.maven.apache.org/maven2/org/apache/grails/grails/maven-metadata.xml",
+    "required": false,
+    "retrieved_at": "2026-11-17T08:14:22.526269+00:00",
+    "attempts": [
+      {
+        "number": 1,
+        "error": "HTTP Error 404: Not Found",
+        "status": 404
+      }
+    ],
+    "status": 404,
+    "error": "HTTP Error 404: Not Found",
+    "resolution": "Published grails-core POM establishes the corrected artifact; unresolved coordinate withheld."
+  },
+  {
+    "name": "registry/npm/next.body",
+    "url": "https://registry.npmjs.org/next",
+    "required": false,
+    "retrieved_at": "2026-11-17T08:14:26.463992+00:00",
+    "attempts": [
+      {
+        "number": 1,
+        "error": "source exceeds size limit",
+        "status": null
+      }
+    ],
+    "error": "source exceeds size limit",
+    "resolution": "Latest-only metadata retained separately; full metadata exceeds the download bound."
+  },
+  {
+    "name": "registry/npm/renovate.body",
+    "url": "https://registry.npmjs.org/renovate",
+    "required": false,
+    "retrieved_at": "2026-11-17T08:14:27.335815+00:00",
+    "attempts": [
+      {
+        "number": 1,
+        "error": "source exceeds size limit",
+        "status": null
+      }
+    ],
+    "error": "source exceeds size limit",
+    "resolution": "Latest-only metadata retained separately; full metadata exceeds the download bound."
+  }
+]

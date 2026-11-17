@@ -1,0 +1,33 @@
+{
+  "canonical_repository": "dbt-labs/dbt",
+  "canonical_repository_id": 53548867,
+  "old_name_canonical_repository": "dbt-labs/dbt",
+  "old_name_repository_id": 53548867,
+  "same_repository": true,
+  "published_source_tag": "refs/tags/v2.0.11",
+  "source_tag_object": {
+    "sha": "9e3fd768721d49dbfd89ad4b332ecea88ba5ea85",
+    "type": "tag",
+    "url": "https://api.github.com/repos/dbt-labs/dbt/git/tags/9e3fd768721d49dbfd89ad4b332ecea88ba5ea85"
+  },
+  "v2_manifest_package_name": "dbt-core",
+  "source_readme_note": "v2 is a Rust rewrite; Python v1 development moved to 1.latest.",
+  "public_pypi_latest": "1.12.7",
+  "v2_pypi_lookup": {
+    "name": "dbt-v2-pypi.json",
+    "url": "https://pypi.org/pypi/dbt-core/2.0.11/json",
+    "required": false,
+    "retrieved_at": "2026-11-17T08:57:05.627914+00:00",
+    "attempts": [
+      {
+        "number": 1,
+        "error": "HTTP Error 404: Not Found",
+        "status": 404
+      }
+    ],
+    "status": 404,
+    "error": "HTTP Error 404: Not Found"
+  },
+  "enabled_mapping": "pkg:github/dbt-labs/dbt",
+  "pypi_mapping_enabled": false
+}
