@@ -98,7 +98,34 @@ def verified(sources, products, resources, rules=None):
         latest_link = (policy["releases"][0].get("latest") or {}).get("link") or ""
         repo = rule.get("repository")
         if repo:
-            if rule.get("policy_source"):
+            if rule.get("policy_binding"):
+                binding = rule["policy_binding"]
+                require(
+                    binding["key"] in ["git", "repository", "github_releases"],
+                    "unsupported policy repository field",
+                )
+                document = retained[binding["file"]]
+                require(
+                    document.startswith("---\n") and "\n---" in document[4:],
+                    "curator front matter missing",
+                )
+                front = document.split("\n---", 1)[0]
+                expected = (
+                    repo
+                    if binding["key"] != "github_releases"
+                    else urllib.parse.urlsplit(repo).path.lstrip("/")
+                )
+                values = re.findall(
+                    r"^\s*(?:-\s+)?" + binding["key"] + r":\s*([^\s#]+)", front, re.M
+                )
+                require(
+                    any(
+                        repository(v.strip("\"'")).lower() == expected.lower()
+                        for v in values
+                    ),
+                    "curator repository binding differs",
+                )
+            elif rule.get("policy_source"):
                 require(
                     repo + ".git" in retained[rule["policy_source"]],
                     "curator project repository changed",
@@ -121,10 +148,93 @@ def verified(sources, products, resources, rules=None):
                 "pypi": "pypi",
                 "golang": "golang",
                 "maven": "maven",
+                "github": "github",
             }.get(kind),
             "artifact ecosystem differs",
         )
-        if kind == "golang":
+        if kind == "github":
+            metadata = json.loads(retained[rule["repository_file"]])
+            expected_repo = urllib.parse.urlsplit(repo).path.lstrip("/")
+            require(
+                isinstance(metadata.get("id"), int)
+                and metadata["id"] > 0
+                and metadata.get("full_name", "").lower() == expected_repo.lower()
+                and repository(metadata.get("html_url", "")).lower() == repo.lower(),
+                "GitHub repository identity differs",
+            )
+            require(
+                parsed["path"] == expected_repo.lower(),
+                "GitHub PURL differs from publisher repository",
+            )
+            for alias in rule.get("repository_alias_files", []):
+                old = json.loads(retained[alias])
+                require(
+                    old.get("id") == metadata["id"]
+                    and old.get("full_name", "").lower() == expected_repo.lower(),
+                    "GitHub repository alias identity differs",
+                )
+            for release in [
+                {
+                    "version": version,
+                    "ref_file": rule["ref_file"],
+                    "annotated_file": rule.get("annotated_file"),
+                }
+            ] + rule.get("additional_releases", []):
+                tag = json.loads(retained[release["ref_file"]])
+                require(
+                    tag.get("ref") == "refs/tags/" + release["version"],
+                    "GitHub tag does not match declared version",
+                )
+                ref_prefix = (
+                    "https://api.github.com/repos/" + expected_repo + "/git/refs/tags/"
+                )
+                require(
+                    tag.get("url", "").lower().startswith(ref_prefix.lower())
+                    and tag["url"][len(ref_prefix) :] == release["version"],
+                    "GitHub tag belongs to a different repository",
+                )
+                obj = tag.get("object", {})
+                require(
+                    obj.get("type") in ["commit", "tag"]
+                    and bool(re.fullmatch("[0-9a-f]{40}", obj.get("sha", ""))),
+                    "invalid GitHub reference object",
+                )
+                if obj["type"] == "tag":
+                    require(
+                        bool(release.get("annotated_file")),
+                        "annotated tag object missing",
+                    )
+                    annotated = json.loads(retained[release["annotated_file"]])
+                    expected_object_url = (
+                        "https://api.github.com/repos/"
+                        + expected_repo
+                        + "/git/tags/"
+                        + obj["sha"]
+                    )
+                    require(
+                        obj.get("url", "").lower() == expected_object_url.lower()
+                        and annotated.get("url", "").lower()
+                        == expected_object_url.lower()
+                        and annotated.get("sha") == obj["sha"]
+                        and annotated.get("tag") == release["version"]
+                        and annotated.get("object", {}).get("type") == "commit"
+                        and bool(
+                            re.fullmatch(
+                                "[0-9a-f]{40}",
+                                annotated.get("object", {}).get("sha", ""),
+                            )
+                        ),
+                        "annotated tag version or commit differs",
+                    )
+                require(
+                    choose_cycle(
+                        release["version"],
+                        [{"release_cycle": r["name"]} for r in policy["releases"]],
+                    )
+                    is not None,
+                    "published source tag has no lifecycle cycle",
+                )
+        elif kind == "golang":
             mod = next(v for k, v in retained.items() if k.endswith(".mod"))
             match = re.search(r'^module\s+(?:"([^"\n]+)"|([^\s]+))\s*$', mod, re.M)
             require(

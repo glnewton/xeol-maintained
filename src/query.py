@@ -60,6 +60,23 @@ class Database:
     def age(self, timestamp):
         return freshness(timestamp, self.now)
 
+    def identity_mappings(self, identity):
+        # Older snapshots retained GitHub spelling. Case folding applies only
+        # to bare GitHub repository names, never Go paths or qualifier values.
+        compare = (
+            " COLLATE NOCASE"
+            if identity.startswith("pkg:github/")
+            and "?" not in identity
+            and "#" not in identity
+            else ""
+        )
+        return [
+            dict(r)
+            for r in self.db.execute(
+                "select * from identity_map where identity=?" + compare, (identity,)
+            )
+        ]
+
     def resource_age(self, name):
         row = self.db.execute(
             "select as_of from resources where name=?", (name,)
@@ -276,19 +293,9 @@ class Database:
         ):
             result.update(coverage="withheld", reason="; ".join(sorted(set(reasons))))
             return result
-        maps = [
-            dict(r)
-            for r in self.db.execute(
-                "select * from identity_map where identity=?", (identity,)
-            )
-        ]
+        maps = self.identity_mappings(identity)
         if not maps and p["qualifiers"] and scope == "upstream" and not p["subpath"]:
-            maps = [
-                dict(r)
-                for r in self.db.execute(
-                    "select * from identity_map where identity=?", (p["bare"],)
-                )
-            ]
+            maps = self.identity_mappings(p["bare"])
             result["identity_context"] = (
                 "explicit upstream lookup ignores distribution qualifiers"
             )

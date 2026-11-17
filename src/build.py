@@ -114,6 +114,8 @@ CREATE TABLE current_products(slug TEXT PRIMARY KEY,product_id INTEGER,source TE
 CREATE TABLE lifecycle_evidence(product_id INTEGER,cycle TEXT,payload TEXT,source TEXT,as_of TEXT,PRIMARY KEY(product_id,cycle));
 CREATE TABLE identity_warnings(identity TEXT PRIMARY KEY,reason TEXT,source TEXT);
 CREATE TABLE identity_map(identity TEXT,product_id INTEGER,scope TEXT,source TEXT,as_of TEXT,reason TEXT,PRIMARY KEY(identity,product_id,scope));
+CREATE INDEX identity_casefold ON identity_map(identity COLLATE NOCASE);
+CREATE INDEX purl_casefold ON purls(purl COLLATE NOCASE);
 CREATE TABLE quarantine(table_name TEXT,row_id INTEGER,original_row TEXT,reason TEXT,source_evidence TEXT,PRIMARY KEY(table_name,row_id));
 CREATE TABLE identity_bridges(legacy_id INTEGER,current_id INTEGER,method TEXT,evidence TEXT,PRIMARY KEY(legacy_id,current_id,method));
 CREATE TABLE advisory_links(purl TEXT,legacy_product_id INTEGER,current_product_id INTEGER,reason TEXT);
@@ -841,7 +843,7 @@ CREATE TABLE feed_coverage(ecosystem TEXT PRIMARY KEY,records INTEGER,matched_re
         assert db.execute("pragma integrity_check").fetchone()[0] == "ok"
         from policy_coverage import write as write_coverage
 
-        coverage = write_coverage(db, temp)
+        coverage = write_coverage(db, temp, products)
         db.close()
         metadata = {
             "built": basetime,

@@ -86,6 +86,8 @@ Rollback uses the same procedure with the previous retained release path. It cha
 
 ## Restore the base without network
 
+For `src/restore.py --compare-to`, the reference release may contain only `knowledge.db.gz` and `xeol-db.tar.gz`. The tool hashes decoded database bytes in a stream and checks any recorded summary hashes; it does not require duplicate uncompressed reference databases. The restored outputs are still compared as both databases and both compressed artifacts.
+
 Place the separately supplied verified base archive at `data/base/baseline.tar.gz` (the sharing handoff also calls the same bytes `xeol-base-2026-07-23.tar.gz`). Then run:
 
 ```bash

@@ -280,17 +280,63 @@ def validate(release, base, sources, scanner=None, require_scanner=False):
         ),
     ]
     for rule in reviewed:
+        for version in [rule["version"]] + [
+            r["version"] for r in rule.get("additional_releases", [])
+        ]:
 
-        def check_rule(rule=rule):
-            observed = q.package(rule["purl"] + "@" + rule["version"], advisories=False)
-            expected = q.product(rule["slug"], rule["version"])
-            return (
-                observed["status"] != "unknown"
-                and observed["status"] == expected["status"]
-                and observed.get("cycle") == expected.get("cycle")
+            def check_rule(rule=rule, version=version):
+                observed = q.package(rule["purl"] + "@" + version, advisories=False)
+                expected = q.product(rule["slug"], version)
+                return (
+                    observed["status"] != "unknown"
+                    and observed["status"] == expected["status"]
+                    and observed.get("cycle") == expected.get("cycle")
+                )
+
+            tests.append(
+                (
+                    "Published artifact maps to " + rule["purl"] + "@" + version,
+                    check_rule,
+                )
             )
-
-        tests.append(("Published artifact maps to " + rule["purl"], check_rule))
+    tests.extend(
+        [
+            (
+                "GitHub repository names accept retained case",
+                lambda: q.package(
+                    "pkg:github/PowerDNS/Weakforced@v3.2.0", advisories=False
+                )["status"]
+                == q.product("weakforced", "v3.2.0")["status"]
+                != "unknown",
+            ),
+            (
+                "GitHub commits do not guess a release version",
+                lambda: q.package(
+                    "pkg:github/powerdns/weakforced@" + "a" * 40, advisories=False
+                )["status"]
+                == "unknown",
+            ),
+        ]
+    )
+    tests.extend(
+        [
+            (
+                "Temurin five-part numeric build selects its published cycle",
+                lambda: q.cpe("cpe:2.3:a:eclipse:temurin:27.0.1.0.2+1:*:*:*:*:*:*:*")[
+                    "status"
+                ]
+                == q.product("eclipse-temurin", "27.0.1.0.2+1")["status"]
+                != "unknown",
+            ),
+            (
+                "NVIDIA identity does not infer platform-specific branch",
+                lambda: q.cpe(
+                    "cpe:2.3:a:nvidia:gpu_display_driver:620.70.06:*:*:*:*:*:*:*"
+                )["status"]
+                == "unknown",
+            ),
+        ]
+    )
     tests.extend(
         [
             (
@@ -524,7 +570,15 @@ def validate(release, base, sources, scanner=None, require_scanner=False):
                 raw: reference.package(raw, advisories=False)["status"]
                 for raw in observed
             }
-            aliases = [r["purl"] + "@" + r["version"] for r in reviewed]
+            aliases = list(
+                dict.fromkeys(
+                    r["purl"] + "@" + version
+                    for r in reviewed
+                    for version in [r["version"]]
+                    + [p["version"] for p in r.get("additional_releases", [])]
+                )
+            )
+            aliases.append("pkg:github/PowerDNS/Weakforced@v3.2.0")
             alias_result = command(
                 assessment_args + aliases, "reviewed-artifact-assessment"
             )

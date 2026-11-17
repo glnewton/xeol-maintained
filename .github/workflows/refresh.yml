@@ -29,6 +29,19 @@ jobs:
         run: python scripts/audit-python-vendor.py
       - name: Collect, rebuild and validate
         run: python src/refresh.py
+      - name: Compare coverage with the recorded policy baseline
+        run: |
+          python - <<'PY'
+          import json, pathlib, sys
+          sys.path.insert(0, 'src')
+          from policy_coverage import compare
+          release = pathlib.Path(json.loads(pathlib.Path('latest.json').read_text())['release'])
+          snapshot = json.loads((release / 'build-context.json').read_text())['source_snapshot']
+          previous = json.loads(pathlib.Path('docs/evidence/2026-11-15-r2/policy-coverage.json').read_text())
+          current = json.loads((release / 'policy-coverage.json').read_text())
+          upstream = json.loads((pathlib.Path('data/sources') / snapshot / 'products-full.json').read_text())['result']
+          (release / 'coverage-delta.json').write_text(json.dumps(compare(previous, current, upstream), indent=2) + '\n')
+          PY
       - name: Retain validated database and provenance
         uses: actions/upload-artifact@v4
         with:
@@ -48,6 +61,8 @@ jobs:
             releases/**/source-exceptions.json
             releases/**/resource-backlog-summary.json
             releases/**/policy-coverage.json
+            releases/**/coverage-delta.json
+            releases/**/mapping-workqueue.json
             releases/**/*.csv
             releases/**/validation/*.json
             releases/**/validation/*.stdout

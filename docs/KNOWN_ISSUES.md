@@ -134,6 +134,6 @@ The generated report now reads current validation, coverage, downloads and relea
 
 ## XEOL-014 dbt product and Python package lineage
 
-The current lifecycle API lists dbt 2.0 and links `dbt-labs/dbt`. PyPI's published `dbt-core` metadata remains on 1.12.7 and links `dbt-labs/dbt-core`; the attempted 2.0.11 registry endpoint returns 404. These observations do not establish one artifact identity across all product cycles.
+The repository-name question is resolved: both names resolve to GitHub repository ID 53548867. The retained v2 tag, manifest and README identify a Rust rewrite and direct Python v1 development to a separate branch. A verified source-repository PURL is now available. Public PyPI publication and the applicable package-distribution scope remain separate; no new `pkg:pypi/dbt-core` mapping is enabled.
 
-**Closure:** document the project/package lineage, verify published versions and scope the applicable lifecycle cycles before enabling a mapping. The [retained discrepancy](evidence/2026-11-15-r2/dbt-source-discrepancy.json) makes that work reviewable. No new dbt mapping was guessed.
+**Closure:** verify public package publication and applicable cycles before enabling a package-manager mapping. The [earlier discrepancy](evidence/2026-11-15-r2/dbt-source-discrepancy.json) is historical; [current scope and goals](COVERAGE_GOALS.md) explain the newly established repository lineage.

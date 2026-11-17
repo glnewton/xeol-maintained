@@ -182,5 +182,302 @@
         "url": "https://repo.maven.apache.org/maven2/org/apache/hop/hop/2.20.0/hop-2.20.0.pom"
       }
     ]
+  },
+  {
+    "slug": "bitcoin-core",
+    "purl": "pkg:github/bitcoin/bitcoin",
+    "kind": "github",
+    "version": "v32.1",
+    "repository": "https://github.com/bitcoin/bitcoin",
+    "repository_file": "bitcoin-core-repository.json",
+    "ref_file": "bitcoin-core-tag.json",
+    "artifact_scope": "Declared repository release tag; binary, container, registry publication and contract eligibility are separate",
+    "policy_binding": {
+      "file": "bitcoin-core-policy.md",
+      "key": "github_releases"
+    },
+    "annotated_file": "bitcoin-core-annotated.json",
+    "additional_releases": [
+      {
+        "version": "v29.5",
+        "ref_file": "bitcoin-core-ended-tag.json",
+        "annotated_file": "bitcoin-core-ended-annotated.json"
+      }
+    ],
+    "evidence": [
+      {
+        "name": "bitcoin-core-repository.json",
+        "url": "https://api.github.com/repos/bitcoin/bitcoin"
+      },
+      {
+        "name": "bitcoin-core-tag.json",
+        "url": "https://api.github.com/repos/bitcoin/bitcoin/git/ref/tags/v32.1"
+      },
+      {
+        "name": "bitcoin-core-policy.md",
+        "url": "https://raw.githubusercontent.com/endoflife-date/endoflife.date/master/products/bitcoin-core.md"
+      },
+      {
+        "name": "bitcoin-core-annotated.json",
+        "url": "https://api.github.com/repos/bitcoin/bitcoin/git/tags/94f59fa45ea443882655625f4a647608274453e2"
+      },
+      {
+        "name": "bitcoin-core-ended-tag.json",
+        "url": "https://api.github.com/repos/bitcoin/bitcoin/git/ref/tags/v29.5"
+      },
+      {
+        "name": "bitcoin-core-ended-annotated.json",
+        "url": "https://api.github.com/repos/bitcoin/bitcoin/git/tags/3cf3b6a6adbdc6d45960cd119b48f239d03e017a"
+      }
+    ]
+  },
+  {
+    "slug": "meilisearch",
+    "purl": "pkg:github/meilisearch/meilisearch",
+    "kind": "github",
+    "version": "v1.56.2",
+    "repository": "https://github.com/meilisearch/meilisearch",
+    "repository_file": "meilisearch-repository.json",
+    "ref_file": "meilisearch-tag.json",
+    "artifact_scope": "Declared repository release tag; binary, container, registry publication and contract eligibility are separate",
+    "additional_releases": [
+      {
+        "version": "v1.55.1",
+        "ref_file": "meilisearch-ended-tag.json"
+      }
+    ],
+    "evidence": [
+      {
+        "name": "meilisearch-repository.json",
+        "url": "https://api.github.com/repos/meilisearch/meilisearch"
+      },
+      {
+        "name": "meilisearch-tag.json",
+        "url": "https://api.github.com/repos/meilisearch/meilisearch/git/ref/tags/v1.56.2"
+      },
+      {
+        "name": "meilisearch-ended-tag.json",
+        "url": "https://api.github.com/repos/meilisearch/meilisearch/git/ref/tags/v1.55.1"
+      }
+    ]
+  },
+  {
+    "slug": "notepad-plus-plus",
+    "purl": "pkg:github/notepad-plus-plus/notepad-plus-plus",
+    "kind": "github",
+    "version": "v8.9.9.1",
+    "repository": "https://github.com/notepad-plus-plus/notepad-plus-plus",
+    "repository_file": "notepad-plus-plus-repository.json",
+    "ref_file": "notepad-plus-plus-tag.json",
+    "artifact_scope": "Declared repository release tag; binary, container, registry publication and contract eligibility are separate",
+    "policy_binding": {
+      "file": "notepad-plus-plus-policy.md",
+      "key": "git"
+    },
+    "additional_releases": [
+      {
+        "version": "v8.8.9",
+        "ref_file": "notepad-plus-plus-ended-tag.json"
+      }
+    ],
+    "evidence": [
+      {
+        "name": "notepad-plus-plus-repository.json",
+        "url": "https://api.github.com/repos/notepad-plus-plus/notepad-plus-plus"
+      },
+      {
+        "name": "notepad-plus-plus-tag.json",
+        "url": "https://api.github.com/repos/notepad-plus-plus/notepad-plus-plus/git/ref/tags/v8.9.9.1"
+      },
+      {
+        "name": "notepad-plus-plus-policy.md",
+        "url": "https://raw.githubusercontent.com/endoflife-date/endoflife.date/master/products/notepad-plus-plus.md"
+      },
+      {
+        "name": "notepad-plus-plus-ended-tag.json",
+        "url": "https://api.github.com/repos/notepad-plus-plus/notepad-plus-plus/git/ref/tags/v8.8.9"
+      }
+    ]
+  },
+  {
+    "slug": "weakforced",
+    "purl": "pkg:github/powerdns/weakforced",
+    "kind": "github",
+    "version": "v3.2.0",
+    "repository": "https://github.com/PowerDNS/weakforced",
+    "repository_file": "weakforced-repository.json",
+    "ref_file": "weakforced-tag.json",
+    "artifact_scope": "Declared repository release tag; binary, container, registry publication and contract eligibility are separate",
+    "annotated_file": "weakforced-annotated.json",
+    "additional_releases": [
+      {
+        "version": "v3.0.1",
+        "ref_file": "weakforced-ended-tag.json",
+        "annotated_file": "weakforced-ended-annotated.json"
+      }
+    ],
+    "evidence": [
+      {
+        "name": "weakforced-repository.json",
+        "url": "https://api.github.com/repos/PowerDNS/weakforced"
+      },
+      {
+        "name": "weakforced-tag.json",
+        "url": "https://api.github.com/repos/PowerDNS/weakforced/git/ref/tags/v3.2.0"
+      },
+      {
+        "name": "weakforced-annotated.json",
+        "url": "https://api.github.com/repos/PowerDNS/weakforced/git/tags/4ba7d83e6614d05e09f57b0327be301117e1452a"
+      },
+      {
+        "name": "weakforced-ended-tag.json",
+        "url": "https://api.github.com/repos/PowerDNS/weakforced/git/ref/tags/v3.0.1"
+      },
+      {
+        "name": "weakforced-ended-annotated.json",
+        "url": "https://api.github.com/repos/PowerDNS/weakforced/git/tags/5c2881213c509adfd9cf944ae165f226ab673814"
+      }
+    ]
+  },
+  {
+    "slug": "chef-supermarket",
+    "purl": "pkg:github/chef/supermarket",
+    "kind": "github",
+    "version": "5.3.7",
+    "repository": "https://github.com/chef/supermarket",
+    "repository_file": "chef-supermarket-repository.json",
+    "ref_file": "chef-supermarket-tag.json",
+    "artifact_scope": "Declared repository release tag; binary, container, registry publication and contract eligibility are separate",
+    "policy_binding": {
+      "file": "chef-supermarket-policy.md",
+      "key": "repository"
+    },
+    "annotated_file": "chef-supermarket-annotated.json",
+    "additional_releases": [
+      {
+        "version": "4.2.89",
+        "ref_file": "chef-supermarket-ended-tag.json",
+        "annotated_file": "chef-supermarket-ended-annotated.json"
+      }
+    ],
+    "evidence": [
+      {
+        "name": "chef-supermarket-repository.json",
+        "url": "https://api.github.com/repos/chef/supermarket"
+      },
+      {
+        "name": "chef-supermarket-tag.json",
+        "url": "https://api.github.com/repos/chef/supermarket/git/ref/tags/5.3.7"
+      },
+      {
+        "name": "chef-supermarket-policy.md",
+        "url": "https://raw.githubusercontent.com/endoflife-date/endoflife.date/master/products/chef-supermarket.md"
+      },
+      {
+        "name": "chef-supermarket-annotated.json",
+        "url": "https://api.github.com/repos/chef/supermarket/git/tags/425e0c06acd9e5367466ff6cec91e4ff3dff9eaa"
+      },
+      {
+        "name": "chef-supermarket-ended-tag.json",
+        "url": "https://api.github.com/repos/chef/supermarket/git/ref/tags/4.2.89"
+      },
+      {
+        "name": "chef-supermarket-ended-annotated.json",
+        "url": "https://api.github.com/repos/chef/supermarket/git/tags/2cf44a596f6886e3eb6dcb964e31b4f78014f580"
+      }
+    ]
+  },
+  {
+    "slug": "chef-workstation",
+    "purl": "pkg:github/chef/chef-workstation",
+    "kind": "github",
+    "version": "25.14.2",
+    "repository": "https://github.com/chef/chef-workstation",
+    "repository_file": "chef-workstation-repository.json",
+    "ref_file": "chef-workstation-tag.json",
+    "artifact_scope": "Declared repository release tag; binary, container, registry publication and contract eligibility are separate",
+    "policy_binding": {
+      "file": "chef-workstation-policy.md",
+      "key": "repository"
+    },
+    "annotated_file": "chef-workstation-annotated.json",
+    "additional_releases": [
+      {
+        "version": "24.12.1073",
+        "ref_file": "chef-workstation-ended-tag.json"
+      }
+    ],
+    "evidence": [
+      {
+        "name": "chef-workstation-repository.json",
+        "url": "https://api.github.com/repos/chef/chef-workstation"
+      },
+      {
+        "name": "chef-workstation-tag.json",
+        "url": "https://api.github.com/repos/chef/chef-workstation/git/ref/tags/25.14.2"
+      },
+      {
+        "name": "chef-workstation-policy.md",
+        "url": "https://raw.githubusercontent.com/endoflife-date/endoflife.date/master/products/chef-workstation.md"
+      },
+      {
+        "name": "chef-workstation-annotated.json",
+        "url": "https://api.github.com/repos/chef/chef-workstation/git/tags/6a3051d12e4a1567b4474115b05acf0713983ced"
+      },
+      {
+        "name": "chef-workstation-ended-tag.json",
+        "url": "https://api.github.com/repos/chef/chef-workstation/git/ref/tags/24.12.1073"
+      }
+    ]
+  },
+  {
+    "slug": "dbt-core",
+    "purl": "pkg:github/dbt-labs/dbt",
+    "kind": "github",
+    "version": "v2.0.11",
+    "repository": "https://github.com/dbt-labs/dbt",
+    "repository_file": "dbt-core-repository.json",
+    "ref_file": "dbt-core-tag.json",
+    "artifact_scope": "Declared repository release tag; binary, container, registry publication and contract eligibility are separate",
+    "annotated_file": "dbt-core-annotated.json",
+    "additional_releases": [
+      {
+        "version": "v1.10.23",
+        "ref_file": "dbt-core-ended-tag.json"
+      }
+    ],
+    "repository_alias_files": [
+      "dbt-core-old-repository.json"
+    ],
+    "evidence": [
+      {
+        "name": "dbt-core-repository.json",
+        "url": "https://api.github.com/repos/dbt-labs/dbt"
+      },
+      {
+        "name": "dbt-core-tag.json",
+        "url": "https://api.github.com/repos/dbt-labs/dbt/git/ref/tags/v2.0.11"
+      },
+      {
+        "name": "dbt-core-annotated.json",
+        "url": "https://api.github.com/repos/dbt-labs/dbt/git/tags/9e3fd768721d49dbfd89ad4b332ecea88ba5ea85"
+      },
+      {
+        "name": "dbt-core-ended-tag.json",
+        "url": "https://api.github.com/repos/dbt-labs/dbt/git/ref/tags/v1.10.23"
+      },
+      {
+        "name": "dbt-core-old-repository.json",
+        "url": "https://api.github.com/repos/dbt-labs/dbt-core"
+      },
+      {
+        "name": "dbt-core-readme-v2.md",
+        "url": "https://raw.githubusercontent.com/dbt-labs/dbt/v2.0.11/README.md"
+      },
+      {
+        "name": "dbt-core-pyproject-v2.toml",
+        "url": "https://raw.githubusercontent.com/dbt-labs/dbt/v2.0.11/pyproject.toml"
+      }
+    ]
   }
 ]

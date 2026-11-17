@@ -65,7 +65,7 @@ The base on disk is never edited. All original product, cycle, and historical vu
 
 The patch targets Xeol v0.10.8 at `ff0412908debe70980a59dd89faf86c9d403b6c8`. It preserves Go path case and PURL qualifiers, handles scoped npm and PyPI/NuGet identity normalization, ignores supported zero dates and invalid cycle labels, selects specific cycles, treats date boundaries inclusively, and deduplicates without collapsing separate package identities.
 
-The maintained engines share conservative exact-label/numeric-prefix selection with a sixteen-case contract fixture. Go `assess` exposes explicit states and is compared with Python for diagnostic and reviewed coordinates. The legacy findings-only scan still cannot distinguish supported from unknown when it returns no finding. [XEOL-008](KNOWN_ISSUES.md#xeol-008-matching-and-cli-contracts-differ) tracks the remaining interface/version limits.
+The maintained engines share exact-label/numeric-prefix selection with a common version contract fixture. Numeric versions through five components and numeric build suffixes support the retained JDK forms; unsupported prerelease/distro forms remain unknown. Go `assess` exposes explicit states and is compared with Python for diagnostic and reviewed coordinates. The legacy findings-only scan still cannot distinguish supported from unknown when it returns no finding. [XEOL-008](KNOWN_ISSUES.md#xeol-008-matching-and-cli-contracts-differ) tracks the remaining interface/version limits.
 
 ## Repository and generated files
 

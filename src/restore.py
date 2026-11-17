@@ -1,6 +1,8 @@
 """Restore retained release inputs, rebuild, and optionally compare output hashes."""
 
 import argparse
+import gzip
+import hashlib
 import json
 import os
 import pathlib
@@ -11,6 +13,44 @@ import tarfile
 from core import sha
 
 OUTPUTS = ["knowledge.db", "1/xeol.db", "knowledge.db.gz", "xeol-db.tar.gz"]
+
+
+def reference_sha(release, name):
+    """Compare original decoded bytes even when only compressed handoffs exist."""
+    release = pathlib.Path(release)
+    if name not in OUTPUTS:
+        raise ValueError("unknown release output")
+    path = release / name
+    if path.is_file():
+        digest = sha(path)
+    elif name == "knowledge.db":
+        with gzip.open(release / "knowledge.db.gz", "rb") as stream:
+            digest = hashlib.file_digest(stream, "sha256").hexdigest()
+    elif name == "1/xeol.db":
+        with tarfile.open(release / "xeol-db.tar.gz") as archive:
+            matches = [
+                m for m in archive if pathlib.PurePosixPath(m.name).name == "xeol.db"
+            ]
+            if len(matches) != 1 or not matches[0].isfile():
+                raise ValueError(
+                    "reference scanner archive has ambiguous or invalid database"
+                )
+            with archive.extractfile(matches[0]) as stream:
+                digest = hashlib.file_digest(stream, "sha256").hexdigest()
+    else:
+        raise FileNotFoundError(path)
+    summary = release / "summary.json"
+    if summary.is_file():
+        keys = {
+            "knowledge.db": "knowledge_database_sha256",
+            "1/xeol.db": "database_sha256",
+            "knowledge.db.gz": "knowledge_compressed_sha256",
+            "xeol-db.tar.gz": "archive_sha256",
+        }
+        expected = json.loads(summary.read_text()).get(keys[name])
+        if expected and digest != expected:
+            raise ValueError("reference output differs from release summary: " + name)
+    return digest
 
 
 def relative_path(name):
@@ -111,7 +151,7 @@ def restore(evidence, destination, compare_to=None):
         checksum = sha(release / name)
         entry = {"sha256": checksum}
         if compare_to:
-            entry["expected_sha256"] = sha(pathlib.Path(compare_to) / name)
+            entry["expected_sha256"] = reference_sha(compare_to, name)
             entry["identical"] = checksum == entry["expected_sha256"]
         outputs[name] = entry
     proof = {

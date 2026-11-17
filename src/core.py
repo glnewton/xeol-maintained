@@ -40,7 +40,7 @@ def parse_purl(raw):
             raise ValueError("Go module path major differs from package version")
     if typ == "pypi":
         path = re.sub("[-_.]+", "-", path.lower())
-    if typ in ["nuget", "npm", "composer", "cargo"]:
+    if typ in ["nuget", "npm", "composer", "cargo", "github"]:
         path = path.lower()
     if not path:
         raise ValueError("empty package name")
@@ -139,14 +139,14 @@ def choose_cycle(version, cycles):
     exact = [r for r in cycles if r["release_cycle"] == version]
     if exact:
         return exact[0]
-    m = re.fullmatch(r"v?(\d+(?:\.\d+){0,3})(?:p\d+|\.RELEASE)?", version)
+    m = re.fullmatch(r"v?(\d+(?:\.\d+){0,4})(?:p\d+|\.RELEASE)?(?:\+\d+)?", version)
     if not m:
         return None
     numbers = m[1].split(".")
     matches = []
     for r in cycles:
         label = r["release_cycle"].lstrip("~")
-        if re.fullmatch(r"\d+(?:\.\d+){0,3}", label) and numbers[
+        if re.fullmatch(r"\d+(?:\.\d+){0,4}", label) and numbers[
             : len(label.split("."))
         ] == label.split("."):
             matches.append(r)

@@ -31,9 +31,65 @@ class ReviewedIdentityTests(unittest.TestCase):
         path = parse_purl(rule["purl"])["path"]
         version, repo = rule["version"], rule.get("repository")
         bodies = {}
+        if rule["kind"] == "github":
+            bodies[rule["repository_file"]] = json.dumps(
+                {"id": 123, "full_name": path, "html_url": repo}
+            )
+            for alias in rule.get("repository_alias_files", []):
+                bodies[alias] = bodies[rule["repository_file"]]
+            for release in [
+                {
+                    "version": version,
+                    "ref_file": rule["ref_file"],
+                    "annotated_file": rule.get("annotated_file"),
+                }
+            ] + rule.get("additional_releases", []):
+                annotated = release.get("annotated_file")
+                object_url = (
+                    "https://api.github.com/repos/"
+                    + path
+                    + "/git/"
+                    + ("tags/" if annotated else "commits/")
+                    + "a" * 40
+                )
+                bodies[release["ref_file"]] = json.dumps(
+                    {
+                        "ref": "refs/tags/" + release["version"],
+                        "url": "https://api.github.com/repos/"
+                        + path
+                        + "/git/refs/tags/"
+                        + release["version"],
+                        "object": {
+                            "sha": "a" * 40,
+                            "type": "tag" if annotated else "commit",
+                            "url": object_url,
+                        },
+                    }
+                )
+                if annotated:
+                    bodies[annotated] = json.dumps(
+                        {
+                            "sha": "a" * 40,
+                            "tag": release["version"],
+                            "url": object_url,
+                            "object": {"type": "commit", "sha": "b" * 40},
+                        }
+                    )
+            if rule.get("policy_binding"):
+                b = rule["policy_binding"]
+                value = path if b["key"] == "github_releases" else repo + ".git"
+                bodies[b["file"]] = (
+                    "---\nauto:\n  methods:\n    - "
+                    + b["key"]
+                    + ": "
+                    + value
+                    + "\n---\n"
+                )
         for e in rule["evidence"]:
             name = e["name"]
-            if name.endswith(".mod"):
+            if rule["kind"] == "github":
+                body = bodies.get(name, "Publisher project context")
+            elif name.endswith(".mod"):
                 body = "module " + path + "\n\ngo 1.25\n"
             elif name.endswith(".info"):
                 body = json.dumps(
@@ -110,7 +166,14 @@ class ReviewedIdentityTests(unittest.TestCase):
             "name": version.removeprefix("v"),
             "latest": {"link": (repo or rule["publisher"]) + "/releases/" + version},
         }
-        return rule, [{"name": slug, "releases": [release]}]
+        releases = [release] + [
+            {
+                "name": r["version"].removeprefix("v"),
+                "latest": {"link": repo + "/releases/" + r["version"]},
+            }
+            for r in rule.get("additional_releases", [])
+        ]
+        return rule, [{"name": slug, "releases": releases}]
 
     def check(self, rule, policies):
         return verified(self.root, policies, self.records, [rule])
@@ -230,8 +293,64 @@ class ReviewedIdentityTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "evidence missing"):
             self.check(r, p)
 
+    def test_github_tag_cannot_borrow_another_repository_or_version(self):
+        r, p = self.fixture("meilisearch")
+        body = json.loads((self.root / "identity-evidence" / r["ref_file"]).read_text())
+        for change, reason in [
+            ({"ref": "refs/tags/v1.55.1"}, "declared version"),
+            (
+                {
+                    "url": "https://api.github.com/repos/unrelated/client/git/refs/tags/v1.56.2"
+                },
+                "different repository",
+            ),
+        ]:
+            changed = dict(body)
+            changed.update(change)
+            r, p = self.fixture("meilisearch", {r["ref_file"]: json.dumps(changed)})
+            with self.assertRaisesRegex(ValueError, reason):
+                self.check(r, p)
+
+    def test_annotated_tags_and_repository_redirects_are_verified(self):
+        r, p = self.fixture("dbt-core")
+        name = r["annotated_file"]
+        body = json.loads((self.root / "identity-evidence" / name).read_text())
+        body["object"]["type"] = "tree"
+        r, p = self.fixture("dbt-core", {name: json.dumps(body)})
+        with self.assertRaisesRegex(ValueError, "annotated tag"):
+            self.check(r, p)
+        r, p = self.fixture(
+            "dbt-core",
+            {
+                "dbt-core-old-repository.json": json.dumps(
+                    {"id": 999, "full_name": "dbt-labs/dbt"}
+                )
+            },
+        )
+        with self.assertRaisesRegex(ValueError, "alias identity"):
+            self.check(r, p)
+
+    def test_repository_mentions_outside_curator_metadata_do_not_approve_a_mapping(
+        self,
+    ):
+        r, p = self.fixture("bitcoin-core")
+        body = (
+            "---\nauto:\n  methods:\n    - github_releases: unrelated/client\n---\nCorrect repository: "
+            + r["repository"]
+        )
+        r, p = self.fixture("bitcoin-core", {r["policy_binding"]["file"]: body})
+        with self.assertRaisesRegex(ValueError, "binding differs"):
+            self.check(r, p)
+
 
 class LiteralIdentityTests(unittest.TestCase):
+    def test_github_repository_case_is_insensitive_and_tags_remain_literal(self):
+        p = parse_purl("pkg:github/PowerDNS/Weakforced@V3.2.0?arch=ARM#Source")
+        self.assertEqual(p["bare"], "pkg:github/powerdns/weakforced")
+        self.assertEqual(p["version"], "V3.2.0")
+        self.assertEqual(p["qualifiers"], {"arch": "ARM"})
+        self.assertEqual(p["subpath"], "Source")
+
     def test_go_versioned_module_path(self):
         for path, version in [
             ("github.com/kumahq/kuma/v3", "v2.14.7"),

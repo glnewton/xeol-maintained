@@ -1,6 +1,6 @@
 # Reviewed artifact mappings
 
-The collector and builder now maintain a reviewable [rule inventory](../src/identity_rules.json). These rules connect eleven published artifact coordinates to ten existing lifecycle policies. They add no lifecycle dates. The verified July foundation remains unchanged.
+The collector and builder maintain a reviewable [rule inventory](../src/identity_rules.json). It now covers eighteen coordinates across seventeen existing policies: the original eleven package coordinates and seven source repositories. These add no lifecycle dates. The verified July foundation remains unchanged. [Coverage goals](COVERAGE_GOALS.md) distinguish identity counts, source artifacts, version routing and applicability.
 
 | Policy | Artifact |
 | --- | --- |
@@ -14,6 +14,13 @@ The collector and builder now maintain a reviewable [rule inventory](../src/iden
 | Cloud SQL Auth Proxy | `pkg:golang/github.com/GoogleCloudPlatform/cloud-sql-proxy/v2` |
 | Kotlin | `pkg:maven/org.jetbrains.kotlin/kotlin-compiler` |
 | Apache Hop | `pkg:maven/org.apache.hop/hop-core` |
+| Bitcoin Core | `pkg:github/bitcoin/bitcoin` |
+| Meilisearch | `pkg:github/meilisearch/meilisearch` |
+| Notepad++ | `pkg:github/notepad-plus-plus/notepad-plus-plus` |
+| Weakforced | `pkg:github/powerdns/weakforced` |
+| Chef Supermarket | `pkg:github/chef/supermarket` |
+| Chef Workstation | `pkg:github/chef/chef-workstation` |
+| dbt source | `pkg:github/dbt-labs/dbt` |
 
 Kotlin's compiler coordinate does not automatically map every JetBrains library. Apache Hop core does not map unrelated plugins or clients. A module or library dependency does not establish the version of its containing server.
 
@@ -25,6 +32,7 @@ Each rule records a concrete published version and exact evidence URLs. A full r
 - Python registry metadata must identify the published package/version, and the versioned publisher manifest must declare that package.
 - Composer metadata must associate the concrete release with the same source repository.
 - Maven POM coordinates and versions must match. Publisher SCM or a matching retained parent POM establishes the project; a similar artifact name is insufficient.
+- GitHub source coordinates must match retained repository metadata, exact current/ended tag references and annotated tag objects. Curator repository bindings must be in structured front matter. A commit alone is not converted into a release version.
 
 Missing evidence, modified bytes, changed publication origins, absent policy cycles and project migrations block the release. Both Python and Go reject a `/vN` Go module with a different declared major version. No installed version is inferred from a repository's default branch.
 
@@ -36,7 +44,7 @@ The Python query also accepts escaped literal punctuation in formatted CPE 2.3 i
 
 ## Discrepancy found while reviewing dbt
 
-The retained lifecycle API lists dbt 2.0 and links `dbt-labs/dbt`. PyPI's published `dbt-core` metadata reports 1.12.7 and links `dbt-labs/dbt-core`; the attempted 2.0.11 registry endpoint returns 404. This is not sufficient evidence to apply all dbt product cycles to the Python package. No new dbt mapping was enabled. A contributor must establish project/version lineage and scope the applicable cycles before adding that rule.
+The repository-name discrepancy is now resolved: both names resolve to GitHub repository ID 53548867. The v2 source tag and root manifest identify the Rust rewrite; the README directs Python v1 development to `1.latest`. A source-repository mapping is enabled. Public PyPI still reports a different publication line, so no new `pkg:pypi/dbt-core` mapping is enabled. A repository rename does not by itself establish package availability or distribution-specific version scope.
 
 ## Contributing another mapping
 

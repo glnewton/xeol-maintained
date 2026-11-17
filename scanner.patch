@@ -3475,7 +3475,7 @@ index 0000000..50232dc
 +	}
 +}
 diff --git a/internal/purl/purl.go b/internal/purl/purl.go
-index a9f80ea..5e0a6e6 100644
+index a9f80ea..356b61a 100644
 --- a/internal/purl/purl.go
 +++ b/internal/purl/purl.go
 @@ -2,18 +2,84 @@ package purl
@@ -3536,7 +3536,7 @@ index a9f80ea..5e0a6e6 100644
 +	if typ == "pypi" {
 +		path = regexp.MustCompile(`[-_.]+`).ReplaceAllString(strings.ToLower(path), "-")
 +	}
-+	if typ == "nuget" || typ == "npm" || typ == "composer" || typ == "cargo" {
++	if typ == "nuget" || typ == "npm" || typ == "composer" || typ == "cargo" || typ == "github" {
 +		path = strings.ToLower(path)
 +	}
 +	encoded := strings.ReplaceAll(url.PathEscape(path), "%2F", "/")
@@ -4515,10 +4515,10 @@ index 0000000..88912eb
 +}
 diff --git a/xeol/assessment/purl.go b/xeol/assessment/purl.go
 new file mode 100644
-index 0000000..de44b46
+index 0000000..76c36d4
 --- /dev/null
 +++ b/xeol/assessment/purl.go
-@@ -0,0 +1,269 @@
+@@ -0,0 +1,273 @@
 +// Package assessment reports explicit current upstream lifecycle states.
 +package assessment
 +
@@ -4686,7 +4686,11 @@ index 0000000..de44b46
 +		source, asOf string
 +	}
 +	load := func(id string) ([]mapping, error) {
-+		rows, err := e.db.Query("select distinct product_id,source,coalesce(as_of,'') from identity_map where identity=? and source!='july-mirror'", id)
++		comparison := ""
++		if strings.HasPrefix(id, "pkg:github/") && !strings.ContainsAny(id, "?#") {
++			comparison = " COLLATE NOCASE"
++		}
++		rows, err := e.db.Query("select distinct product_id,source,coalesce(as_of,'') from identity_map where identity=?"+comparison+" and source!='july-mirror'", id)
 +		if err != nil {
 +			return nil, err
 +		}
@@ -4790,10 +4794,10 @@ index 0000000..de44b46
 +}
 diff --git a/xeol/assessment/purl_test.go b/xeol/assessment/purl_test.go
 new file mode 100644
-index 0000000..d534719
+index 0000000..fca70ed
 --- /dev/null
 +++ b/xeol/assessment/purl_test.go
-@@ -0,0 +1,184 @@
+@@ -0,0 +1,205 @@
 +package assessment
 +
 +import (
@@ -4942,6 +4946,27 @@ index 0000000..d534719
 +	}
 +}
 +
++func TestGitHubCaseCompatibilityAndConflictingOwners(t *testing.T) {
++	engine, database := fixture(t)
++	_, err := database.Exec("insert into identity_map values ('pkg:github/Publisher/Project',1,'endoflife.date','2026-11-14T00:00:00Z')")
++	if err != nil {
++		t.Fatal(err)
++	}
++	for _, raw := range []string{"pkg:github/publisher/project@1.2.3", "pkg:github/PUBLISHER/PROJECT@1.2.3"} {
++		result, err := engine.Assess(raw, "default")
++		if err != nil || result.Status != "eol" {
++			t.Fatalf("%s: %+v %v", raw, result, err)
++		}
++	}
++	if _, err := database.Exec("insert into identity_map values ('pkg:github/publisher/project',2,'endoflife.date','2026-11-14T00:00:00Z')"); err != nil {
++		t.Fatal(err)
++	}
++	result, err := engine.Assess("pkg:github/publisher/project@1.2.3", "default")
++	if err != nil || result.Status != "unknown" || result.Coverage != "ambiguous" {
++		t.Fatalf("%+v %v", result, err)
++	}
++}
++
 +func TestSharedLifecycleSelectionContract(t *testing.T) {
 +	engine, database := fixture(t)
 +	raw, err := os.ReadFile("../../../tests/fixtures/lifecycle-matching.json")
@@ -5017,6 +5042,86 @@ index 7e7ee73..3b7b002 100644
  
  	cwd, err := os.Getwd()
  	if err != nil {
+diff --git a/xeol/db/v1/store/github_case_test.go b/xeol/db/v1/store/github_case_test.go
+new file mode 100644
+index 0000000..8e16b10
+--- /dev/null
++++ b/xeol/db/v1/store/github_case_test.go
+@@ -0,0 +1,38 @@
++package store
++
++import (
++	"path/filepath"
++	"testing"
++)
++
++func TestGitHubCaseCompatibilityRejectsAmbiguousOwners(t *testing.T) {
++	database, err := New(filepath.Join(t.TempDir(), "github.db"), true)
++	if err != nil {
++		t.Fatal(err)
++	}
++	s := database.(*store)
++	t.Cleanup(s.Close)
++	for _, statement := range []string{
++		"create table products(id integer,name text,permalink text)",
++		"create table cycles(id integer,product_id integer,release_cycle text,eol datetime,eol_bool bool)",
++		"create table purls(product_id integer,purl text)",
++		"insert into products values (1,'Example','https://example.org'),(2,'Conflicting owner','https://example.org/other')",
++		"insert into cycles values (1,1,'1','2020-01-01',0)",
++		"insert into purls values (1,'pkg:github/Publisher/Project')",
++	} {
++		if result := s.db.Exec(statement); result.Error != nil {
++			t.Fatal(result.Error)
++		}
++	}
++	cycles, err := s.GetCyclesByPurl("pkg:github/publisher/project")
++	if err != nil || len(cycles) != 1 {
++		t.Fatalf("%+v %v", cycles, err)
++	}
++	if result := s.db.Exec("insert into purls values (2,'pkg:github/publisher/project')"); result.Error != nil {
++		t.Fatal(result.Error)
++	}
++	cycles, err = s.GetCyclesByPurl("pkg:github/publisher/project")
++	if err != nil || len(cycles) != 0 {
++		t.Fatalf("ambiguous identity: %+v %v", cycles, err)
++	}
++}
+diff --git a/xeol/db/v1/store/store.go b/xeol/db/v1/store/store.go
+index e696d8d..59c9051 100644
+--- a/xeol/db/v1/store/store.go
++++ b/xeol/db/v1/store/store.go
+@@ -2,6 +2,7 @@ package store
+ 
+ import (
+ 	"fmt"
++	"strings"
+ 
+ 	_ "github.com/glebarez/sqlite" // provide the sqlite dialect to gorm via import
+ 	"gorm.io/gorm"
+@@ -125,11 +126,22 @@ func (s *store) GetCyclesByCpe(cpe string) ([]v1.Cycle, error) {
+ 
+ func (s *store) GetCyclesByPurl(purl string) ([]v1.Cycle, error) {
+ 	var models []model.CycleModel
++	comparison := "purls.purl = ?"
++	if strings.HasPrefix(purl, "pkg:github/") && !strings.ContainsAny(purl, "?#") {
++		comparison += " COLLATE NOCASE"
++		var owners []int
++		if result := s.db.Table("purls").Distinct("product_id").Where(comparison, purl).Pluck("product_id", &owners); result.Error != nil {
++			return nil, result.Error
++		}
++		if len(owners) > 1 {
++			return []v1.Cycle{}, nil
++		}
++	}
+ 	if result := s.db.Table("cycles").
+ 		Select("cycles.*, products.name as product_name, products.permalink as product_permalink").
+ 		Joins("JOIN products ON cycles.product_id = products.id").
+ 		Joins("JOIN purls ON products.id = purls.product_id").
+-		Where("purls.purl = ?", purl).Find(&models); result.Error != nil {
++		Where(comparison, purl).Find(&models); result.Error != nil {
+ 		return nil, result.Error
+ 	}
+ 	cycles := make([]v1.Cycle, len(models))
 diff --git a/xeol/match/fingerprint.go b/xeol/match/fingerprint.go
 index eb2cbdf..2ff6b15 100644
 --- a/xeol/match/fingerprint.go
@@ -5327,7 +5432,7 @@ index 0000000..b81423a
 +	}
 +}
 diff --git a/xeol/search/purl.go b/xeol/search/purl.go
-index 6f4cc34..ed7eb35 100644
+index 6f4cc34..88b9f5e 100644
 --- a/xeol/search/purl.go
 +++ b/xeol/search/purl.go
 @@ -108,51 +108,49 @@ func versionLength(version string) int {
@@ -5335,8 +5440,8 @@ index 6f4cc34..ed7eb35 100644
  }
  
 -// returnMatchingCycle returns the first cycle that matches the version string.
-+var lifecycleVersion = regexp.MustCompile(`^v?(\d+(?:\.\d+){0,3})(?:p\d+|\.RELEASE)?$`)
-+var lifecycleLabel = regexp.MustCompile(`^\d+(?:\.\d+){0,3}$`)
++var lifecycleVersion = regexp.MustCompile(`^v?(\d+(?:\.\d+){0,4})(?:p\d+|\.RELEASE)?(?:\+\d+)?$`)
++var lifecycleLabel = regexp.MustCompile(`^\d+(?:\.\d+){0,4}$`)
 +
 +// SelectLifecycleCycle exposes the shared selection contract without suppressing
 +// supported cycles, for the explicit assessment interface.

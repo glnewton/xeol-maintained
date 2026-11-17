@@ -8,6 +8,8 @@ The latest [validated release and comparison](docs/evidence/2026-11-15-r2/README
 
 ## Start here
 
+[Coverage goals and fixed-cohort comparisons](docs/COVERAGE_GOALS.md) distinguish the original July baseline, upstream identifier additions, reviewed source/package mappings and unresolved version/context requirements.
+
 | Goal | Guide |
 | --- | --- |
 | Review or contribute code without downloading data | [Contributor quick start](CONTRIBUTING.md#quick-start) |
