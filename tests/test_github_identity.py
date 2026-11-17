@@ -7,9 +7,32 @@ import unittest
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "src"))
 from query import Database
+from build import source_coordinate_candidates
 
 
 class GitHubCompatibilityTests(unittest.TestCase):
+    def test_research_bridges_keep_case_insensitive_repositories_without_folding_modules(
+        self,
+    ):
+        github = {"icinga/icinga2": {1}, "kong/kong": {2}, "publisher/project": {3}}
+        exact = {
+            "icinga/icinga2": {1},
+            "kong/kong": {2},
+            "github.com/Publisher/Project": {4},
+            "Publisher/Project": {5},
+        }
+        self.assertEqual(
+            source_coordinate_candidates("Icinga/icinga2", exact, github), {1}
+        )
+        self.assertEqual(source_coordinate_candidates("Kong/kong", exact, github), {2})
+        self.assertEqual(
+            source_coordinate_candidates("github.com/publisher/project", exact, github),
+            set(),
+        )
+        self.assertEqual(
+            source_coordinate_candidates("Publisher/Project", exact, github), {3, 5}
+        )
+
     def test_older_case_spelling_is_supported_and_conflicting_owners_remain_unknown(
         self,
     ):

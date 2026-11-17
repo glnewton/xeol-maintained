@@ -37,6 +37,11 @@ def write_csv(path, rows):
         w.writerows(rows)
 
 
+def source_coordinate_candidates(name, exact, github):
+    """Fold GitHub repository coordinates only; other ecosystems stay literal."""
+    return exact.get(name, set()) | github.get(name.lower(), set())
+
+
 def build(base, sources, out, verify_base=True):
     base, sources, out = map(pathlib.Path, (base, sources, out))
     if out.exists():
@@ -184,6 +189,7 @@ CREATE TABLE feed_coverage(ecosystem TEXT PRIMARY KEY,records INTEGER,matched_re
         current_keys = {}
         cpe_targets = collections.defaultdict(set)
         metadata_targets = collections.defaultdict(set)
+        github_targets = collections.defaultdict(set)
         for p in products:
             pid = insert(
                 "products",
@@ -264,6 +270,8 @@ CREATE TABLE feed_coverage(ecosystem TEXT PRIMARY KEY,records INTEGER,matched_re
                             asof,
                         )
                     metadata_targets[parsed["path"]].add(pid)
+                    if parsed["type"] == "github":
+                        github_targets[parsed["path"].lower()].add(pid)
                     if parsed["type"] == "maven":
                         metadata_targets[parsed["path"].replace("/", ":", 1)].add(pid)
                 if i["type"] == "cpe":
@@ -307,6 +315,8 @@ CREATE TABLE feed_coverage(ecosystem TEXT PRIMARY KEY,records INTEGER,matched_re
             )
             parsed = parse_purl(key)
             metadata_targets[parsed["path"]].add(target)
+            if parsed["type"] == "github":
+                github_targets[parsed["path"].lower()].add(target)
             if parsed["type"] == "maven":
                 metadata_targets[parsed["path"].replace("/", ":", 1)].add(target)
         # Explicit legacy ecosystem aliases supported by retrieved source evidence.
@@ -465,8 +475,14 @@ CREATE TABLE feed_coverage(ecosystem TEXT PRIMARY KEY,records INTEGER,matched_re
             targets = cpe_targets.get(p["name"], set())
             method = "CPE"
             if not targets:
-                targets = metadata_targets.get(p["name"], set())
-                method = "exact source coordinate"
+                targets = source_coordinate_candidates(
+                    p["name"], metadata_targets, github_targets
+                )
+                method = (
+                    "exact source coordinate"
+                    if targets == metadata_targets.get(p["name"], set())
+                    else "case-insensitive GitHub source coordinate"
+                )
             if len(targets) == 1:
                 db.execute(
                     "insert or ignore into identity_bridges values (?,?,?,?)",
