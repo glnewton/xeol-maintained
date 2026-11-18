@@ -42,20 +42,20 @@ python -m unittest discover -s tests -v
 python scripts/check-docs.py
 ```
 
-The bundle preserves the existing license and development history; it does not supply a public issue tracker or a collaboration remote. To publish later, create the intended hosting repository, set that actual URL as the remote, and push the reviewed branch. Publishing and activating any hosted automation are separate actions; neither the packaging script nor these local preparation steps perform them.
+The bundle preserves the existing license and development history; it does not configure a collaboration remote. The private hosted repository is described below. A checkout cloned from a bundle needs that remote added separately. Packaging does not push code or activate hosted automation.
 
 ## Private GitHub hosting
 
-The intended destination is [glnewton/xeol-maintained](https://github.com/glnewton/xeol-maintained), with **private** visibility and `main` as the default branch. A private repository is accessible only to the owner and granted collaborators; sending its URL does not grant access.
+The collaboration repository is [glnewton/xeol-maintained](https://github.com/glnewton/xeol-maintained), verified **private** on November 18, 2026, with `main` as the default branch. A private repository is accessible only to the owner and granted collaborators; sending its URL does not grant access.
 
-For the first push, create an empty private repository under `glnewton`, leaving GitHub's README, `.gitignore` and license initialization unchecked. The existing project already contains these files and its development history. The connected GitHub app can identify the account but does not have repository-creation permission; the account owner can create the empty repository through [GitHub's new-repository page](https://github.com/new?owner=glnewton&name=xeol-maintained&visibility=private).
+The owner created the repository and the prepared source/history was pushed on November 18. To collaborate, accept the owner's access invitation and clone it using the [source-only setup](GETTING_STARTED.md#source-only-setup). Propose changes on a branch and open a pull request; the owner controls collaborator access in GitHub's repository settings.
 
-This prepared workspace uses `https://github.com/glnewton/xeol-maintained.git` as `origin`. With access to the created repository, verify that it is private before pushing:
+This workspace uses `https://github.com/glnewton/xeol-maintained.git` as `origin`, with local `main` tracking `origin/main`. The owner can inspect visibility and the remote using:
 
 ```bash
 gh repo view glnewton/xeol-maintained --json nameWithOwner,isPrivate,url
 git remote get-url origin
-git push --set-upstream origin main
+git status --short --branch
 ```
 
 The `isPrivate` result must be `true`. A separate checkout cloned from the bundle needs its own remote configured. The push includes committed code, documentation, fixtures and small dated evidence receipts. Bulk source snapshots, generated databases, binaries, toolchains and local credentials are ignored and are not part of the Git handoff.

@@ -6,16 +6,18 @@ The current tested scanner toolchain is Git plus Go 1.27.4; the original Novembe
 
 ## Source-only setup
 
-Extract `xeol-maintained-code.tar.gz` or `xeol-maintained-code.zip`, then enter `xeol-maintained/`. A source archive has no Git history. For a contribution-ready checkout with the shared history:
+With access to the private GitHub repository, clone the source and run the contributor checks:
 
 ```bash
-git clone /path/to/xeol-maintained.bundle xeol-maintained
+git clone https://github.com/glnewton/xeol-maintained.git
 cd xeol-maintained
 python -m unittest discover -s tests -v
 python scripts/check-docs.py
 ```
 
-Replace `/path/to/` with the location of the bundle supplied by the person sharing this project. The bundle supplies local history. See [private GitHub hosting](SHARING.md#private-github-hosting) for the intended `glnewton/xeol-maintained` destination and first-push instructions. An invited collaborator can clone that repository once it exists; private access requires GitHub authentication.
+Private access requires GitHub authentication and an invitation or another access grant. See [private GitHub hosting](SHARING.md#private-github-hosting) for access and contribution instructions.
+
+For an offline handoff, extract `xeol-maintained-code.tar.gz` or `xeol-maintained-code.zip`, then enter `xeol-maintained/`. A source archive has no Git history. To preserve history instead, run `git clone /path/to/xeol-maintained.bundle xeol-maintained`, replacing `/path/to/` with the supplied bundle's location. Configure a collaboration remote separately when cloning from a bundle.
 
 ## Install a separately supplied data release
 

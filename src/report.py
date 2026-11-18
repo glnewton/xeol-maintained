@@ -83,7 +83,7 @@ def report(root=ROOT):
         "all_validation_checks_pass": validation["passed"],
         "byte_reproducible": reproducible,
         "policy_coverage": coverage,
-        "remote_schedule": "Prepared workflow; hosted repository and durable storage remain unconfigured.",
+        "remote_schedule": "Full data refresh is manual-only; durable data/evidence storage remains unconfigured.",
     }
     exceptions = []
     for record in sources:

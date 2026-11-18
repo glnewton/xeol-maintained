@@ -38,7 +38,7 @@ python src/query.py --help
 
 These commands require no dataset, network access, or third-party Python packages. For data queries, obtain a data bundle separately or follow the [full rebuild instructions](docs/GETTING_STARTED.md#fetch-and-build-current-data). The code archive deliberately excludes databases, downloaded sources, compilers, and binaries.
 
-For the private GitHub destination and first-push instructions, see [private GitHub hosting](docs/SHARING.md#private-github-hosting). Source checks run on pushes and pull requests; full data refreshes require a manual workflow run.
+The collaboration repository is **private**: [glnewton/xeol-maintained](https://github.com/glnewton/xeol-maintained). See [private GitHub hosting](docs/SHARING.md#private-github-hosting) for access and contribution instructions. Source checks run on pushes and pull requests; full data refreshes require a manual workflow run.
 
 ## What is built
 

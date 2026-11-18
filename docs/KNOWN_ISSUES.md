@@ -14,7 +14,7 @@ This is the current issue register. The [latest results](evidence/2026-11-17/REA
 | [XEOL-008](#xeol-008-matching-and-cli-contracts-differ) | Explicit assessment aligned in tested scope | Extend supported identifiers/version forms with evidence |
 | [XEOL-009](#xeol-009-source-exceptions-and-feed-drift) | Alternatives and failures retained | Recover remaining publisher resources and image relationships |
 | [XEOL-010](#xeol-010-runtime-and-scanner-validation-limits) | Pinned build and audits implemented | Broaden runtime/security validation and replace local ar backport |
-| [XEOL-011](#xeol-011-release-operation-and-evidence-retention) | Local release/restore implemented | Establish hosted repository, durable storage and verified schedule |
+| [XEOL-011](#xeol-011-release-operation-and-evidence-retention) | Private source hosting; local release/restore implemented | Establish durable data storage and verified refresh operations |
 | [XEOL-012](#xeol-012-third-party-redistribution-review) | Partial inventory | Resolve source-specific aggregate/data redistribution terms |
 | [XEOL-013](#xeol-013-direct-purl-scans-crash-the-inherited-cli) | Resolved | Keep direct-input regressions passing |
 | [XEOL-014](#xeol-014-dbt-product-and-python-package-lineage) | Open; new mapping withheld | Establish applicable dbt product/package cycles |
@@ -122,7 +122,9 @@ The generated report now reads current validation, coverage, downloads and relea
 
 Historical replay remains time-sensitive: the archived full refresh also rechecks current-source age. For an expired snapshot, the archived standalone build/package commands can reconstruct data bytes, with hashes compared independently; this does not make the old evidence current.
 
-**Closure:** configure a selected remote repository, durable data/evidence storage, retention policy and actual authenticated refresh/promotion/download schedule. The prepared GitHub workflow and 90-day CI artifacts are not an active durable service. No remote publication has occurred.
+The source and development history are hosted privately at [glnewton/xeol-maintained](https://github.com/glnewton/xeol-maintained), with `main` as the default branch. The first push succeeded on November 18. Full data refreshes remain manual-only; bulk data/evidence releases have not been uploaded as part of source hosting.
+
+**Closure:** establish durable data/evidence storage, a retention policy and verified authenticated refresh/promotion/download operations. The manual GitHub workflow and 90-day CI artifacts are not an active durable data service. Source hosting completes one part of this issue; it does not close the remaining operational work.
 
 ## XEOL-012 Third-party redistribution review
 
