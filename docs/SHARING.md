@@ -44,6 +44,24 @@ python scripts/check-docs.py
 
 The bundle preserves the existing license and development history; it does not supply a public issue tracker or a collaboration remote. To publish later, create the intended hosting repository, set that actual URL as the remote, and push the reviewed branch. Publishing and activating any hosted automation are separate actions; neither the packaging script nor these local preparation steps perform them.
 
+## Private GitHub hosting
+
+The intended destination is [glnewton/xeol-maintained](https://github.com/glnewton/xeol-maintained), with **private** visibility and `main` as the default branch. A private repository is accessible only to the owner and granted collaborators; sending its URL does not grant access.
+
+For the first push, create an empty private repository under `glnewton`, leaving GitHub's README, `.gitignore` and license initialization unchecked. The existing project already contains these files and its development history. The connected GitHub app can identify the account but does not have repository-creation permission; the account owner can create the empty repository through [GitHub's new-repository page](https://github.com/new?owner=glnewton&name=xeol-maintained&visibility=private).
+
+This prepared workspace uses `https://github.com/glnewton/xeol-maintained.git` as `origin`. With access to the created repository, verify that it is private before pushing:
+
+```bash
+gh repo view glnewton/xeol-maintained --json nameWithOwner,isPrivate,url
+git remote get-url origin
+git push --set-upstream origin main
+```
+
+The `isPrivate` result must be `true`. A separate checkout cloned from the bundle needs its own remote configured. The push includes committed code, documentation, fixtures and small dated evidence receipts. Bulk source snapshots, generated databases, binaries, toolchains and local credentials are ignored and are not part of the Git handoff.
+
+Source-only contributor checks run automatically on pushes and pull requests. Full data refreshes are **manual-only** until a successful hosted run and durable storage have been reviewed; see [operations](OPERATIONS.md#github-actions-and-hosting). Existing local database releases are unchanged by hosting preparation. Data distribution remains a separate step with the terms review below.
+
 ## Data handoff
 
 The latest evaluated release is `releases/maintained-2026-11-17-r2`. Its [dated results](evidence/2026-11-17/README.md) distinguish original July coverage, fixed-cohort identity gains, version routing and remaining work. Its exact archived builder is `b5e3aec`; later documentation commits do not alter that builder. Supply compressed databases, summary/validation/manifests, coverage/workqueue CSVs, diagnostics and `release-evidence.tar.gz` together. The matching optional binary is `artifacts/xeol-maintained-linux-amd64-2026-11-17.tar.gz`, version `0.10.8-maintained.20261117`. The restore comparison can stream the compressed reference databases. Older dated releases below remain evidence, not current-source guarantees.

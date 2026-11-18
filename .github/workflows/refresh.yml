@@ -1,8 +1,7 @@
 name: Refresh maintained Xeol resources
 on:
   workflow_dispatch:
-  schedule:
-    - cron: '0 3 * * *'
+# Enable a schedule only after a successful manual run and storage review.
 permissions:
   contents: read
 jobs:

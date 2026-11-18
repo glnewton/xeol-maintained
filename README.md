@@ -38,6 +38,8 @@ python src/query.py --help
 
 These commands require no dataset, network access, or third-party Python packages. For data queries, obtain a data bundle separately or follow the [full rebuild instructions](docs/GETTING_STARTED.md#fetch-and-build-current-data). The code archive deliberately excludes databases, downloaded sources, compilers, and binaries.
 
+For the private GitHub destination and first-push instructions, see [private GitHub hosting](docs/SHARING.md#private-github-hosting). Source checks run on pushes and pull requests; full data refreshes require a manual workflow run.
+
 ## What is built
 
 The pipeline keeps the recovered base unchanged, overlays current project policies through verified package identities, and retains evidence for vendor support, distributor context, advisories, and registry signals. Questionable historical mappings are withheld reversibly rather than assigned guessed support dates.
@@ -78,7 +80,7 @@ The November 13 verification passed eight Python tests, targeted Go packages, 13
 - Native OSV/Git and retained Ubuntu OVAL conditions can be evaluated with their required context. Unsupported evidence remains unknown; legacy vulnerability counts remain historical.
 - The maintained engines share a conservative version-selection contract; a scanner report with no finding still does not establish support.
 - Direct PURL-file scans are fixed in the November 14 scanner patch, with regression checks and explicit rejection of package-only uploads.
-- The prepared refresh workflow is not an active hosted service. No remote repository, public download endpoint, or scheduled deployment has been created by this project.
+- The data-refresh workflow is manual-only. Repository hosting does not configure scheduled refreshes or a public database download service.
 
 See the [issue register](docs/KNOWN_ISSUES.md) for evidence, priorities, and completion criteria. Contributions that close one well-defined gap are welcome; [CONTRIBUTING.md](CONTRIBUTING.md) explains how to make them reviewable.
 

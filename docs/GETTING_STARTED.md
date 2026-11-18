@@ -15,7 +15,7 @@ python -m unittest discover -s tests -v
 python scripts/check-docs.py
 ```
 
-Replace `/path/to/` with the location of the bundle supplied by the person sharing this project. The bundle supplies local history, not a hosted collaboration remote. Configure the actual public repository after one is created.
+Replace `/path/to/` with the location of the bundle supplied by the person sharing this project. The bundle supplies local history. See [private GitHub hosting](SHARING.md#private-github-hosting) for the intended `glnewton/xeol-maintained` destination and first-push instructions. An invited collaborator can clone that repository once it exists; private access requires GitHub authentication.
 
 ## Install a separately supplied data release
 
