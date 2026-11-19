@@ -27,7 +27,7 @@ The sought September 2, 2026 database is still unrecovered. A reported build tim
 | Public package registries | Published metadata and selected deprecation/yank signals | Selected identities only; publication or latest version is not a support policy |
 | Official project repositories/policy pages | Identity checks and targeted gap investigation | Include the exact artifact, version, policy passage and evidence chain |
 
-`src/collect.py` lists the initial source requests; `src/refresh.py` adds official exports, distro indexes, and OSV feeds. `src/identity_rules.json` adds required publisher proofs for reviewed coordinates, also included by `src/registry.py` in selected registry metadata. See [the mapping workflow](IDENTITY_MAPPINGS.md). The table explains source purpose rather than claiming every endpoint is always reachable.
+`src/collect.py` lists the initial source requests; `src/refresh.py` adds official exports, distributor indexes and OSV feeds. `src/identity_rules.json` defines required publisher proofs for reviewed coordinates, also included by `src/registry.py` in selected registry metadata. See the [ETL reference](ETL.md) for collection order and the [mapping workflow](IDENTITY_MAPPINGS.md) for identity requirements. Endpoint availability is recorded separately for each snapshot.
 
 ## Collection and manifests
 
@@ -35,7 +35,7 @@ The collector uses six workers with at most two requests to a host, 35-second re
 
 Each retained source snapshot has `manifest.json`; OSV coverage also has `osv-manifest.json`. The builder checks the recorded SHA-256 for used files and enforces a required-source list. Some requests marked optional during collection become necessary to a complete configured build. A manifest's `required` flag alone is not the full release gate; inspect the required list in `src/build.py` and validation results.
 
-`source-exceptions.json` explains unavailable or superseded endpoints, bounded-download fallbacks, and unresolved context. The recorded 18 exceptions are not 18 independent build failures. For example, large npm documents have latest-only fallbacks, and a broken Red Hat endpoint is supplemented by the application-stream policy page. The original exception remains useful evidence of what was attempted.
+`source-exceptions.json` explains unavailable or superseded endpoints, bounded-download fallbacks and unresolved context. Review the selected release's exception count and details; they vary with collection time and are not a count of independent build failures. For example, large npm documents have latest-only fallbacks, and an unavailable Red Hat endpoint is supplemented by the application-stream policy page. The original exception preserves the attempted request and its limits.
 
 ## Add or replace a source
 

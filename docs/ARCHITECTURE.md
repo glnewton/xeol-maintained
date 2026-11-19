@@ -1,6 +1,8 @@
 # Architecture
 
-This is an independent reconstruction built around a verified historical Xeol database, not a recovery of the original production builder. The original scanner is available as source; its database production service was not recovered. A community builder evaluated earlier was `Rishang/xeol-operator`, which is not the foundation of this Python pipeline. Inspecting the HeroDevs CLI and container did not yield the original builder or a full local database; that client used an authenticated service.
+Maintained Xeol combines a verified historical database with retained public-source snapshots to produce a full evidence database and a compact Xeol-compatible export. A Python query interface consumes the full database; the maintained scanner consumes the compact export. The builder is an independent implementation.
+
+Use [Build the database](BUILD_DATABASE.md) for the executable procedure and [ETL pipeline](ETL.md) for the input, transformation, validation and output contracts.
 
 ## Data flow
 
@@ -49,7 +51,7 @@ The base on disk is never edited. All original product, cycle, and historical vu
 | `src/fetch_osv.py` | Standalone OSV snapshot helper; the complete refresh uses its own orchestration |
 | `scripts/build-scanner.sh`, `scanner.patch` | Rebuild the maintained scanner from the pinned original source |
 
-## Decisions that protect meaning
+## Design principles
 
 **Keep history and current facts separate.** The July mirror is byte-verifiable, but its packaging timestamp does not establish record freshness. New project policies have current-source product IDs and provenance; original history remains inspectable. Scanner metadata keeps conservative historical age instead of certifying the whole database as new.
 

@@ -1,8 +1,6 @@
 # Research and robustness progress: November 14, 2026
 
-The latest [November 15 r2 results](evidence/2026-11-15-r2/README.md) add verified artifact mappings, literal CPEs and Debian 13 support rules. The remaining text is the earlier dated research record.
-
-This is the dated November 14 record. The [November 15 results](evidence/2026-11-15/README.md) add native/Git ordering, vendor phases, host OVAL and explicit Go policy assessment.
+This is an archived November 14 research record. Use [Getting started](GETTING_STARTED.md) and [Build the database](BUILD_DATABASE.md) for current instructions. The latest recorded evaluation is documented in the [November 17 report](evidence/2026-11-17/README.md); later reports do not change the dated results below.
 
 This update fixes the direct-PURL crash and adds safeguards and evidence access. Missing historical bytes, unpublished policies, vendor entitlements and uncertain redistribution rights remain explicit in the [issue register](KNOWN_ISSUES.md).
 

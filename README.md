@@ -1,95 +1,100 @@
 # Maintained Xeol
 
-Build and investigate a Xeol-compatible end-of-life database from a verified historical snapshot and current public sources. This repository contains an independent Python builder, an evidence query tool, and a patch for the original Xeol scanner.
+Maintained Xeol builds a Xeol-compatible end-of-life database from a verified historical foundation and public lifecycle, vendor, distributor and advisory sources. It provides a Python ETL pipeline, a query interface with source evidence and a maintained patch for the Xeol scanner.
 
-**Status: community reconstruction, with mixed-age data and incomplete coverage.** The foundation is the recovered July 23, 2026 mirror. The September 2 database has **not** been recovered. July 23 is the mirror's packaging date, not proof that its contents were current that day. This project is independent of Xeol and HeroDevs; it is not their original production database builder.
+The project is independently maintained and licensed under Apache-2.0. It is not affiliated with Xeol or HeroDevs.
 
-The latest [November 17 results](docs/evidence/2026-11-17/README.md) report **222 products with package identifiers and lifecycle cycles**, versus **81 in the recovered July database**. Within the same 489-policy catalog, identifier coverage is **380 versus 368** in the prior build; 348 policies have at least one matching source-reported latest-version example. There are **109 unmapped policies**, plus separate version/context limits. **83 Python tests, 30 release gates and 52 scoped queries pass.**
+## Features
 
-## Start here
+- Build a full SQLite evidence database and a compact schema-v1 scanner export.
+- Assess project lifecycles, Package URLs (PURLs), supported CPE identities and software bills of materials (SBOMs).
+- Retain source documents, hashes, provenance, validation results and rebuild evidence.
+- Evaluate supported advisory ranges, distributor package relationships, vendor support phases and Ubuntu OVAL conditions with explicit context.
+- Report unresolved identity and applicability as `unknown`, with coverage and research queues for further work.
 
-[Coverage goals and fixed-cohort comparisons](docs/COVERAGE_GOALS.md) distinguish the original July baseline, upstream identifier additions, reviewed source/package mappings and unresolved version/context requirements.
+## Quick start
 
-| Goal | Guide |
-| --- | --- |
-| Review or contribute code without downloading data | [Contributor quick start](CONTRIBUTING.md#quick-start) |
-| Query a release, build the scanner, or rebuild data | [Getting started](docs/GETTING_STARTED.md) |
-| Understand unresolved discrepancies | [Known issues and acceptance criteria](docs/KNOWN_ISSUES.md) |
-| Compare the maintained data with the recovered July database | [Measured database and scanner comparison](docs/COMPARISON.md) |
-| See current gap-closing work | [Latest mapping, version and evidence results](docs/evidence/2026-11-17/README.md) |
-| Evaluate native advisory ranges, host OVAL, vendor phases and explicit Go statuses | [Applicability and policy assessment](docs/APPLICABILITY.md) |
-| Understand the pipeline and matching rules | [Architecture](docs/ARCHITECTURE.md), [data model](docs/DATA_MODEL.md) |
-| Try small public inputs | [Examples](examples/README.md) |
-| Add a source or verify an artifact mapping | [Sources and evidence requirements](docs/DATA_SOURCES.md) |
-| Refresh, validate, preserve evidence, or roll back | [Operations](docs/OPERATIONS.md) |
-| Share the code or prepare a data release | [Sharing and releases](docs/SHARING.md) |
-| Inspect the measured baseline and checksums | [November 13 evidence snapshot](docs/evidence/2026-11-13/README.md) |
-| Inspect the November 14 hardened snapshot | [November 14 evidence snapshot](docs/evidence/2026-11-14/README.md) |
-| Inspect native applicability, current data and reader proofs | [November 15 evidence snapshot](docs/evidence/2026-11-15/README.md) |
-| Review the current cohort, work queue and reproduction proof | [November 17 evidence snapshot](docs/evidence/2026-11-17/README.md) |
-
-Run these commands from the repository root with Python 3.12:
+Use Python 3.12, Git and Linux `dpkg` for the contributor checks. No additional Python package installation is required. The repository is currently private; cloning requires GitHub access.
 
 ```bash
+git clone https://github.com/glnewton/xeol-maintained.git
+cd xeol-maintained
 python -m unittest discover -s tests -v
 python scripts/check-docs.py
 python src/query.py --help
 ```
 
-These commands require no dataset, network access, or third-party Python packages. For data queries, obtain a data bundle separately or follow the [full rebuild instructions](docs/GETTING_STARTED.md#fetch-and-build-current-data). The code archive deliberately excludes databases, downloaded sources, compilers, and binaries.
+These checks run without downloading a database. See [Getting started](docs/GETTING_STARTED.md) to install a supplied release, query data or use the scanner.
 
-The collaboration repository is **private**: [glnewton/xeol-maintained](https://github.com/glnewton/xeol-maintained). See [private GitHub hosting](docs/SHARING.md#private-github-hosting) for access and contribution instructions. Source checks run on pushes and pull requests; full data refreshes require a manual workflow run.
+## Build the database
 
-## What is built
+The [database build guide](docs/BUILD_DATABASE.md) covers prerequisites, commands, expected outputs, verification and troubleshooting. The [ETL reference](docs/ETL.md) explains each processing stage and its data contract.
 
-The pipeline keeps the recovered base unchanged, overlays current project policies through verified package identities, and retains evidence for vendor support, distributor context, advisories, and registry signals. Questionable historical mappings are withheld reversibly rather than assigned guessed support dates.
-
-| Artifact | Purpose |
-| --- | --- |
-| `xeol-db.tar.gz` containing `xeol.db` and `metadata.json` | Compact schema-v1 database for the patched Xeol scanner |
-| `knowledge.db` / `knowledge.db.gz` | Full SQLite evidence database for `src/query.py` and research |
-| Source snapshot and manifests | Original downloaded inputs, retrieval times, hashes, and failures needed for review and rebuilding |
-| Validation, summaries, and backlog CSVs | What was checked, what changed, and what remains unresolved |
-
-The compact database omits large advisory, vendor, registry, and distributor tables. **Use `knowledge.db` with the Python query tool.**
-
-Example, after installing a release as described in the getting-started guide:
+With the required tools installed and a clean checkout:
 
 ```bash
-python src/query.py --db releases/maintained-2026-11-15/knowledge.db \
-  package 'pkg:pypi/django@4.2.0'
-
-python src/query.py --db releases/maintained-2026-11-15/knowledge.db \
-  sbom examples/inventory.cdx.json --strict-unknown
+scripts/build-scanner.sh
+python src/refresh.py
 ```
 
-Inspect the JSON result's status, coverage, source, timestamp, and scope. `unknown` is a useful result: it means the available evidence does not justify a support conclusion. See [query behavior and exit codes](docs/GETTING_STARTED.md#interpret-results-and-exit-codes).
+The default pipeline verifies the historical base, collects current public resources, transforms and loads a new candidate, packages both databases, validates the release and retains rebuild evidence. A passing run atomically selects the release in local `latest.json`.
 
-## Measured state, November 13, 2026
+| Output | Use |
+| --- | --- |
+| `knowledge.db` / `knowledge.db.gz` | Full evidence database for Python queries and analysis |
+| `xeol-db.tar.gz` | Compact database and metadata for scanner import |
+| Source manifests and `release-evidence.tar.gz` | Input identity, provenance and reproduction |
+| Validation, coverage and work queues | Release checks, measured scope and remaining work |
 
-The validated snapshot adds **489 current project policies**, **4,263 vendor resource rows**, and **19,988 package-linked advisory records**. It withholds **156 historical mapping rows** and records **18 source exceptions**. These are different measurements; they must not be added together or described as complete package coverage.
+Generated data and binaries are distributed separately from Git. Full database refreshes in GitHub Actions are manual-only.
 
-The resource backlog includes **83,599 historical entries with no established lifecycle policy**. Even the original 90,823-product catalog had only 81 products with both PURLs and release cycles. Raw database row counts substantially overstate useful scanning coverage. The dated [evidence snapshot](docs/evidence/2026-11-13/README.md) explains the denominators and retains machine-readable results.
+## Query a built release
 
-The November 13 verification passed eight Python tests, targeted Go packages, 13 scanner cases, and 11 scoped query cases. Two builds from the same retained inputs and runtime produced identical database and compressed-artifact hashes. This does not establish complete correctness or reproducibility across different Python/SQLite versions.
+```bash
+XEOL_RELEASE="$(python -c 'import json; print(json.load(open("latest.json"))["release"])')"
+python src/query.py --db "$XEOL_RELEASE/knowledge.db" \
+  package 'pkg:pypi/django@4.2.0'
+```
 
-## Limits contributors should know
+Results include the lifecycle state, source age, scope and supporting evidence. Read [result semantics and exit codes](docs/GETTING_STARTED.md#interpret-results-and-exit-codes) before using a result as an automated policy decision.
 
-- Historical data remains historical. The scanner's global database age is deliberately conservative; currentness is tracked by source and record.
-- Package identity, upstream lifecycle, distributor support, vendor edition, registry deprecation, and vulnerability applicability are separate questions.
-- Native OSV/Git and retained Ubuntu OVAL conditions can be evaluated with their required context. Unsupported evidence remains unknown; legacy vulnerability counts remain historical.
-- The maintained engines share a conservative version-selection contract; a scanner report with no finding still does not establish support.
-- Direct PURL-file scans are fixed in the November 14 scanner patch, with regression checks and explicit rejection of package-only uploads.
-- The data-refresh workflow is manual-only. Repository hosting does not configure scheduled refreshes or a public database download service.
+## Documentation
 
-See the [issue register](docs/KNOWN_ISSUES.md) for evidence, priorities, and completion criteria. Contributions that close one well-defined gap are welcome; [CONTRIBUTING.md](CONTRIBUTING.md) explains how to make them reviewable.
+| Guide | Purpose |
+| --- | --- |
+| [Getting started](docs/GETTING_STARTED.md) | Install a release, query packages and SBOMs, use the scanner |
+| [Build the database](docs/BUILD_DATABASE.md) | Follow the complete build and verification procedure |
+| [ETL pipeline](docs/ETL.md) | Understand extraction, transformation, loading and release selection |
+| [Architecture](docs/ARCHITECTURE.md) and [data model](docs/DATA_MODEL.md) | Navigate modules, tables and design decisions |
+| [Data sources](docs/DATA_SOURCES.md) and [identity mappings](docs/IDENTITY_MAPPINGS.md) | Add evidence sources and verified artifact relationships |
+| [Applicability](docs/APPLICABILITY.md) | Evaluate versions, distributor context, vendor phases and host conditions |
+| [Coverage goals](docs/COVERAGE_GOALS.md) and [known issues](docs/KNOWN_ISSUES.md) | Understand measurements, limitations and acceptance criteria |
+| [Operations](docs/OPERATIONS.md) and [distribution](docs/SHARING.md) | Review candidates, restore releases and retain artifacts |
+| [Scanner security](docs/SCANNER_SECURITY.md) | Review build pins, audit scope and dependency limitations |
+| [Examples](examples/README.md) | Use small package and SBOM inputs |
 
-The [November 14 update](docs/RESEARCH_PROGRESS.md) adds CPE-only policy queries, malformed/conflicting SBOM handling, five-day freshness checks, OSV SEMVER evaluation, bounded retries, five publisher policy alternatives and an automated evidence restore command. There are **29 Python tests**, and the full Go suite passes, including eight image fixtures. The scanner now uses Syft 1.57.1 and SHA-verified Go 1.27.4. Source and binary vulnerability audits report zero findings; the [security report](docs/SCANNER_SECURITY.md) explains the advisory snapshot and local ar backport limitation. The dated November 13 measurements above remain the original baseline.
+## Project status and coverage
 
-The earlier November 15 implementation adds [native OSV ordering/finite limits and optional offline Git ancestry, full retained Ubuntu OVAL graphs, vendor phase/entitlement checks and Go `assess`](docs/APPLICABILITY.md). Its **59 Python tests**, 1,010 Maven/NuGet comparison vectors and parser examples pass. On the retained November 14 advisory payloads, event evaluation covers **39,895 of 41,270 ranges (96.7%)**, versus 11,051 declared SEMVER ranges previously. This is evaluation coverage, not a count of vulnerable installed packages. Debian binary/source transfer now requires exact version/architecture evidence and retains binNMU source versions. The Python runtime needs no package installation; the licensed version parsers are pinned under `src/_vendor`. Debian/Ubuntu comparisons and their semantic tests use system `dpkg`.
+The foundation is the verified July 23, 2026 mirror. Its packaging date does not establish the age of each underlying record. The September 2 database remains unrecovered. New policies and evidence retain their own source times; historical records remain historical.
 
-The [reviewed artifact mapping workflow](docs/IDENTITY_MAPPINGS.md) adds publisher-verified coordinates for ten previously unmapped policies, literal Erlang/Joomla CPE handling, Go module-major safeguards and generated coverage for every policy. The dbt product/PyPI lineage discrepancy remains withheld pending evidence. Full refreshes collect these additional required inputs; older releases retain their exact archived builders.
+The latest recorded evaluation is [November 17, 2026](docs/evidence/2026-11-17/README.md):
 
-## License and attribution
+| Measurement | Baseline | Evaluated release |
+| --- | --- | --- |
+| Products with PURLs and lifecycle cycles | 81 in the July foundation | 222 |
+| Policies with a PURL or accepted CPE identity, same 489-policy cohort | 368 in November 15 r2 | 380 |
+| Mapped policies with a matching source-reported latest-version example | 336 in November 15 r2 | 348 |
 
-Repository code and the scanner patch are provided under [Apache-2.0](LICENSE). The scanner patch targets upstream Xeol commit `ff0412908debe70980a59dd89faf86c9d403b6c8` (v0.10.8). See [NOTICE.txt](NOTICE.txt) for attribution. Third-party databases, feeds, and documents retain their publishers' terms; the code license does not relicense those materials. [Sharing guidance](docs/SHARING.md#data-attribution-and-redistribution) explains the remaining redistribution work.
+These are identity and version-routing measurements. Installed-package applicability can require additional artifact, edition, distributor or host evidence. The [coverage guide](docs/COVERAGE_GOALS.md) defines the denominators; the [known-issues register](docs/KNOWN_ISSUES.md) tracks remaining work.
+
+Dated records are retained for [November 13](docs/evidence/2026-11-13/README.md), [November 14](docs/evidence/2026-11-14/README.md), [November 15](docs/evidence/2026-11-15/README.md) and [November 15 r2](docs/evidence/2026-11-15-r2/README.md). They document those evaluations rather than the current state of upstream sources.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, evidence requirements and pull-request validation. Contributions are welcome in source integration, identity mappings, evaluation, reproducibility and documentation.
+
+## License
+
+Repository code and `scanner.patch` are licensed under [Apache-2.0](LICENSE). The scanner patch targets upstream Xeol v0.10.8 at commit `ff0412908debe70980a59dd89faf86c9d403b6c8`. Attribution and retained third-party notices are listed in [NOTICE.txt](NOTICE.txt).
+
+Datasets and source documents retain their publishers' terms. See [data attribution and redistribution](docs/SHARING.md#data-attribution-and-redistribution) for the terms review and distribution requirements.

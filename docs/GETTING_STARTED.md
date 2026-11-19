@@ -1,12 +1,12 @@
 # Getting started
 
-All commands assume your shell is in the repository root. Use Bash on Linux for the scanner build and shell examples. The Python code uses only the standard library. Python 3.12.14 and SQLite 3.53.1 were used for the recorded November 13 build; the workflow selects Python 3.12, whose bundled SQLite version may differ.
+This guide covers source setup and use of an existing database release. To create a release from public sources, follow [Build the database](BUILD_DATABASE.md). The [ETL reference](ETL.md) explains how that build works.
 
-The current tested scanner toolchain is Git plus Go 1.27.4; the original November 13 build used Go 1.22.12. Python needs no package installation; pinned version parsers and licenses are retained in the source. Debian/Ubuntu comparisons and semantic tests invoke system `dpkg`. Docker and a HeroDevs account are not required for building data or querying SBOMs. Image scanning may require a compatible image source; see `bin/xeol --help` after building.
+Commands assume Bash on Linux and the repository root as the working directory. Python 3.12 and system `dpkg` are required for the documented checks and Debian/Ubuntu evaluation. Additional Python package installation is not required.
 
 ## Source-only setup
 
-With access to the private GitHub repository, clone the source and run the contributor checks:
+With access to the private GitHub repository:
 
 ```bash
 git clone https://github.com/glnewton/xeol-maintained.git
@@ -15,71 +15,104 @@ python -m unittest discover -s tests -v
 python scripts/check-docs.py
 ```
 
-Private access requires GitHub authentication and an invitation or another access grant. See [private GitHub hosting](SHARING.md#private-github-hosting) for access and contribution instructions.
-
-For an offline handoff, extract `xeol-maintained-code.tar.gz` or `xeol-maintained-code.zip`, then enter `xeol-maintained/`. A source archive has no Git history. To preserve history instead, run `git clone /path/to/xeol-maintained.bundle xeol-maintained`, replacing `/path/to/` with the supplied bundle's location. Configure a collaboration remote separately when cloning from a bundle.
+These checks require no downloaded dataset. For an offline source handoff, use the [archive or Git bundle instructions](SHARING.md#recipient-instructions).
 
 ## Install a separately supplied data release
 
-The code archive contains **no database**. Obtain the database and evidence artifacts from the person sharing the project or a future release publisher. No permanent public download service is configured.
+Database artifacts are distributed separately from the source repository. Obtain the release artifacts and their trusted checksums from the release maintainer. No permanent public database download endpoint is configured.
 
-For the current evaluated snapshot, place `knowledge.db.gz`, `xeol-db.tar.gz`, `summary.json`, and `validation.json` under `releases/maintained-2026-11-17-r2/`. Compare their hashes with the [recorded evidence](evidence/2026-11-17/README.md) or the matching release manifest before using them. From the repository root:
+1. Create a directory for the supplied release:
+
+   ```bash
+   XEOL_RELEASE=releases/imported
+   mkdir -p "$XEOL_RELEASE"
+   ```
+
+2. Place `knowledge.db.gz`, `xeol-db.tar.gz`, `summary.json` and `validation.json` in that directory. Retain the accompanying manifests, evidence and diagnostics for review. Verify the supplied files against the release's trusted checksums.
+3. Decompress the full database once:
+
+   ```bash
+   python - "$XEOL_RELEASE" <<'PY'
+   import gzip
+   import shutil
+   import sys
+   from pathlib import Path
+
+   release = Path(sys.argv[1])
+   with gzip.open(release / 'knowledge.db.gz', 'rb') as source:
+       with (release / 'knowledge.db').open('xb') as output:
+           shutil.copyfileobj(source, output)
+   PY
+   ```
+
+The exclusive `xb` mode preserves an existing database. Reuse an already unpacked file instead of repeating decompression. The [recorded November 17 evidence](evidence/2026-11-17/README.md) supplies hashes for that specific release.
+
+For a release built locally, select its path instead:
 
 ```bash
-python - <<'PY'
-import gzip
-import pathlib
-import shutil
+XEOL_RELEASE="$(python -c 'import json; print(json.load(open("latest.json"))["release"])')"
+```
 
-release = pathlib.Path('releases/maintained-2026-11-17-r2')
-target = release / 'knowledge.db'
-with gzip.open(release / 'knowledge.db.gz', 'rb') as source, target.open('xb') as output:
-    shutil.copyfileobj(source, output)
-PY
+## Query packages and SBOMs
 
-python src/query.py --db releases/maintained-2026-11-17-r2/knowledge.db \
+With `XEOL_RELEASE` set to the installed or built release:
+
+```bash
+python src/query.py --db "$XEOL_RELEASE/knowledge.db" \
   package 'pkg:pypi/django@4.2.0'
-python src/query.py --db releases/maintained-2026-11-17-r2/knowledge.db \
+
+python src/query.py --db "$XEOL_RELEASE/knowledge.db" \
   vendor 'Access 2010'
-python src/query.py --db releases/maintained-2026-11-17-r2/knowledge.db \
+
+python src/query.py --db "$XEOL_RELEASE/knowledge.db" \
   sbom examples/inventory.cdx.json --strict-unknown
 ```
 
-The exclusive `xb` mode prevents overwriting an existing database. To repeat a query, reuse the unpacked file without running the decompression step again. An old snapshot can return `unknown` because of the five-day lifecycle freshness gate, even when its historical validation passed. Validation results describe the time they were run.
+The last command intentionally returns exit code 2 when an example component cannot be classified. The Python interface accepts the supported CycloneDX and SPDX inventories. Use `python src/query.py --help` for the available query types and options.
 
-## Interpret results and exit codes
-
-The query tool returns JSON. Package/product lifecycle states are `eol`, `supported`, or `unknown`; coverage and reason explain what evidence was available. An explicit source statement that a cycle is not EOL may yield `supported` without a deadline. An absent date by itself does not establish support.
-
-- By default, successful query commands exit **0** even for EOL/unknown. Add `--fail-on-eol` to exit **1** on EOL, or `--strict-unknown` to exit **2** on unknown. Both options work before or after the subcommand; unknown takes precedence when both apply.
-- Queries with `--strict-unknown` exit **2** when at least one component is unknown. They still print the JSON report. This is expected for the example inventory, which includes an unresolved ZIO identity.
-- Invalid input, missing files and execution errors exit **3**, separately from policy results.
-- `--db` must refer to `knowledge.db`. The compact export is rejected because required evidence tables were deliberately removed.
-
-The Python query paths share a five-day freshness policy. Stale/missing/future lifecycle and advisory evidence cannot produce a current verdict; registry/vendor rows retain their evidence with `freshness.usable=false`, and stale distributor policy cannot establish support. This does not make a legacy Go report equivalent to the Python evidence interface.
-
-Distributor example, requiring `dpkg` on the machine running the query:
+Distributor evaluation requires exact package and suite context, for example:
 
 ```bash
-python src/query.py --db releases/maintained-2026-11-17-r2/knowledge.db package \
+python src/query.py --db "$XEOL_RELEASE/knowledge.db" package \
   'pkg:deb/debian/mariadb-server@1:10.11.6-0+deb12u1' --distro debian:bookworm
 ```
 
-`--scope upstream` explicitly asks for the upstream project's policy. It does not establish the distributor's support obligation. See [scope limitations](KNOWN_ISSUES.md#xeol-005-distributor-context-is-partial).
+`--scope upstream` explicitly selects the upstream project policy. See [applicability and context](APPLICABILITY.md) for distributor, vendor, host and advisory evaluation.
+
+## Interpret results and exit codes
+
+Lifecycle results use three states:
+
+| State | Meaning |
+| --- | --- |
+| `eol` | Applicable evidence establishes that the selected lifecycle has ended |
+| `supported` | Applicable current evidence establishes support for the selected lifecycle and scope |
+| `unknown` | Identity, version, source freshness or required context does not justify a verdict |
+
+Inspect coverage, reasons, source times and scope alongside the state. An absent end date alone does not establish support. Registry deprecation, vulnerability applicability, vendor entitlement and upstream lifecycle are separate evidence categories.
+
+| Exit code | Meaning |
+| --- | --- |
+| 0 | Successful query under the selected policy flags |
+| 1 | EOL found when `--fail-on-eol` is enabled |
+| 2 | Unknown found when `--strict-unknown` is enabled; takes precedence over EOL |
+| 3 | Invalid input, missing files or an execution error |
+
+By default, valid queries exit 0 even when the result is EOL or unknown. Both policy flags work before or after the subcommand.
+
+Lifecycle and advisory queries apply a five-day freshness policy. Older snapshots can return `unknown` even when their original validation passed. Vendor and registry observations retain their evidence with freshness information; stale distributor evidence cannot establish current support. Source freshness is evaluated per evidence type.
 
 ## Build and use the patched scanner
 
-The November 15 [assessment guide](APPLICABILITY.md) documents Go `assess` with explicit supported/unknown states, vendor phases and host-level Ubuntu OVAL evaluation. Rebuild with current code for the new OVAL graph and Debian source-version/architecture metadata; older snapshots return unknown where that evidence is absent.
-
-First install the tested Go compiler and Git. The first run downloads the pinned scanner source and Go dependencies:
+Build the scanner with the tested Go 1.27.4 toolchain:
 
 ```bash
 scripts/build-scanner.sh
 ```
 
-If `go` on your PATH is not the intended compiler, use `GO_BIN=/absolute/path/to/go scripts/build-scanner.sh`. The binary is written to `bin/xeol`; the source checkout remains under `scanner/`.
+Set `GO_BIN` to the compiler executable when it is not on `PATH`. The script downloads the pinned upstream source and dependencies, runs targeted checks and creates `bin/xeol`. See [scanner build prerequisites](BUILD_DATABASE.md#3-build-the-maintained-scanner).
 
-Import a separately installed release and scan a Syft JSON example with an isolated cache:
+With `XEOL_RELEASE` set as above, import the compact archive into an isolated project cache:
 
 ```bash
 export XEOL_DB_CACHE_DIR="$PWD/.xeol-cache"
@@ -89,56 +122,26 @@ export XEOL_DB_VALIDATE_BY_HASH_ON_START=true
 export XEOL_CHECK_FOR_APP_UPDATE=false
 export XEOL_API_KEY=''
 
-bin/xeol db import releases/maintained-2026-11-17-r2/xeol-db.tar.gz
+bin/xeol db import "$XEOL_RELEASE/xeol-db.tar.gz"
 bin/xeol db status
 bin/xeol sbom:examples/inventory.syft.json -o json -l 0d
+bin/xeol purl:examples/packages.purl -o json -l 0d
 ```
 
-The age override is necessary for this **mixed-age research database**: metadata deliberately retains the historical foundation's age. It does not make old rows current. Hash validation stays enabled. The explicit empty API key uses local operation; also review any personal Xeol config before running these commands.
+The age override is required because scanner metadata preserves the historical foundation's age. Record-level evidence still retains its own source times. Hash validation remains enabled. Review any personal Xeol configuration when using an existing environment.
 
-The Go scanner defaults to a one-year lookahead; `-l 0d` selects EOL through today. Its `--fail-on-eol-found` flag exits 1 on a finding. A report with no finding can mean supported, unmapped, withheld, or unmatched version. Use the Python query for an explicit unknown state and scoped evidence. The scanner's `--show-vuln-count` uses retained historical rows, not the current OSV evidence database.
+The legacy scanner defaults to a one-year lookahead; `-l 0d` selects EOL through today. `--fail-on-eol-found` returns exit code 1 on a finding. A findings-only report cannot distinguish supported from unknown when it produces no finding. Use Python queries or the maintained Go `assess` interface for explicit lifecycle states; [applicability](APPLICABILITY.md) documents the latter.
 
-Both `sbom:` and `purl:` input paths work in the maintained November 14 scanner. For example, `bin/xeol purl:examples/packages.purl -o json -l 0d`. Package-only uploads with an API key are explicitly rejected before network access; the [resolved issue](KNOWN_ISSUES.md#xeol-013-direct-purl-scans-crash-the-inherited-cli) retains the history. The Python query also accepts CycloneDX and SPDX inventories; that does not establish identical input support in the pinned Go CLI.
+The scanner's `--show-vuln-count` uses historical vulnerability rows. Current advisory evaluation is available through the full evidence database. Package-only authenticated uploads are rejected; local package and SBOM assessment requires no HeroDevs account.
 
 ## Fetch and build current data
 
-Allow network access and enough local disk for both inputs and outputs. The recorded source snapshot is about 620 MiB, the complete release directory about 1.5 GiB, and the Go toolchain, modules, compiler cache, and temporary database copies add more. Reserve **at least 6 GiB free**, preferably more when retaining multiple releases. Exact usage and duration grow with upstream feeds; the workflow's 60-minute timeout is a limit, not a completion guarantee.
-
-For full scanner validation, build the scanner first. To allow a build without it, select `python src/refresh.py --data-only`; the validation report explicitly records the skip.
-
-```bash
-scripts/build-scanner.sh
-python src/refresh.py
-```
-
-The refresh command:
-
-1. Downloads and hash-verifies the July base if needed.
-2. Collects current lifecycle, policy, vendor, distributor, registry, and eight OSV ecosystem feeds into a new timestamped source directory.
-3. Builds, packages, validates, and writes the resource backlog into a new release directory.
-4. Advances local `latest.json` only when the configured checks pass.
-
-A required missing source, corrupt input, parse error, or failing validation stops promotion. Optional collection failures remain visible in manifests and `source-exceptions.json`. Inspect them before distributing a release.
-
-`latest.json` contains a relative release path. To find it:
-
-```bash
-python -c 'import json; print(json.load(open("latest.json"))["release"])'
-```
-
-Use that printed path in place of `releases/maintained-2026-11-17-r2` in query commands for the new release.
+Follow [Build the database](BUILD_DATABASE.md) for prerequisites, the complete refresh command, expected outputs, validation and troubleshooting. Its recommended entry point is `python src/refresh.py`; a default full refresh requires a built scanner and a clean source checkout.
 
 ## Rebuild from retained inputs
 
-You need **both** the exact base and the complete source evidence snapshot. The compressed current database alone is not enough. `source-evidence-2026-11-13.tar.gz` has paths starting with `sources/2026-11-13/`; extract it under `data/`. Restore the July archive separately using [operations instructions](OPERATIONS.md#restore-the-base-without-network).
+Historical reproduction requires the exact foundation, complete source snapshot, builder and runtime. The compressed database by itself does not contain all rebuild inputs.
 
-```bash
-mkdir -p data
-tar -xzf /path/to/source-evidence-2026-11-13.tar.gz -C data
-python src/refresh.py --sources data/sources/2026-11-13 \
-  --out "$PWD/releases/local-rebuild"
-```
+Use [the complete rebuild-handoff procedure](OPERATIONS.md#preserve-a-complete-rebuild-handoff) to restore an evidence archive, or [reuse a complete source snapshot](BUILD_DATABASE.md#reuse-a-complete-source-snapshot) with a prepared checkout. Restore the [base without network](OPERATIONS.md#restore-the-base-without-network) before an offline run when the uncompressed foundation is absent.
 
-Choose a previously unused output directory **inside the repository root**; custom `--out` paths outside `--root` are not supported by local pointer generation. A reused output is rejected. Without `data/base/xeol.db`, `refresh.py` attempts a network download even if a base archive is already on disk. Restore the verified base first for an offline run. CLI validation now uses the project's included public Syft fixture and a built binary; it no longer requires the upstream checkout. Building the binary still needs the pinned source.
-
-Exact output-byte equality is established only for retained inputs and the tested Python/SQLite runtime. New collection times, changed upstream data, runtime versions, or intentionally changed source code can change hashes. See [reproducibility](OPERATIONS.md#reproducibility).
+Current freshness gates can reject historical inputs. The [reproducibility section](OPERATIONS.md#reproducibility) distinguishes reconstruction of historical bytes from a current assessment.

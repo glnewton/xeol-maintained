@@ -1,6 +1,6 @@
 # Contributing
 
-The most useful contributions improve a specific artifact identity, recover an authoritative lifecycle policy, preserve source evidence, or implement a missing context evaluator. Begin with the [known-issues register](docs/KNOWN_ISSUES.md) and the [architecture](docs/ARCHITECTURE.md). This repository is an independent reconstruction; assumptions inherited from the old database need evidence too.
+Contributions are welcome in source integration, artifact identity, lifecycle and advisory evaluation, reproducibility and documentation. Begin with the [known-issues register](docs/KNOWN_ISSUES.md), [architecture](docs/ARCHITECTURE.md) and [ETL pipeline](docs/ETL.md). Changes to inherited database relationships require the same evidence as new mappings.
 
 ## Quick start
 
@@ -12,15 +12,15 @@ python scripts/check-docs.py
 python -m compileall -q src scripts tests
 ```
 
-These checks work in a source-only checkout, including an extracted code archive. For Git contributions, create a branch in your fork or checkout, make a focused change, and open a pull request after the project is hosted. No public remote or issue tracker URL is assumed here. If working from an archive, initialize Git locally or exchange a patch with the person sharing the project.
+These checks work in a source-only checkout, including an extracted code archive. The collaboration repository is [glnewton/xeol-maintained](https://github.com/glnewton/xeol-maintained); it currently requires private repository access. Create a topic branch, make a focused change and open a pull request. For an offline checkout, follow the [source distribution instructions](docs/SHARING.md#recipient-instructions).
 
-Data-dependent validation is separate. Follow [getting started](docs/GETTING_STARTED.md) to install or build data; do not download hundreds of megabytes just to edit documentation. The [checks workflow](.github/workflows/checks.yml) runs the lightweight checks on pushes and pull requests. The [refresh workflow](.github/workflows/refresh.yml) performs the network/data build when manually dispatched or scheduled in an enabled GitHub repository.
+Database builds and integration checks are separate from the source checks. Follow [Getting started](docs/GETTING_STARTED.md) to install a release or [Build the database](docs/BUILD_DATABASE.md) to collect and build one. The [checks workflow](.github/workflows/checks.yml) runs the source checks on pushes and pull requests. The [refresh workflow](.github/workflows/refresh.yml) performs the complete network/data build when manually dispatched.
 
-## Choose a bounded task
+## Choose a contribution
 
-The issue IDs in the documentation, such as `XEOL-003`, are stable local references, not claims that hosted issues exist. Use one in your PR or issue when applicable. [Issue templates](.github/ISSUE_TEMPLATE) collect the evidence needed for investigation.
+The issue IDs in the documentation, such as `XEOL-003`, are stable register references rather than GitHub issue numbers. Include the relevant ID in an issue or pull request. [Issue templates](.github/ISSUE_TEMPLATE) collect the evidence needed for investigation.
 
-Generated `resource-backlog.csv` distinguishes missing sources from unverified artifact mappings. Start with entries that have both historical PURLs and lifecycle rows; the backlog is sorted to make those visible. Finding a similarly named current product is a research lead, not permission to transfer its lifecycle to an artifact.
+Generated `resource-backlog.csv` distinguishes missing sources from unverified artifact mappings. Start with entries that have both historical PURLs and lifecycle rows; the backlog prioritizes those entries. A matching product name is a research candidate and requires identity evidence before a policy can be applied.
 
 ## Evidence required for a data change
 
@@ -40,7 +40,7 @@ Registry publication dates, latest-version numbers, vulnerability records, and a
 | --- | --- | --- |
 | Collect a resource | `src/collect.py`, `src/refresh.py`, `src/registry.py` | Bound download size, URL and hash retention, explicit failures |
 | Parse vendor/distributor evidence | `src/adapters.py` | Small retained fixture; date/column/context cases |
-| Map identities or overlay lifecycle | `src/build.py`, `src/core.py` | Authoritative identity, provenance, conservative negative cases |
+| Map identities or overlay lifecycle | `src/identity_rules.json`, `src/identity_rules.py`, `src/build.py`, `src/core.py` | Authoritative identity, provenance, conservative negative cases |
 | Query scoped evidence | `src/query.py` | Explain status, source age, scope, and unknown behavior |
 | Change scanner matching | `scanner.patch` | Preserve upstream base and run targeted Go checks |
 | Change a release gate | `src/verify.py`, `tests/test_core.py` | Explain why the old expectation changed; do not bypass a failing gate |

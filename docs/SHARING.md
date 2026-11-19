@@ -1,39 +1,47 @@
-# Sharing the project and preparing releases
+# Distribution and release artifacts
 
-The shareable **code project** and a reproducible **data release** are separate handoffs. Contributors can read the docs, run Python tests, and propose changes using only the code. Researchers rebuilding a particular database also need the exact base and raw evidence.
+Source code and database releases have separate distribution requirements. The source repository includes the builder, scanner patch, tests, documentation, examples and small dated evidence reports. A complete database release also requires the exact foundation, raw inputs, generated databases and validation artifacts.
+
+## Private GitHub hosting
+
+The collaboration repository is [glnewton/xeol-maintained](https://github.com/glnewton/xeol-maintained), with private visibility and `main` as its default branch. Repository access requires an owner invitation or another explicit access grant.
+
+Clone the repository using [the source setup instructions](GETTING_STARTED.md#source-only-setup), create a topic branch and open a pull request. [CONTRIBUTING.md](../CONTRIBUTING.md) defines evidence and review requirements. Repository settings control collaborator access.
+
+Contributor checks run automatically on pushes and pull requests. The full data refresh workflow is manual-only. It retains Actions artifacts for 90 days; permanent database hosting and scheduled operation remain separate operational work. See [GitHub Actions and hosting](OPERATIONS.md#github-actions-and-hosting).
 
 ## Create a clean code handoff
 
-Commit the intended changes first. From a Git checkout with a clean working tree:
+From a clean, committed Git checkout:
 
 ```bash
 python scripts/package-project.py
 ```
 
-The script packages the current branch's committed HEAD, verifies the Git bundle, and writes:
+The script packages the current branch's committed HEAD and verifies the Git bundle:
 
-| File under `artifacts/` | Use |
+| File under `artifacts/` | Contents |
 | --- | --- |
-| `xeol-maintained-code.tar.gz` | Source with `xeol-maintained/` prefix |
-| `xeol-maintained-code.zip` | The same committed source for ZIP users |
-| `xeol-maintained.bundle` | Current branch and its reachable history, suitable for `git clone` |
-| `project-SHA256SUMS` | Integrity hashes for those three files |
-| `PROJECT-HANDOFF.txt` | Packaged commit, branch, archive contents and restore commands |
+| `xeol-maintained-code.tar.gz` | Source archive with a `xeol-maintained/` directory prefix |
+| `xeol-maintained-code.zip` | The same committed source as a ZIP archive |
+| `xeol-maintained.bundle` | Current branch and its reachable Git history |
+| `project-SHA256SUMS` | SHA-256 hashes of the three code packages |
+| `PROJECT-HANDOFF.txt` | Commit, branch, package scope and setup instructions |
 
-It refuses uncommitted/untracked non-ignored files so a recipient does not accidentally receive an older committed version than the one you reviewed. Existing handoff files in the ignored `artifacts/` directory are replaced. Only committed project files enter source archives; local databases, Go toolchains, downloads, caches, nested scanner checkout, `.git` configuration, and credentials are excluded. Review what is tracked before sharing: ignore rules do not remove a file already committed.
+Only committed project files enter the source archives. Databases, downloaded inputs, binaries, toolchains, caches, local Git configuration and credentials are excluded. The script rejects non-ignored working-tree changes and replaces existing code packages under `artifacts/`.
 
-Validate integrity from the project root:
+Verify the packages from the repository root:
 
 ```bash
 sha256sum -c artifacts/project-SHA256SUMS
 git bundle verify artifacts/xeol-maintained.bundle
 ```
 
-Checksums detect changed bytes when compared to a trusted checksum source. They are not publisher signatures.
+Checksums establish consistency with a trusted manifest. They are not publisher signatures.
 
 ## Recipient instructions
 
-For source only, extract the tar/ZIP archive and enter `xeol-maintained/`. For Git history:
+For a source archive, extract the tar or ZIP file and enter `xeol-maintained/`. For Git history:
 
 ```bash
 git clone /path/to/xeol-maintained.bundle xeol-maintained
@@ -42,61 +50,48 @@ python -m unittest discover -s tests -v
 python scripts/check-docs.py
 ```
 
-The bundle preserves the existing license and development history; it does not configure a collaboration remote. The private hosted repository is described below. A checkout cloned from a bundle needs that remote added separately. Packaging does not push code or activate hosted automation.
-
-## Private GitHub hosting
-
-The collaboration repository is [glnewton/xeol-maintained](https://github.com/glnewton/xeol-maintained), verified **private** on November 18, 2026, with `main` as the default branch. A private repository is accessible only to the owner and granted collaborators; sending its URL does not grant access.
-
-The owner created the repository and the prepared source/history was pushed on November 18. To collaborate, accept the owner's access invitation and clone it using the [source-only setup](GETTING_STARTED.md#source-only-setup). Propose changes on a branch and open a pull request; the owner controls collaborator access in GitHub's repository settings.
-
-This workspace uses `https://github.com/glnewton/xeol-maintained.git` as `origin`, with local `main` tracking `origin/main`. The owner can inspect visibility and the remote using:
+Replace `/path/to/` with the supplied bundle's location. A bundle preserves history but does not configure the hosted collaboration remote. An authorized contributor can add a separate GitHub remote:
 
 ```bash
-gh repo view glnewton/xeol-maintained --json nameWithOwner,isPrivate,url
-git remote get-url origin
-git status --short --branch
+git remote add github https://github.com/glnewton/xeol-maintained.git
+git fetch github
 ```
 
-The `isPrivate` result must be `true`. A separate checkout cloned from the bundle needs its own remote configured. The push includes committed code, documentation, fixtures and small dated evidence receipts. Bulk source snapshots, generated databases, binaries, toolchains and local credentials are ignored and are not part of the Git handoff.
-
-Source-only contributor checks run automatically on pushes and pull requests. Full data refreshes are **manual-only** until a successful hosted run and durable storage have been reviewed; see [operations](OPERATIONS.md#github-actions-and-hosting). Existing local database releases are unchanged by hosting preparation. Data distribution remains a separate step with the terms review below.
+Using a separate remote preserves the bundle clone's original `origin` setting.
 
 ## Data handoff
 
-The latest evaluated release is `releases/maintained-2026-11-17-r2`. Its [dated results](evidence/2026-11-17/README.md) distinguish original July coverage, fixed-cohort identity gains, version routing and remaining work. Its exact archived builder is `b5e3aec`; later documentation commits do not alter that builder. Supply compressed databases, summary/validation/manifests, coverage/workqueue CSVs, diagnostics and `release-evidence.tar.gz` together. The matching optional binary is `artifacts/xeol-maintained-linux-amd64-2026-11-17.tar.gz`, version `0.10.8-maintained.20261117`. The restore comparison can stream the compressed reference databases. Older dated releases below remain evidence, not current-source guarantees.
+Keep the following artifacts associated with the same release:
 
-The November 14 hardened release is `releases/hardened-2026-11-14`. Its [dated evidence](evidence/2026-11-14/README.md) records validation, hashes, a repeated July comparison and a passing clean-directory restoration. Supply its scanner archive (23 MiB), `knowledge.db.gz` (127 MiB), matching summaries/manifests/diagnostics and `release-evidence.tar.gz` (359 MiB). The evidence archive includes the base, raw snapshot, exact code, runtime context, scanner and matching audit reports. The optional current binary archive is `artifacts/xeol-maintained-linux-amd64-2026-11-14.tar.gz`; it includes Apache/MIT notices. Keep that dated binary distinct from the older baseline binary below.
+| Artifact | Purpose |
+| --- | --- |
+| `knowledge.db.gz` | Full evidence database |
+| `xeol-db.tar.gz` | Compact scanner database and metadata |
+| `summary.json`, `validation.json`, `validation/` | Output hashes, validation scope and diagnostics |
+| `sources-manifest.json`, `osv-manifest.json`, `source-exceptions.json` | Download provenance, feed coverage and exceptions |
+| Coverage, mapping-workqueue, backlog and review files | Measured scope and unresolved work |
+| `build-context.json`, `source-code.tar.gz` | Exact source revision, runtime and input identities |
+| `release-evidence.tar.gz`, `evidence-manifest.json`, `RESTORE.txt` | Retained foundation, raw inputs and restoration instructions |
+| Matching scanner binary and audit receipts, when supplied | Scanner runtime and dependency-audit bindings |
 
-For the November 13 baseline, the already generated local set consists of:
+The latest recorded release is `releases/maintained-2026-11-17-r2`; its [dated evidence](evidence/2026-11-17/README.md) records coverage, hashes and restoration results. Its archived builder is `b5e3aec`. Later documentation changes do not change the builder retained in that release. Earlier evaluated releases are documented in [November 13](evidence/2026-11-13/README.md), [November 14](evidence/2026-11-14/README.md), [November 15](evidence/2026-11-15/README.md) and [November 15 r2](evidence/2026-11-15-r2/README.md) reports.
 
-| Artifact | Approximate compressed size | Purpose |
-| --- | ---: | --- |
-| `releases/verified-2026-11-13/xeol-db.tar.gz` | 23 MiB | Scanner import |
-| `releases/verified-2026-11-13/knowledge.db.gz` | 124 MiB | Full evidence/query database; about 1.1 GiB unpacked |
-| `artifacts/source-evidence-2026-11-13.tar.gz` | 329 MiB | Raw inputs under `sources/2026-11-13/`; excludes the base |
-| `artifacts/xeol-base-2026-07-23.tar.gz` | 12 MiB | Exact recovered foundation; install as `data/base/baseline.tar.gz` |
-| Summaries, manifests, validation and backlog files | Varies | Auditable scope, exceptions, diagnostics and research work |
+These paths describe separately retained data releases, not files included in a Git clone or code archive. No permanent public database download endpoint is configured. Release maintainers must provide the actual artifacts, expected checksums and applicable distribution terms.
 
-Those paths describe the working release handoff, not files included in the code archive. The [dated evidence snapshot](evidence/2026-11-13/README.md) in Git contains small measured summaries and hashes so source-only recipients can inspect the claims. Complete raw data and generated CSVs remain separate. Obtain the actual files from the sharer; there is no configured permanent download URL.
+`artifacts/project-SHA256SUMS` covers code packages only. A supplied `artifacts/SHA256SUMS` may cover a larger local release set; preserve its path labels and scope when distributing it. Verify the files against a trusted manifest and retain the exact source/runtime identities.
 
-Include `summary.json`, `validation.json`, both source manifests, `source-exceptions.json`, backlog CSVs and scanner validation logs from the release directory with a data handoff. Preserve the exact source code commit and runtime information. `artifacts/SHA256SUMS`, when supplied with the local complete handoff, covers the selected associated files; `project-SHA256SUMS` covers only code packages and must not be mistaken for the data manifest.
-
-Before declaring a data release ready, follow [operations](OPERATIONS.md): require the intended validation gates, inspect all exceptions and verdict changes, test restoration from retained inputs, and retain the previous release. Public dataset distribution additionally needs the source-specific terms review below.
+Before distributing a data release, follow [operations](OPERATIONS.md): inspect validation, source exceptions and verdict changes, test restoration and retain the previous release. Use the [database build guide](BUILD_DATABASE.md#7-retain-the-release-artifacts) for the complete output inventory.
 
 ## Data attribution and redistribution
 
-[LICENSE](../LICENSE) covers repository code and the scanner patch. [NOTICE.txt](../NOTICE.txt) records the upstream Xeol source and major data publishers. The Apache-2.0 code license **does not relicense** the historical database, vendor documents, OSV records, registry data, or other source evidence.
+[LICENSE](../LICENSE) covers repository code and the scanner patch. [NOTICE.txt](../NOTICE.txt) records upstream Xeol and major data-source attribution. Third-party databases, feeds and documents retain their publishers' terms.
 
-The source-by-source redistribution review is still open ([XEOL-012](KNOWN_ISSUES.md#xeol-012-third-party-redistribution-review)). For each data family, record publisher, license/terms URL, applicable date/version, attribution, redistribution conditions, and any unresolved restrictions. Keep code-only sharing distinct from bulk evidence publishing while that work remains. Do not imply that authenticated HeroDevs data, a vendor support contract, or a publisher endorsement is included.
+[DATA_TERMS.md](DATA_TERMS.md) tracks the source-specific redistribution review and unresolved restrictions. For each data family, retain the publisher, applicable license or terms URL, version/date, attribution and redistribution conditions. The remaining work is tracked as [XEOL-012](KNOWN_ISSUES.md#xeol-012-third-party-redistribution-review).
 
-## Contribution-ready hosting checklist
+Code hosting does not grant redistribution rights for bulk evidence. Review those rights before publishing a data bundle. Public access to a source document and a SHA-256 hash do not establish a redistribution license.
 
-- Publish the reviewed code commit with README, contribution guide, license, notice, issue templates and PR template.
-- Confirm source-only checks run for a sample PR without downloading data.
-- Expose the known-issues register and convert selected local IDs to hosted issues if useful; retain the original references.
-- Decide who reviews identity/source changes and where contributors should send private reports; no private reporting contact is currently configured.
-- Choose durable storage and terms for public data/evidence artifacts, and test restoration before relying on scheduled builds.
-- Describe actual release ownership, retention, update cadence and support expectations once established. The current repository supplies preparation, not an operating service or SLA.
+## Release operations
 
-The unversioned `artifacts/xeol-maintained-linux-amd64.tar.gz` now points to the current November 17 convenience build (version `0.10.8-maintained.20261117`), not the original November 13 binary. Use a versioned binary archive and matching audit receipt when preserving a dated handoff.
+Maintain durable storage and a retention policy for databases, evidence, manifests and diagnostics. GitHub Actions retention alone is not permanent release storage. Define ownership, update cadence and supported download mechanisms before relying on a scheduled service.
+
+The [known-issues register](KNOWN_ISSUES.md#xeol-011-release-operation-and-evidence-retention) tracks remaining hosting and operational work. The [operations guide](OPERATIONS.md) describes local promotion, rollback, restoration and manual hosted refreshes.

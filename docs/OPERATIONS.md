@@ -1,6 +1,6 @@
 # Build and release operations
 
-Use a new source/output directory for each candidate and retain the last working release until its replacement has been reviewed. The pipeline's automated checks are a release gate, not proof that every catalog entry is correctly mapped. Read [known issues](KNOWN_ISSUES.md) before operating a public service from this database.
+Use a new source/output directory for each candidate and retain the previous release until its replacement has been reviewed. This guide covers candidate review, local selection, restoration and hosted operation. Start with [Build the database](BUILD_DATABASE.md) for a first build and the [ETL reference](ETL.md) for stage contracts. Review [known issues](KNOWN_ISSUES.md) when defining release scope.
 
 ## Manual refresh
 
@@ -13,28 +13,41 @@ scripts/build-scanner.sh
 python src/refresh.py
 ```
 
-The refresh automatically writes a local `latest.json` after its checks pass. It does **not** wait for a separate human promotion step or upload a public release. If you want to review a candidate without changing your selected local pointer, first copy the pointer aside and restore it after the run, or invoke the individual build/package/verify stages below.
+The refresh atomically updates local `latest.json` after its checks pass and evidence is retained. This selection is automatic; it does not upload a public release. For candidate review before local selection, use the individual stages below.
 
 Keep source manifests, errors and validation together. `src/report.py` is an optional local report generator, not part of `refresh.py`. It uses the selected release, manifests and coverage; a code-only checkout needs a separately installed release. Reproducibility evidence is optional and must match all four current output files before the report claims byte equality. A missing or mismatched reproducibility proof is not a verified reproducible release.
 
 ## Build a candidate without advancing latest
 
-Example using the retained current inputs and a new output inside this repository:
+With a completed local release and its complete source snapshot available, select those inputs and a new candidate directory. Run the stages in order; the Bash settings stop the sequence on an error:
 
 ```bash
+set -euo pipefail
+XEOL_SOURCE_DIR="$(python - <<'PY'
+import json
+from pathlib import Path
+release = Path(json.loads(Path('latest.json').read_text())['release'])
+snapshot = json.loads((release / 'build-context.json').read_text())['source_snapshot']
+print(Path('data/sources') / snapshot)
+PY
+)"
+XEOL_CANDIDATE_DIR="releases/review-$(date -u +%Y-%m-%dT%H%M%SZ)"
+
 python src/build.py --base data/base/xeol.db \
-  --sources data/sources/2026-11-15-r2 --out releases/review-candidate
-python src/package_release.py releases/review-candidate
-python src/verify.py --release releases/review-candidate \
-  --base data/base/xeol.db --sources data/sources/2026-11-15-r2 \
-  --scanner "$PWD/bin/xeol"
+  --sources "$XEOL_SOURCE_DIR" --out "$XEOL_CANDIDATE_DIR"
+python src/package_release.py "$XEOL_CANDIDATE_DIR"
+python src/verify.py --release "$XEOL_CANDIDATE_DIR" \
+  --base data/base/xeol.db --sources "$XEOL_SOURCE_DIR" \
+  --scanner "$PWD/bin/xeol" --require-scanner
 python src/backlog.py --base data/base/xeol.db \
-  --source data/sources/2026-11-15-r2 --release releases/review-candidate
+  --source "$XEOL_SOURCE_DIR" --release "$XEOL_CANDIDATE_DIR"
+python src/release_evidence.py --sources "$XEOL_SOURCE_DIR" \
+  --release "$XEOL_CANDIDATE_DIR" --scanner "$PWD/bin/xeol"
 ```
 
-Build the scanner first; CLI validation uses the public fixture included in this project. These individual commands do not update `latest.json`. Packaging is a one-time stage; running it again against an already packaged release is rejected. A failed build or validation can leave a candidate directory for diagnosis. Review or remove that directory deliberately before trying a new name; do not turn off base/hash validation.
+Build the scanner first and commit intended source changes before retaining evidence. CLI validation uses the public fixtures included in the project. These individual commands do not update `latest.json`. Packaging is a one-time stage; running it again against an already packaged release is rejected. A failed stage can leave a candidate for diagnosis; choose a new output name when rerunning. Historical sources remain subject to current freshness gates.
 
-For a data-only investigation, omit `--scanner` from `verify.py`; the report explicitly records the skip. Full refresh requires a scanner unless `--data-only` is selected. A passing file without `checks.scanner_cases` did not run scanner integration checks. Do not publish that as a full scanner-validated release.
+For a data-only investigation, omit `--scanner` and `--require-scanner` from `verify.py`, and omit `--scanner` from evidence retention. The report records skipped scanner validation. A passing file without `checks.scanner_cases` did not run scanner integration checks and is not a full scanner-validated release.
 
 ## What to review
 
@@ -48,23 +61,28 @@ For a data-only investigation, omit `--scanner` from `verify.py`; the report exp
 | `resource-backlog.csv`, `backlog.csv`, `review-actions.csv` | Which gaps closed or grew? Did a label match get mistaken for a verified mapping? |
 | Full evidence database | Are provenance, precision, phases, quarantine and scoped query results preserved? |
 
-The validator checks preservation of original products/cycles/vulnerabilities and original PURL strings; reversible quarantine; active provenance; SQLite integrity and relationships; source-cycle agreement; hashes; conservative age; selected evidence volumes; the scoped queries recorded in validation.json; and, when enabled, 13 SBOM scanner cases, 13 corresponding PURL cases and policy/error/upload rejection checks. Dated expectations and numerical minima can require legitimate updates when policies or feeds change. Investigate and explain the source change rather than weakening checks to make a release pass.
+The validator checks preservation of original products/cycles/vulnerabilities and PURL strings, reversible quarantine, active provenance, SQLite integrity and relationships, source-cycle agreement, hashes, conservative age, selected evidence volumes and scoped queries. Scanner validation includes SBOM/PURL fixtures, reviewed artifact/version cases and policy/error/upload rejection checks. Inspect `validation.json` and the retained diagnostics for the exact checks in a release. Dated expectations and numerical minima can require updates when policies or feeds change; explain the underlying source change when revising a gate.
 
 ## Promote or roll back a reviewed local release
 
-The normal refresh writes the pointer for you. For a separately built candidate, this command validates the selected database/archive hashes and atomically changes the local pointer after requiring a passing validation file with scanner cases:
+The normal refresh writes the pointer automatically. For the staged candidate above, review the release and then run the following in the same shell, where `XEOL_CANDIDATE_DIR` still identifies that candidate. The command requires passing full validation and matching database, archive and evidence hashes before replacing the pointer:
 
 ```bash
-python - <<'PY'
+python - "$XEOL_CANDIDATE_DIR" <<'PY'
 import hashlib
 import json
 import pathlib
+import sys
 
-root = pathlib.Path.cwd()
-release = root / 'releases/review-candidate'  # select a reviewed retained release
+root = pathlib.Path.cwd().resolve()
+release = pathlib.Path(sys.argv[1]).resolve()
+assert release.is_relative_to(root) and release != root
 summary = json.loads((release / 'summary.json').read_text())
 validation = json.loads((release / 'validation.json').read_text())
+evidence = json.loads((release / 'evidence-manifest.json').read_text())
 assert validation['passed'] and validation['checks'].get('scanner_cases') is True
+assert validation['validation_level'] == 'data-and-scanner'
+assert validation['scanner_validation']['status'] == 'passed'
 
 def digest(path):
     with path.open('rb') as stream:
@@ -72,17 +90,22 @@ def digest(path):
 
 assert digest(release / '1/xeol.db') == summary['database_sha256']
 assert digest(release / 'xeol-db.tar.gz') == summary['archive_sha256']
+assert digest(release / 'knowledge.db') == summary['knowledge_database_sha256']
+assert digest(release / 'knowledge.db.gz') == summary['knowledge_compressed_sha256']
+assert digest(release / 'release-evidence.tar.gz') == evidence['sha256']
 pointer = dict(release=str(release.relative_to(root)),
                database_sha256=summary['database_sha256'],
                archive_sha256=summary['archive_sha256'],
-               source_generated_at=summary['source_generated_at'], validated=True)
+               source_generated_at=summary['source_generated_at'],
+               validation_level=validation['validation_level'],
+               release_evidence_sha256=evidence['sha256'], validated=True)
 temp = root / 'latest.json.tmp'
 temp.write_text(json.dumps(pointer, indent=2))
 temp.replace(root / 'latest.json')
 PY
 ```
 
-Rollback uses the same procedure with the previous retained release path. It changes only the local selection; already imported scanner caches must import that release's archive explicitly. A rollback can restore known behavior but cannot make expired source data current. The checks above bind the selected bytes to a stored validation result; they do not authenticate an untrusted publisher.
+For rollback, set `XEOL_CANDIDATE_DIR` to the previous reviewed release and use the same procedure. This changes local selection; scanner caches must import that release's archive explicitly. A rollback restores the selected historical behavior and does not reset source age. The checks bind bytes to a stored validation result; they do not authenticate an untrusted publisher.
 
 ## Restore the base without network
 
@@ -117,16 +140,19 @@ Run this in a fresh base directory containing only the archive. It writes named 
 
 ## Preserve a complete rebuild handoff
 
-A full refresh now creates `release-evidence.tar.gz`. Restore and compare it in a new directory using the retained source inputs:
+A full refresh creates `release-evidence.tar.gz`. Restore and compare the selected release in a new directory using its retained source inputs:
 
 ```bash
+XEOL_RELEASE="$(python -c 'import json; print(json.load(open("latest.json"))["release"])')"
+XEOL_RESTORE_DIR="/tmp/xeol-restored-$(date -u +%Y-%m-%dT%H%M%SZ)"
 python src/restore.py \
-  --evidence releases/maintained-2026-11-15/release-evidence.tar.gz \
-  --out /tmp/xeol-restored \
-  --compare-to releases/maintained-2026-11-15
+  --evidence "$XEOL_RELEASE/release-evidence.tar.gz" \
+  --out "$XEOL_RESTORE_DIR" --compare-to "$XEOL_RELEASE"
 ```
 
 The command verifies retained code/input hashes and the July foundation, rejects archive links/path escapes/duplicates, rebuilds and runs validation, then compares both databases and compressed artifacts. The destination must not exist. Use the recorded Python/SQLite runtime for a byte comparison. `restore-proof.json` records results; the restored code runs without a Git checkout or upstream scanner sources when the compatible retained binary is available. HTTP proxies are blocked during rebuilding; this is not OS-level network isolation. The archive and its expected checksum must come from a trusted source: self-contained hashes are not publisher authentication.
+
+Archived builders also run their recorded freshness checks. Expired source snapshots can therefore fail validation during historical replay. Their standalone build/package stages can still reconstruct bytes for independent hash comparison; this does not establish current support. Preserve the original validation alongside the reconstructed outputs.
 
 Retain the following as one logically associated release set, even if large files are stored separately:
 
@@ -140,9 +166,16 @@ Retain the following as one logically associated release set, even if large file
 For a local source snapshot, a separate evidence archive can be made with:
 
 ```bash
+XEOL_SNAPSHOT="$(python - <<'PY'
+import json
+from pathlib import Path
+release = Path(json.loads(Path('latest.json').read_text())['release'])
+print(json.loads((release / 'build-context.json').read_text())['source_snapshot'])
+PY
+)"
 mkdir -p artifacts
-tar -czf artifacts/source-evidence-2026-11-13.tar.gz \
-  -C data sources/2026-11-13
+tar -czf "artifacts/source-evidence-$XEOL_SNAPSHOT.tar.gz" \
+  -C data "sources/$XEOL_SNAPSHOT"
 ```
 
 Choose names matching the actual snapshot. The archive includes mutable third-party source bytes; review [redistribution terms](SHARING.md#data-attribution-and-redistribution) before public distribution. The base archive is separate, and the evidence archive alone cannot restore it.
@@ -155,7 +188,7 @@ To compare your own pair, use new output directories and retain the same code/ru
 
 ## GitHub Actions and hosting
 
-`.github/workflows/checks.yml` runs source-only checks on pushes and PRs. `.github/workflows/refresh.yml` is manual-only: after the code is hosted and Actions is enabled, select **Actions → Refresh maintained Xeol resources → Run workflow**. Creating the private repository does not enable recurring data collection. The [GitHub setup guide](SHARING.md#private-github-hosting) describes the first push.
+`.github/workflows/checks.yml` runs source-only checks on pushes and pull requests. `.github/workflows/refresh.yml` is manual-only: select **Actions → Refresh maintained Xeol resources → Run workflow** in the repository. Source hosting does not enable recurring data collection. See [repository access and hosting](SHARING.md#private-github-hosting) for collaboration requirements.
 
 The refresh job installs Python 3.12 and Go 1.27.4, builds the scanner, runs Python tests, and performs a network refresh with a 60-minute job timeout. It uploads selected outputs as a 90-day Actions artifact; it does not publish GitHub Releases, a database listing, or a signed update endpoint.
 
