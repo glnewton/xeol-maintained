@@ -72,11 +72,14 @@ Keep the following artifacts associated with the same release:
 | Coverage, mapping-workqueue, backlog and review files | Measured scope and unresolved work |
 | `build-context.json`, `source-code.tar.gz` | Exact source revision, runtime and input identities |
 | `release-evidence.tar.gz`, `evidence-manifest.json`, `RESTORE.txt` | Retained foundation, raw inputs and restoration instructions |
+| Complete source snapshot, inside the evidence archive or supplied separately | Every successful response plus `manifest.json`, `osv-manifest.json` and `registry-identities.json` |
 | Matching scanner binary and audit receipts, when supplied | Scanner runtime and dependency-audit bindings |
 
 The latest recorded release is `releases/maintained-2026-11-17-r2`; its [dated evidence](evidence/2026-11-17/README.md) records coverage, hashes and restoration results. Its archived builder is `b5e3aec`. Later documentation changes do not change the builder retained in that release. Earlier evaluated releases are documented in [November 13](evidence/2026-11-13/README.md), [November 14](evidence/2026-11-14/README.md), [November 15](evidence/2026-11-15/README.md) and [November 15 r2](evidence/2026-11-15-r2/README.md) reports.
 
 These paths describe separately retained data releases, not files included in a Git clone or code archive. No permanent public database download endpoint is configured. Release maintainers must provide the actual artifacts, expected checksums and applicable distribution terms.
+
+The [complete November 17 source inventory](sources/2026-11-17/README.md) enumerates the foundation and every additional source request. Its [retention receipt](sources/2026-11-17/retention-verification.json) verifies all 666 snapshot files in the evidence archive. Supply that archive with a reproducible data release: source URLs and metadata in Git do not replace the retained raw bytes.
 
 `artifacts/project-SHA256SUMS` covers code packages only. A supplied `artifacts/SHA256SUMS` may cover a larger local release set; preserve its path labels and scope when distributing it. Verify the files against a trusted manifest and retain the exact source/runtime identities.
 

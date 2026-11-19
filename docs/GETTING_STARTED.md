@@ -21,6 +21,8 @@ These checks require no downloaded dataset. For an offline source handoff, use t
 
 Database artifacts are distributed separately from the source repository. Obtain the release artifacts and their trusted checksums from the release maintainer. No permanent public database download endpoint is configured.
 
+The [complete source inventory](sources/2026-11-17/README.md) records the inputs used for the latest evaluated release. Queries require the database; reproducing that release also requires the separately supplied foundation and complete raw-source evidence archive. See [source availability](DATA_SOURCES.md#source-availability-and-retention).
+
 1. Create a directory for the supplied release:
 
    ```bash

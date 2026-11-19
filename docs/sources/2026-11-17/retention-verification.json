@@ -1,0 +1,59 @@
+{
+  "verified_at": "2026-11-19T12:27:32.451883+00:00",
+  "release": "releases/maintained-2026-11-17-r2",
+  "source_snapshot": "data/sources/2026-11-17",
+  "archived_builder_revision": "b5e3aecbd1bccf47fcf07c4314c58aaa84bb999b",
+  "foundation": {
+    "archive_url": "https://hellonico.github.io/xeol-open-db/xeol-db_v1_2026-07-23_025249.tar.gz",
+    "archive_sha256": "0d2459c42e021d90560f00ef3dfe07f6d72d17d979b944a26690ef14a45cdae1",
+    "database_sha256": "39d5aa84d295c9b029f4ef5ee5debabe96d7f2b726ea61cfd7461583dd7d0d6a",
+    "date_semantics": "July 23 is the mirror packaging timestamp, not proof of source freshness."
+  },
+  "counts": {
+    "source_requests": 676,
+    "downloaded_resource_files": 663,
+    "failed_requests": 13,
+    "generated_snapshot_metadata_files": 3,
+    "all_snapshot_files": 666,
+    "retained_input_files": 673,
+    "evidence_archive_members": 675,
+    "inventory_csv_rows_including_foundation": 677
+  },
+  "generated_metadata_files": [
+    "manifest.json",
+    "osv-manifest.json",
+    "registry-identities.json"
+  ],
+  "verification": {
+    "all_downloaded_resource_hashes_match": true,
+    "all_local_retained_input_hashes_match": true,
+    "all_retained_inputs_present_in_archive": true,
+    "all_archived_retained_input_hashes_match": true,
+    "all_snapshot_files_archived": true,
+    "evidence_archive_hash_matches_release_pointer": true
+  },
+  "evidence_archive": {
+    "file": "releases/maintained-2026-11-17-r2/release-evidence.tar.gz",
+    "sha256": "ff3740fede4521a925e80a926c6789e3fcd4d99c6bdc15aeb6118ca3c3afba26",
+    "bytes": 377191468
+  },
+  "source_metadata_exports": {
+    "sources-manifest.json": {
+      "sha256": "b67e5a663a994b51cb73a752c0f2fd0a81463f9936fb90727d36dbb04f4d98da",
+      "bytes": 430160
+    },
+    "osv-manifest.json": {
+      "sha256": "f382da9073edada34d384ce9b9e94e7826ba8d83da262616aa050dc18deb9771",
+      "bytes": 5105
+    },
+    "registry-identities.json": {
+      "sha256": "b2f6a878d72179aba9b5f56be74fda20c7d7bc1d1a0643c39c280be43d7e7a19",
+      "bytes": 33732
+    },
+    "sources.csv": {
+      "sha256": "1fdef10075e423367c7b59d5170a53dc4ad049daa1c5fe4f3a5869a271c57ce2",
+      "bytes": 262002
+    }
+  },
+  "scope": "Retention and byte-integrity verification. Recorded source failures, policy applicability and redistribution conditions remain explicit."
+}

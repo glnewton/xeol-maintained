@@ -12,6 +12,14 @@ The project is independently maintained and licensed under Apache-2.0. It is not
 - Evaluate supported advisory ranges, distributor package relationships, vendor support phases and Ubuntu OVAL conditions with explicit context.
 - Report unresolved identity and applicability as `unknown`, with coverage and research queues for further work.
 
+## Data sources
+
+The build combines the pinned July 2026 database foundation with additional sources: endoflife.date lifecycle policies; Microsoft, Adobe, Broadcom, Red Hat and .NET publisher data; Debian package/security/support records; Canonical OVAL; eight OSV advisory feeds; and package-registry, repository and release-tag evidence.
+
+The [source catalog](docs/DATA_SOURCES.md) explains every configured source family. The [complete November 17 inventory](docs/sources/2026-11-17/README.md) lists the foundation and all **676 additional requests**, including URLs, retrieval results, hashes and retained paths. It records 663 downloaded resources and 13 failed requests.
+
+Raw inputs are retained under `data/sources/<snapshot>/` and in the separate `release-evidence.tar.gz` archive. **A Git clone contains the source inventory and collector code, not the raw source files or database artifacts.** Exact reproduction requires the foundation and complete retained inputs; see [source availability and retention](docs/DATA_SOURCES.md#source-availability-and-retention).
+
 ## Quick start
 
 Use Python 3.12, Git and Linux `dpkg` for the contributor checks. No additional Python package installation is required. The repository is currently private; cloning requires GitHub access.

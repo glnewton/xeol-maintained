@@ -2,6 +2,8 @@
 
 This inventory records identified evidence and unresolved redistribution questions. It does not grant one license to every collected document. Preserve source attribution with data artifacts.
 
+The [source catalog](DATA_SOURCES.md) describes each source family's use. The [complete November 17 request inventory](sources/2026-11-17/README.md) records exact source URLs, retrieval results, hashes and retained paths for that release.
+
 | Family | Evidence | Treatment |
 | --- | --- | --- |
 | Repository/scanner code | [Apache-2.0](../LICENSE), [NOTICE](../NOTICE.txt) | Retain license and upstream attribution |

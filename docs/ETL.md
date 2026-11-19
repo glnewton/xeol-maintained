@@ -46,11 +46,15 @@ Collection writes a new snapshot under `data/sources/<UTC timestamp>/`. Original
 | OSV | PyPI, npm, Maven, Go, crates.io, NuGet, RubyGems and Packagist bulk feeds | Advisory records and affected-version ranges |
 | Registries and project repositories | Selected package metadata, repository identities and release-tag proofs | Artifact identity and publication/deprecation signals |
 
+The [source catalog](DATA_SOURCES.md) lists configured endpoints and selection rules. The [complete November 17 inventory](sources/2026-11-17/README.md) records all actual requests, including failed attempts, exact URLs, hashes and local/archive paths. It covers the additional inputs as well as the separate historical foundation.
+
 [`src/collect.py`](../src/collect.py) collects the lifecycle catalog, linked policies and reviewed identity proofs. The orchestrator adds publisher exports, distributor resources, all eight OSV feeds and selected registry observations. **Running `collect.py` alone does not produce the complete input set required by a full build.**
 
 The collector uses six workers, a maximum of two requests per host, 35-second request timeouts and bounded response sizes. Transient errors receive bounded retries; long `Retry-After` responses are retained as deferred failures. These limits protect collection from unbounded downloads and stalled endpoints.
 
 Each `manifest.json` entry records the resource name, URL, retrieval time and result. Successful downloads include a local file path, byte count and SHA-256. Failed requests retain error details. `osv-manifest.json` separately records advisory feed coverage. Collection does not convert an unavailable policy into an inferred support date.
+
+`registry-identities.json` records the package identity associated with each registry request filename. All three metadata files and the successful response files belong to the retained source snapshot. Git includes selected dated metadata inventories; the raw responses are supplied in the separate rebuild-evidence archive.
 
 The build's required-source checks, reviewed identity rules and validation gates determine whether a snapshot is sufficient. A collection manifest's `required` flag is not the complete release policy. See [source configuration and manifests](DATA_SOURCES.md#collection-and-manifests).
 

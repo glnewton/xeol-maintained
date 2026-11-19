@@ -4,6 +4,14 @@ This guide builds a new release from the verified historical foundation and curr
 
 For the purpose and data contract of each stage, read the [ETL pipeline](ETL.md). To use an existing release, follow [Getting started](GETTING_STARTED.md).
 
+## Required source inputs
+
+The foundation database alone is insufficient for a maintained build. The pipeline also needs the lifecycle catalog and policy documents, publisher exports, Debian indexes and support rules, Canonical OVAL graphs, all eight OSV feeds, selected package-registry metadata and reviewed artifact-identity proofs.
+
+The [source catalog](DATA_SOURCES.md) identifies the configured endpoints and their roles. The [complete November 17 inventory](sources/2026-11-17/README.md) records every actual request for that release, including the foundation, successful downloads, failures and exact hashes.
+
+A fresh `refresh.py` run collects these additional inputs automatically. A retained-input rebuild requires the complete source snapshot and foundation archive. Raw sources are distributed separately from Git in `release-evidence.tar.gz`; [source availability and retention](DATA_SOURCES.md#source-availability-and-retention) describes the storage layout and current download availability.
+
 ## Prerequisites
 
 Run the commands from a Linux shell with Bash. The recorded builds use the following tools:
@@ -170,8 +178,11 @@ Keep these files together as one release set:
 | `policy-coverage.*`, `mapping-workqueue.*`, backlog and review CSVs | Measured coverage and outstanding work |
 | `build-context.json`, `source-code.tar.gz` | Exact builder code, runtime and input identities |
 | `release-evidence.tar.gz`, `evidence-manifest.json`, `RESTORE.txt` | Retained inputs, integrity information and rebuild instructions |
+| Complete `data/sources/<snapshot>/` content, also inside the evidence archive | All successful raw responses and the collection, OSV and registry-identity metadata |
 
 `data/`, `releases/`, compiled binaries and source downloads are ignored by Git. Pushing the source repository does not distribute these artifacts. See [release distribution](SHARING.md#data-handoff) for handoff contents and [operations](OPERATIONS.md#preserve-a-complete-rebuild-handoff) for restoration.
+
+Retain all three snapshot metadata files: `manifest.json`, `osv-manifest.json` and `registry-identities.json`. The source/evidence bundle must contain every file used by the build; a list of URLs or an exported database alone cannot reproduce the recorded release.
 
 ## Optional build modes
 
