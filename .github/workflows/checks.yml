@@ -18,6 +18,9 @@ jobs:
           python-version: '3.12'
       - name: Check documentation links
         run: python scripts/check-docs.py
+      - name: Verify published database and input checksums
+        working-directory: database
+        run: sha256sum --check SHA256SUMS
       - name: Run focused unit tests without a dataset
         run: python -m unittest discover -s tests -v
       - name: Check Python syntax
