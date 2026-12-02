@@ -31,6 +31,12 @@ The December 2 scanner build records 679 source requests. The package evidence s
 
 The repository includes the December 2 lifecycle API response, the scanner database, and the complete inputs and output for the package evidence supplement. Reproducing the full scanner build also requires its raw source snapshot and foundation archive. [Source availability and retention](docs/DATA_SOURCES.md#source-availability-and-retention)
 
+## Mapping evidence for unresolved policies
+
+The refresh collects AWS service support calendars, Repology distribution packages, NIST CPE Dictionary records, Cisco release milestones and Apple hardware-service classifications. The standalone SQLite output supports policy-by-policy review. [Source inventory, build and query guide](docs/MAPPING_EVIDENCE.md)
+
+This product uses the NVD API but is not endorsed or certified by the NVD.
+
 ## Quick start
 
 Use Python 3.12, Git and Linux `dpkg` for the contributor checks. No additional Python package installation is required.
@@ -118,9 +124,3 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, evidence requirements and pull
 Repository code and `scanner.patch` are licensed under [Apache-2.0](LICENSE). The scanner patch targets upstream Xeol v0.10.8 at commit `ff0412908debe70980a59dd89faf86c9d403b6c8`. Attribution and retained third-party notices are listed in [NOTICE.txt](NOTICE.txt).
 
 Datasets and source documents retain their publishers' terms. See [data attribution and redistribution](docs/SHARING.md#data-attribution-and-redistribution) for the terms review and distribution requirements.
-
-## Mapping evidence for unresolved policies
-
-The refresh collects AWS service support calendars, Repology distribution packages, NIST CPE Dictionary records, Cisco release milestones and Apple hardware-service classifications. The standalone SQLite output supports policy-by-policy review. [Source inventory, build and query guide](docs/MAPPING_EVIDENCE.md)
-
-This product uses the NVD API but is not endorsed or certified by the NVD.

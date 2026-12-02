@@ -46,3 +46,19 @@ python src/mapping_evidence.py transform --sources "$xeol_work/raw" --out "$xeol
 ```
 
 The Debian comparison requires the full knowledge database. It matches the exact source-package name and distribution revision from Repology against the retained Debian Bookworm and Trixie main indexes. An exact match confirms the distribution package exists. Upstream support, distribution support and contractual entitlement each need their own policy evidence.
+
+## December 2, 2026 findings
+
+The supplemental collection used public endpoints and the same 490-policy catalog as the December 2 scanner release. It made 18 requests covering 17 of the 111 queued policies. Sixteen responses supplied observations. The exact NVD searches for `cockroachlabs:cockroachdb` and `haskell:ghc` returned empty lists. AWS and Cisco authenticated APIs were tested with fixtures. Their signed endpoints were outside this collection.
+
+| Source | Result | Interpretation |
+| --- | ---: | --- |
+| AWS public calendars | 7 EKS releases and 10 RDS PostgreSQL major versions | 31 standard or extended support dates agree with the lifecycle catalog to the day. For PostgreSQL 10, AWS specifies April 2023 and the catalog specifies April 30. The publisher calendar verifies only the month. The calendar marks extended support for PostgreSQL 10 and 9.6 as N/A. [Version-by-version comparison](sources/2026-12-02/mapping-aws-comparison.csv) |
+| Cisco | 6 IOS XE 17.9.x milestones | Maintenance ends March 30, 2025 and vulnerability/security support ends September 30, 2026. The March 31, 2027 last date of support applies to the contract or warranty scope in the bulletin. |
+| Apple | 135 worldwide hardware-service listings | Each listing identifies the model or variant and its vintage or obsolete classification. |
+| Repology | 1,353 distribution package records | Seven distinct Debian suite, source-package and revision combinations matched the retained indexes. Eight policy associations result because Varnish and Vinyl Cache share a project identifier. [Debian comparison](sources/2026-12-02/mapping-debian-matches.csv) |
+| NIST | 196 Apache Subversion CPE records | These identify dictionary entries for a specific vendor/product pair. A publisher and version scope review is still required to approve a scanner mapping. |
+
+The public SQLite file contains 1,707 observations. Its factual input and source request manifest are available with the release. [SQLite database](https://raw.githubusercontent.com/glnewton/xeol-maintained/main/database/mapping-evidence.db) · [Factual input](https://github.com/glnewton/xeol-maintained/blob/main/database/inputs/mapping-evidence.json) · [Request manifest](sources/2026-12-02/mapping-sources.json)
+
+The full build passed 40 release gates and 52 scoped query cases. The mapping database reproduced byte for byte from the published factual input. The stock Xeol database and import archive matched their previous hashes, and the official v0.10.8 client passed its nine checks. [Validation record and hashes](sources/2026-12-02/mapping-validation.json)

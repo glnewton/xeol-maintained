@@ -22,3 +22,5 @@ xeol db status
 The [December 2 build record](../docs/sources/2026-12-02/README.md) links the pinned historical input, full list of source requests, ETL code and validation results. The [data terms](../docs/DATA_TERMS.md) and [notices](../NOTICE.txt) record attribution.
 
 Use the package evidence guide to query a package or repository immediately or replay the published transformation. [Queries and rebuild commands](../docs/PACKAGE_EVIDENCE.md)
+
+The mapping evidence SQLite database and its factual input cover AWS service calendars, Repology packages, NIST CPE records, Cisco milestones and Apple device service classifications. [Database](mapping-evidence.db) · [Exact SQLite input](inputs/mapping-evidence.json) · [Build, queries and measured scope](../docs/MAPPING_EVIDENCE.md)
