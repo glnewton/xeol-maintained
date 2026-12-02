@@ -18,6 +18,22 @@ class Response(io.BytesIO):
 
 
 class CollectionTests(unittest.TestCase):
+    def test_host_pacing_and_identification(self):
+        with tempfile.TemporaryDirectory() as path, patch(
+            "collect.urllib.request.urlopen",
+            side_effect=[Response(b"a"), Response(b"b")],
+        ) as request, patch("collect.time.monotonic", return_value=10), patch(
+            "collect.time.sleep"
+        ) as pause:
+            c = Collector(path, host_intervals={"example.invalid": 1.1})
+            c.get("a", "https://example.invalid/a")
+            c.get("b", "https://example.invalid/b")
+            self.assertAlmostEqual(pause.call_args.args[0], 1.1)
+            self.assertIn(
+                "github.com/glnewton/xeol-maintained",
+                request.call_args.args[0].get_header("User-agent"),
+            )
+
     def test_manifest_update_does_not_modify_a_linked_snapshot(self):
         with tempfile.TemporaryDirectory() as directory:
             root = pathlib.Path(directory)

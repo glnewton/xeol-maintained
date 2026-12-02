@@ -18,7 +18,12 @@ OUTPUTS = ["knowledge.db", "1/xeol.db", "knowledge.db.gz", "xeol-db.tar.gz"]
 def reference_sha(release, name):
     """Compare original decoded bytes even when only compressed handoffs exist."""
     release = pathlib.Path(release)
-    if name not in [*OUTPUTS, "package-evidence.db"]:
+    if name not in [
+        *OUTPUTS,
+        "package-evidence.db",
+        "mapping-evidence.db",
+        "mapping-evidence.json",
+    ]:
         raise ValueError("unknown release output")
     path = release / name
     if path.is_file():
@@ -47,6 +52,8 @@ def reference_sha(release, name):
             "knowledge.db.gz": "knowledge_compressed_sha256",
             "xeol-db.tar.gz": "archive_sha256",
             "package-evidence.db": "package_evidence_sha256",
+            "mapping-evidence.db": "mapping_evidence_sha256",
+            "mapping-evidence.json": "mapping_input_sha256",
         }
         expected = json.loads(summary.read_text()).get(keys[name])
         if expected and digest != expected:
@@ -149,10 +156,11 @@ def restore(evidence, destination, compare_to=None):
     subprocess.run(command, cwd=destination, env=environment, check=True)
     outputs = {}
     names = list(OUTPUTS)
-    if (release / "package-evidence.db").exists() or (
-        compare_to and (pathlib.Path(compare_to) / "package-evidence.db").exists()
-    ):
-        names.append("package-evidence.db")
+    for name in ("package-evidence.db", "mapping-evidence.db", "mapping-evidence.json"):
+        if (release / name).exists() or (
+            compare_to and (pathlib.Path(compare_to) / name).exists()
+        ):
+            names.append(name)
     for name in names:
         checksum = sha(release / name)
         entry = {"sha256": checksum}

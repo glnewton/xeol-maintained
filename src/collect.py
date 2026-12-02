@@ -52,19 +52,22 @@ def collect_policy_alternatives(c):
 
 
 class Collector:
-    def __init__(self, path, max_attempts=3):
+    def __init__(self, path, max_attempts=3, host_intervals=None):
         self.path = pathlib.Path(path)
         self.path.mkdir(parents=True, exist_ok=True)
         self.records = {}
         self.lock = threading.Lock()
         self.hosts = {}
         self.retry_at = {}
+        self.host_intervals = host_intervals or {}
         self.max_attempts = max_attempts
 
     def get(self, name, url, required=False, limit=20 * 1024 * 1024):
         host = urllib.parse.urlsplit(url).netloc
         with self.lock:
-            sem = self.hosts.setdefault(host, threading.Semaphore(2))
+            sem = self.hosts.setdefault(
+                host, threading.Semaphore(1 if host in self.host_intervals else 2)
+            )
         record = {
             "name": name,
             "url": url,
@@ -83,10 +86,15 @@ class Collector:
                         pause = self.retry_at.get(host, 0) - time.monotonic()
                     if pause > 0:
                         time.sleep(pause)
+                    if host in self.host_intervals:
+                        with self.lock:
+                            self.retry_at[host] = (
+                                time.monotonic() + self.host_intervals[host]
+                            )
                     req = urllib.request.Request(
                         url,
                         headers={
-                            "User-Agent": "xeol-maintained-research/0.1 (public lifecycle evidence)",
+                            "User-Agent": "xeol-maintained/1.0 (+https://github.com/glnewton/xeol-maintained)",
                             "Accept": "*/*",
                         },
                     )

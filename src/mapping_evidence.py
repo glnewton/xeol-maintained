@@ -190,8 +190,13 @@ def observations(name, body, policies):
                 )
             }
     else:
+        page = body.decode()
+        if name == "cisco-17.9.html" and not re.search(
+            r"<title[^>]*>[^<]*Cisco IOS XE 17\.9\.x(?: - Cisco)?</title>", page, re.I
+        ):
+            raise ValueError("Cisco bulletin does not identify IOS XE 17.9.x")
         parser = Tables()
-        parser.feed(body.decode())
+        parser.feed(page)
         for table in parser.tables:
             if not table:
                 continue
@@ -220,7 +225,9 @@ class NoRedirect(HTTPRedirectHandler):
 def collect(snapshot, catalog, slugs, aws_region=None, cisco_token=None):
     snapshot.mkdir(parents=True, exist_ok=False)
     plan = targets(catalog, slugs)
-    c = Collector(snapshot)
+    c = Collector(
+        snapshot, host_intervals={"repology.org": 1.1, "services.nvd.nist.gov": 6.1}
+    )
     c.parallel([(name, url) for name, (url, _) in sorted(plan.items())])
 
     def api(name, url, slug, fetch):
