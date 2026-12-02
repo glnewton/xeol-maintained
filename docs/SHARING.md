@@ -2,9 +2,9 @@
 
 Source code and database releases have separate distribution requirements. The source repository includes the builder, scanner patch, tests, documentation, examples and small dated evidence reports. A complete database release also requires the exact foundation, raw inputs, generated databases and validation artifacts.
 
-## Private GitHub hosting
+## GitHub hosting
 
-The collaboration repository is [glnewton/xeol-maintained](https://github.com/glnewton/xeol-maintained), with private visibility and `main` as its default branch. Repository access requires an owner invitation or another explicit access grant.
+The collaboration repository is [glnewton/xeol-maintained](https://github.com/glnewton/xeol-maintained), with `main` as its default branch. The reviewed scanner database and its import archive are tracked in `database/`.
 
 Clone the repository using [the source setup instructions](GETTING_STARTED.md#source-only-setup), create a topic branch and open a pull request. [CONTRIBUTING.md](../CONTRIBUTING.md) defines evidence and review requirements. Repository settings control collaborator access.
 
@@ -28,7 +28,7 @@ The script packages the current branch's committed HEAD and verifies the Git bun
 | `project-SHA256SUMS` | SHA-256 hashes of the three code packages |
 | `PROJECT-HANDOFF.txt` | Commit, branch, package scope and setup instructions |
 
-Only committed project files enter the source archives. Databases, downloaded inputs, binaries, toolchains, caches, local Git configuration and credentials are excluded. The script rejects non-ignored working-tree changes and replaces existing code packages under `artifacts/`.
+The code tar and ZIP include committed project files outside `database/`. The Git bundle includes tracked database files because it preserves the branch and reachable history. The script rejects non-ignored working-tree changes and replaces existing packages under `artifacts/`.
 
 Verify the packages from the repository root:
 
@@ -75,9 +75,9 @@ Keep the following artifacts associated with the same release:
 | Complete source snapshot, inside the evidence archive or supplied separately | Every successful response plus `manifest.json`, `osv-manifest.json` and `registry-identities.json` |
 | Matching scanner binary and audit receipts, when supplied | Scanner runtime and dependency-audit bindings |
 
-The latest recorded release is `releases/maintained-2026-11-17-r2`; its [dated evidence](evidence/2026-11-17/README.md) records coverage, hashes and restoration results. Its archived builder is `b5e3aec`. Later documentation changes do not change the builder retained in that release. Earlier evaluated releases are documented in [November 13](evidence/2026-11-13/README.md), [November 14](evidence/2026-11-14/README.md), [November 15](evidence/2026-11-15/README.md) and [November 15 r2](evidence/2026-11-15-r2/README.md) reports.
+The [December 2 build record](sources/2026-12-02/README.md) describes the database committed to Git. The [November 17 evidence](evidence/2026-11-17/README.md) records the earlier release's coverage, hashes and restoration results. Its archived builder is `b5e3aec`. Earlier evaluated releases are documented in [November 13](evidence/2026-11-13/README.md), [November 14](evidence/2026-11-14/README.md), [November 15](evidence/2026-11-15/README.md) and [November 15 r2](evidence/2026-11-15-r2/README.md) reports.
 
-These paths describe separately retained data releases, not files included in a Git clone or code archive. No permanent public database download endpoint is configured. Release maintainers must provide the actual artifacts, expected checksums and applicable distribution terms.
+Git includes the scanner database, its import archive and the dated build record. Release maintainers provide the full knowledge database and rebuild evidence separately with their checksums and applicable distribution terms.
 
 The [complete November 17 source inventory](sources/2026-11-17/README.md) enumerates the foundation and every additional source request. Its [retention receipt](sources/2026-11-17/retention-verification.json) verifies all 666 snapshot files in the evidence archive. Supply that archive with a reproducible data release: source URLs and metadata in Git do not replace the retained raw bytes.
 

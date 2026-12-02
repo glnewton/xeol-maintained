@@ -1,0 +1,426 @@
+[
+  {
+    "name": "bitnami/drupal.json",
+    "url": "https://hub.docker.com/v2/repositories/bitnami/drupal-nginx/",
+    "required": false,
+    "retrieved_at": "2026-12-02T00:24:21.283034+00:00",
+    "attempts": [
+      {
+        "number": 1,
+        "error": "HTTP Error 404: Not Found",
+        "status": 404
+      }
+    ],
+    "status": 404,
+    "error": "HTTP Error 404: Not Found",
+    "resolution": "Image/version and maintainer-policy evidence required; a missing endpoint does not establish EOL."
+  },
+  {
+    "name": "bitnami/wordpress.json",
+    "url": "https://hub.docker.com/v2/repositories/bitnami/wordpress-intel/",
+    "required": false,
+    "retrieved_at": "2026-12-02T00:24:21.356709+00:00",
+    "attempts": [
+      {
+        "number": 1,
+        "error": "HTTP Error 404: Not Found",
+        "status": 404
+      }
+    ],
+    "status": 404,
+    "error": "HTTP Error 404: Not Found",
+    "resolution": "Image/version and maintainer-policy evidence required; a missing endpoint does not establish EOL."
+  },
+  {
+    "name": "policies/antix.body",
+    "url": "https://www.antixforum.com/forums/topic/when-is-end-of-support-for-stable-antix-versions-17-19/#post-26424",
+    "required": false,
+    "retrieved_at": "2026-12-02T00:24:24.078018+00:00",
+    "attempts": [
+      {
+        "number": 1,
+        "error": "HTTP Error 403: Forbidden",
+        "status": 403
+      }
+    ],
+    "status": 403,
+    "error": "HTTP Error 403: Forbidden",
+    "resolution": "Source unavailable; no lifecycle fact inferred."
+  },
+  {
+    "name": "policies/blender.body",
+    "url": "https://developer.blender.org/docs/handbook/release_process/release_cycle/",
+    "required": false,
+    "retrieved_at": "2026-12-02T00:24:26.962900+00:00",
+    "attempts": [
+      {
+        "number": 1,
+        "error": "HTTP Error 403: Forbidden",
+        "status": 403
+      }
+    ],
+    "status": 403,
+    "error": "HTTP Error 403: Forbidden",
+    "resolution": "Source unavailable; no lifecycle fact inferred."
+  },
+  {
+    "name": "policies/envoy.body",
+    "url": "https://github.com/envoyproxy/envoy/blob/main/RELEASES.md#major-release-schedule",
+    "required": false,
+    "retrieved_at": "2026-12-02T00:24:33.472587+00:00",
+    "attempts": [
+      {
+        "number": 1,
+        "error": "HTTP Error 503: Service Unavailable",
+        "status": 503,
+        "retry_delay_seconds": 1
+      },
+      {
+        "number": 2,
+        "error": "HTTP Error 503: Service Unavailable",
+        "status": 503,
+        "retry_delay_seconds": 2
+      },
+      {
+        "number": 3,
+        "error": "HTTP Error 503: Service Unavailable",
+        "status": 503
+      }
+    ],
+    "status": 503,
+    "error": "HTTP Error 503: Service Unavailable",
+    "resolution": "Source unavailable; no lifecycle fact inferred."
+  },
+  {
+    "name": "policies/etcd.body",
+    "url": "https://github.com/etcd-io/etcd/blob/main/Documentation/contributor-guide/branch_management.md#stable-branches",
+    "required": false,
+    "retrieved_at": "2026-12-02T00:24:33.531317+00:00",
+    "attempts": [
+      {
+        "number": 1,
+        "error": "HTTP Error 503: Service Unavailable",
+        "status": 503,
+        "retry_delay_seconds": 1
+      },
+      {
+        "number": 2,
+        "error": "HTTP Error 503: Service Unavailable",
+        "status": 503,
+        "retry_delay_seconds": 2
+      },
+      {
+        "number": 3,
+        "error": "HTTP Error 503: Service Unavailable",
+        "status": 503
+      }
+    ],
+    "status": 503,
+    "error": "HTTP Error 503: Service Unavailable",
+    "resolution": "Source unavailable; no lifecycle fact inferred."
+  },
+  {
+    "name": "policies/gatekeeper.body",
+    "url": "https://github.com/open-policy-agent/gatekeeper/blob/master/docs/Release_Management.md#supported-releases",
+    "required": false,
+    "retrieved_at": "2026-12-02T00:24:37.885556+00:00",
+    "attempts": [
+      {
+        "number": 1,
+        "error": "HTTP Error 503: Service Unavailable",
+        "status": 503,
+        "retry_delay_seconds": 1
+      },
+      {
+        "number": 2,
+        "error": "HTTP Error 503: Service Unavailable",
+        "status": 503,
+        "retry_delay_seconds": 2
+      },
+      {
+        "number": 3,
+        "error": "HTTP Error 503: Service Unavailable",
+        "status": 503
+      }
+    ],
+    "status": 503,
+    "error": "HTTP Error 503: Service Unavailable",
+    "resolution": "Source unavailable; no lifecycle fact inferred."
+  },
+  {
+    "name": "policies/goaccess.body",
+    "url": "https://github.com/allinurl/goaccess/blob/master/SECURITY.md",
+    "required": false,
+    "retrieved_at": "2026-12-02T00:24:38.700817+00:00",
+    "attempts": [
+      {
+        "number": 1,
+        "error": "HTTP Error 503: Service Unavailable",
+        "status": 503,
+        "retry_delay_seconds": 1
+      },
+      {
+        "number": 2,
+        "error": "HTTP Error 503: Service Unavailable",
+        "status": 503,
+        "retry_delay_seconds": 2
+      },
+      {
+        "number": 3,
+        "error": "HTTP Error 503: Service Unavailable",
+        "status": 503
+      }
+    ],
+    "status": 503,
+    "error": "HTTP Error 503: Service Unavailable",
+    "resolution": "Source unavailable; no lifecycle fact inferred."
+  },
+  {
+    "name": "policies/ionic.body",
+    "url": "https://ionicframework.com/docs/reference/support",
+    "required": false,
+    "retrieved_at": "2026-12-02T00:24:44.774939+00:00",
+    "attempts": [
+      {
+        "number": 1,
+        "error": "HTTP Error 403: Forbidden",
+        "status": 403
+      }
+    ],
+    "status": 403,
+    "error": "HTTP Error 403: Forbidden",
+    "alternative_evidence": "policy-alternatives/ionic.body",
+    "resolution": "Scoped publisher alternative retained at policy-alternatives/ionic.body; original failure retained."
+  },
+  {
+    "name": "policies/joomla.body",
+    "url": "https://docs.joomla.org/Release_and_support_cycle",
+    "required": false,
+    "retrieved_at": "2026-12-02T00:24:45.308646+00:00",
+    "attempts": [
+      {
+        "number": 1,
+        "error": "HTTP Error 403: Forbidden",
+        "status": 403
+      }
+    ],
+    "status": 403,
+    "error": "HTTP Error 403: Forbidden",
+    "alternative_evidence": "policy-alternatives/joomla.body",
+    "resolution": "Scoped publisher alternative retained at policy-alternatives/joomla.body; original failure retained."
+  },
+  {
+    "name": "policies/karpenter.body",
+    "url": "https://github.com/kubernetes-sigs/karpenter/blob/main/RELEASE.md",
+    "required": false,
+    "retrieved_at": "2026-12-02T00:24:45.652171+00:00",
+    "attempts": [
+      {
+        "number": 1,
+        "error": "HTTP Error 503: Service Unavailable",
+        "status": 503,
+        "retry_delay_seconds": 1
+      },
+      {
+        "number": 2,
+        "error": "HTTP Error 503: Service Unavailable",
+        "status": 503,
+        "retry_delay_seconds": 2
+      },
+      {
+        "number": 3,
+        "error": "HTTP Error 503: Service Unavailable",
+        "status": 503
+      }
+    ],
+    "status": 503,
+    "error": "HTTP Error 503: Service Unavailable",
+    "resolution": "Source unavailable; no lifecycle fact inferred."
+  },
+  {
+    "name": "policies/kindle.body",
+    "url": "https://www.amazon.com/gp/help/customer/display.html?nodeId=GF3LDHSB5YM9BYF7",
+    "required": false,
+    "retrieved_at": "2026-12-02T00:24:46.789488+00:00",
+    "attempts": [
+      {
+        "number": 1,
+        "error": "HTTP Error 503: Service Unavailable",
+        "status": 503,
+        "retry_delay_seconds": 1
+      },
+      {
+        "number": 2,
+        "error": "HTTP Error 503: Service Unavailable",
+        "status": 503,
+        "retry_delay_seconds": 2
+      },
+      {
+        "number": 3,
+        "error": "HTTP Error 503: Service Unavailable",
+        "status": 503
+      }
+    ],
+    "status": 503,
+    "error": "HTTP Error 503: Service Unavailable",
+    "alternative_evidence": "policy-alternatives/kindle.body",
+    "resolution": "Scoped publisher alternative retained at policy-alternatives/kindle.body; original failure retained."
+  },
+  {
+    "name": "policies/neo4j.body",
+    "url": "https://neo4j.com/terms/support-terms/",
+    "required": false,
+    "retrieved_at": "2026-12-02T00:24:55.500850+00:00",
+    "attempts": [
+      {
+        "number": 1,
+        "error": "HTTP Error 403: Forbidden",
+        "status": 403
+      }
+    ],
+    "status": 403,
+    "error": "HTTP Error 403: Forbidden",
+    "alternative_evidence": "policy-alternatives/neo4j.body",
+    "resolution": "Scoped publisher alternative retained at policy-alternatives/neo4j.body; original failure retained."
+  },
+  {
+    "name": "policies/openjdk-builds-from-oracle.body",
+    "url": "https://jdk.java.net/",
+    "required": false,
+    "retrieved_at": "2026-12-02T00:24:58.091644+00:00",
+    "attempts": [
+      {
+        "number": 1,
+        "error": "HTTP Error 403: Forbidden",
+        "status": 403
+      }
+    ],
+    "status": 403,
+    "error": "HTTP Error 403: Forbidden",
+    "resolution": "Source unavailable; no lifecycle fact inferred."
+  },
+  {
+    "name": "policies/opensuse.body",
+    "url": "https://en.opensuse.org/Lifetime",
+    "required": false,
+    "retrieved_at": "2026-12-02T00:24:58.261144+00:00",
+    "attempts": [
+      {
+        "number": 1,
+        "error": "HTTP Error 403: Forbidden",
+        "status": 403
+      }
+    ],
+    "status": 403,
+    "error": "HTTP Error 403: Forbidden",
+    "alternative_evidence": "policy-alternatives/opensuse.body",
+    "resolution": "Scoped publisher alternative retained at policy-alternatives/opensuse.body; original failure retained."
+  },
+  {
+    "name": "policies/visual-cobol.body",
+    "url": "https://www.microfocus.com/lifecycle/",
+    "required": false,
+    "retrieved_at": "2026-12-02T00:25:11.270738+00:00",
+    "attempts": [
+      {
+        "number": 1,
+        "error": "HTTP Error 502: Bad Gateway",
+        "status": 502,
+        "retry_delay_seconds": 1
+      },
+      {
+        "number": 2,
+        "error": "HTTP Error 502: Bad Gateway",
+        "status": 502,
+        "retry_delay_seconds": 2
+      },
+      {
+        "number": 3,
+        "error": "HTTP Error 502: Bad Gateway",
+        "status": 502
+      }
+    ],
+    "status": 502,
+    "error": "HTTP Error 502: Bad Gateway",
+    "resolution": "Source unavailable; no lifecycle fact inferred."
+  },
+  {
+    "name": "policies/wordpress.body",
+    "url": "https://codex.wordpress.org/Supported_Versions",
+    "required": false,
+    "retrieved_at": "2026-12-02T00:25:13.418312+00:00",
+    "attempts": [
+      {
+        "number": 1,
+        "error": "HTTP Error 403: Forbidden",
+        "status": 403
+      }
+    ],
+    "status": 403,
+    "error": "HTTP Error 403: Forbidden",
+    "alternative_evidence": "policy-alternatives/wordpress.body",
+    "resolution": "Scoped publisher alternative retained at policy-alternatives/wordpress.body; original failure retained."
+  },
+  {
+    "name": "rapidfort/wordpress.json",
+    "url": "https://hub.docker.com/v2/repositories/rapidfort/wordpress/",
+    "required": false,
+    "retrieved_at": "2026-12-02T00:24:21.496281+00:00",
+    "attempts": [
+      {
+        "number": 1,
+        "error": "HTTP Error 404: Not Found",
+        "status": 404
+      }
+    ],
+    "status": 404,
+    "error": "HTTP Error 404: Not Found",
+    "resolution": "Image/version and maintainer-policy evidence required; a missing endpoint does not establish EOL."
+  },
+  {
+    "name": "registry/maven/org.apache.grails%2Fgrails.body",
+    "url": "https://repo.maven.apache.org/maven2/org/apache/grails/grails/maven-metadata.xml",
+    "required": false,
+    "retrieved_at": "2026-12-02T00:25:37.882737+00:00",
+    "attempts": [
+      {
+        "number": 1,
+        "error": "HTTP Error 404: Not Found",
+        "status": 404
+      }
+    ],
+    "status": 404,
+    "error": "HTTP Error 404: Not Found",
+    "resolution": "Published grails-core POM establishes the corrected artifact; unresolved coordinate withheld."
+  },
+  {
+    "name": "registry/npm/next.body",
+    "url": "https://registry.npmjs.org/next",
+    "required": false,
+    "retrieved_at": "2026-12-02T00:25:42.680018+00:00",
+    "attempts": [
+      {
+        "number": 1,
+        "error": "source exceeds size limit",
+        "status": null
+      }
+    ],
+    "error": "source exceeds size limit",
+    "resolution": "Latest-only metadata retained separately; full metadata exceeds the download bound."
+  },
+  {
+    "name": "registry/npm/renovate.body",
+    "url": "https://registry.npmjs.org/renovate",
+    "required": false,
+    "retrieved_at": "2026-12-02T00:25:43.154842+00:00",
+    "attempts": [
+      {
+        "number": 1,
+        "error": "source exceeds size limit",
+        "status": null
+      }
+    ],
+    "error": "source exceeds size limit",
+    "resolution": "Latest-only metadata retained separately; full metadata exceeds the download bound."
+  }
+]

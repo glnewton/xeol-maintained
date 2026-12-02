@@ -1,0 +1,9 @@
+{
+  "original_database_sha256": "39d5aa84d295c9b029f4ef5ee5debabe96d7f2b726ea61cfd7461583dd7d0d6a",
+  "installed_database_sha256": "38cef2ee40e7fbc9d7afab287e777ee3be437a8ec39c76d2195cf13dfe68d441",
+  "checks": {
+    "check_100": "Update available!\nCurrent DB version 1 was built on 2026-07-23 02:52:49 +0000 UTC\nUpdated DB version 1 was built on 2026-12-02 00:18:32 +0000 UTC\nUpdated DB URL: http://127.0.0.1:35097/xeol-db.tar.gz\nYou can run 'xeol db update' to update to the latest db",
+    "update_0": "EOL database updated to latest version!",
+    "check_0": "No update available"
+  }
+}

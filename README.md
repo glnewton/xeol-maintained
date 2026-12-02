@@ -4,6 +4,17 @@ Maintained Xeol builds a Xeol-compatible end-of-life database from a verified hi
 
 The project is independently maintained and licensed under Apache-2.0. It is not affiliated with Xeol or HeroDevs.
 
+## Download the built database
+
+The December 2, 2026 Xeol v1 database is committed at `database/xeol.db`. Download or clone the repository and use the packaged archive with stock Xeol v0.10.8:
+
+```bash
+xeol db import ./database/xeol-db.tar.gz
+xeol db status
+```
+
+The [December 2 build record](docs/sources/2026-12-02/README.md) connects the exact input inventory, transformation code, output checksums and validation results.
+
 ## Features
 
 - Build a full SQLite evidence database and a compact schema-v1 scanner export.
@@ -18,11 +29,11 @@ The build combines the pinned July 2026 database foundation with additional sour
 
 The [source catalog](docs/DATA_SOURCES.md) explains every configured source family. The [complete November 17 inventory](docs/sources/2026-11-17/README.md) lists the foundation and all **676 additional requests**, including URLs, retrieval results, hashes and retained paths. It records 663 downloaded resources and 13 failed requests.
 
-Raw inputs are retained under `data/sources/<snapshot>/` and in the separate `release-evidence.tar.gz` archive. **A Git clone contains the source inventory and collector code, not the raw source files or database artifacts.** Exact reproduction requires the foundation and complete retained inputs; see [source availability and retention](docs/DATA_SOURCES.md#source-availability-and-retention).
+The repository includes the December 2 lifecycle API response, source manifests and scanner database. Exact reproduction also requires the full raw source snapshot and the foundation archive. See [source availability and retention](docs/DATA_SOURCES.md#source-availability-and-retention).
 
 ## Quick start
 
-Use Python 3.12, Git and Linux `dpkg` for the contributor checks. No additional Python package installation is required. The repository is currently private; cloning requires GitHub access.
+Use Python 3.12, Git and Linux `dpkg` for the contributor checks. No additional Python package installation is required.
 
 ```bash
 git clone https://github.com/glnewton/xeol-maintained.git
@@ -54,7 +65,7 @@ The default pipeline verifies the historical base, collects current public resou
 | Source manifests and `release-evidence.tar.gz` | Input identity, provenance and reproduction |
 | Validation, coverage and work queues | Release checks, measured scope and remaining work |
 
-Generated data and binaries are distributed separately from Git. Full database refreshes in GitHub Actions are manual-only.
+Local builds write to `releases/`. Full database refreshes in GitHub Actions are manual-only.
 
 ## Query a built release
 

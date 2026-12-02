@@ -12,7 +12,7 @@ python scripts/check-docs.py
 python -m compileall -q src scripts tests
 ```
 
-These checks work in a source-only checkout, including an extracted code archive. The collaboration repository is [glnewton/xeol-maintained](https://github.com/glnewton/xeol-maintained); it currently requires private repository access. Create a topic branch, make a focused change and open a pull request. For an offline checkout, follow the [source distribution instructions](docs/SHARING.md#recipient-instructions).
+These checks work in a source-only checkout, including an extracted code archive. Create a topic branch, make a focused change and open a pull request in [glnewton/xeol-maintained](https://github.com/glnewton/xeol-maintained). For an offline checkout, follow the [source distribution instructions](docs/SHARING.md#recipient-instructions).
 
 Database builds and integration checks are separate from the source checks. Follow [Getting started](docs/GETTING_STARTED.md) to install a release or [Build the database](docs/BUILD_DATABASE.md) to collect and build one. The [checks workflow](.github/workflows/checks.yml) runs the source checks on pushes and pull requests. The [refresh workflow](.github/workflows/refresh.yml) performs the complete network/data build when manually dispatched.
 
@@ -70,4 +70,4 @@ The [PR template](.github/pull_request_template.md) asks for the problem, result
 
 For a data change, rebuild into a **new** release directory, inspect the source exceptions, validation, provenance, and backlog delta, then compare affected positive and negative cases. Do not modify a published database by hand or overwrite the recovered base. See [operations](docs/OPERATIONS.md) for gate and promotion behavior.
 
-Keep raw bulk feeds and generated databases out of Git. A small public parser fixture is appropriate when its source and terms are recorded. Exclude credentials, private SBOMs, customer inventories, and internal URLs from examples and issue reports. Code contributions are made under the repository's Apache-2.0 license; include attribution and applicable terms for any third-party material you add.
+Keep working databases and bulk source downloads in the ignored build directories. `database/` holds the reviewed scanner output and selected input files. A small public parser fixture is appropriate when its source and terms are recorded. Exclude credentials, private SBOMs, customer inventories and internal URLs from examples and issue reports. Code contributions use Apache-2.0. Include attribution and applicable terms for third-party material.

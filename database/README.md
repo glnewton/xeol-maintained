@@ -1,0 +1,19 @@
+# Prebuilt Xeol database
+
+Use the validated December 2, 2026 database with stock Xeol v0.10.8. From the repository root:
+
+```bash
+(cd database && sha256sum -c SHA256SUMS)
+xeol db import ./database/xeol-db.tar.gz
+xeol db status
+```
+
+| File | Purpose |
+| --- | --- |
+| [xeol.db](xeol.db) | Ready-to-use SQLite database with the original Xeol v1 schema |
+| [metadata.json](metadata.json) | Schema version, timestamp and extracted database checksum |
+| [xeol-db.tar.gz](xeol-db.tar.gz) | Stock Xeol import archive containing both files |
+| [products-full.json](inputs/products-full.json) | Exact endoflife.date v1 API response used by the builder |
+| [SHA256SUMS](SHA256SUMS) | SHA-256 checksums of the files above |
+
+The [December 2 build record](../docs/sources/2026-12-02/README.md) links the pinned historical input, full list of source requests, ETL code and validation results. The [data terms](../docs/DATA_TERMS.md) and [notices](../NOTICE.txt) record attribution.

@@ -1,0 +1,932 @@
+{
+  "registry/cargo/deno.body": {
+    "identity": "pkg:cargo/deno",
+    "type": "cargo",
+    "name": "deno"
+  },
+  "registry/composer/api-platform%2Fcore.body": {
+    "identity": "pkg:composer/api-platform/core",
+    "type": "composer",
+    "name": "api-platform/core"
+  },
+  "registry/composer/behat%2Fbehat.body": {
+    "identity": "pkg:composer/behat/behat",
+    "type": "composer",
+    "name": "behat/behat"
+  },
+  "registry/composer/cachethq%2Fcachet.body": {
+    "identity": "pkg:composer/cachethq/cachet",
+    "type": "composer",
+    "name": "cachethq/cachet"
+  },
+  "registry/composer/composer%2Fcomposer.body": {
+    "identity": "pkg:composer/composer/composer",
+    "type": "composer",
+    "name": "composer/composer"
+  },
+  "registry/composer/concrete5%2Fcore.body": {
+    "identity": "pkg:composer/concrete5/core",
+    "type": "composer",
+    "name": "concrete5/core"
+  },
+  "registry/composer/consolidation%2Frobo.body": {
+    "identity": "pkg:composer/consolidation/robo",
+    "type": "composer",
+    "name": "consolidation/robo"
+  },
+  "registry/composer/drupal%2Fcore.body": {
+    "identity": "pkg:composer/drupal/core",
+    "type": "composer",
+    "name": "drupal/core"
+  },
+  "registry/composer/drush%2Fdrush.body": {
+    "identity": "pkg:composer/drush/drush",
+    "type": "composer",
+    "name": "drush/drush"
+  },
+  "registry/composer/guzzlehttp%2Fguzzle.body": {
+    "identity": "pkg:composer/guzzlehttp/guzzle",
+    "type": "composer",
+    "name": "guzzlehttp/guzzle"
+  },
+  "registry/composer/laravel%2Fframework.body": {
+    "identity": "pkg:composer/laravel/framework",
+    "type": "composer",
+    "name": "laravel/framework"
+  },
+  "registry/composer/laravel%2Flaravel.body": {
+    "identity": "pkg:composer/laravel/laravel",
+    "type": "composer",
+    "name": "laravel/laravel"
+  },
+  "registry/composer/livewire%2Flivewire.body": {
+    "identity": "pkg:composer/livewire/livewire",
+    "type": "composer",
+    "name": "livewire/livewire"
+  },
+  "registry/composer/neos%2Fneos.body": {
+    "identity": "pkg:composer/neos/neos",
+    "type": "composer",
+    "name": "neos/neos"
+  },
+  "registry/composer/phpmyadmin%2Fphpmyadmin.body": {
+    "identity": "pkg:composer/phpmyadmin/phpmyadmin",
+    "type": "composer",
+    "name": "phpmyadmin/phpmyadmin"
+  },
+  "registry/composer/phpro%2Fgrumphp.body": {
+    "identity": "pkg:composer/phpro/grumphp",
+    "type": "composer",
+    "name": "phpro/grumphp"
+  },
+  "registry/composer/silverstripe%2Fcms.body": {
+    "identity": "pkg:composer/silverstripe/cms",
+    "type": "composer",
+    "name": "silverstripe/cms"
+  },
+  "registry/composer/statamic%2Fcms.body": {
+    "identity": "pkg:composer/statamic/cms",
+    "type": "composer",
+    "name": "statamic/cms"
+  },
+  "registry/composer/sylius%2Fsylius.body": {
+    "identity": "pkg:composer/sylius/sylius",
+    "type": "composer",
+    "name": "sylius/sylius"
+  },
+  "registry/composer/twbs%2Fbootstrap.body": {
+    "identity": "pkg:composer/twbs/bootstrap",
+    "type": "composer",
+    "name": "twbs/bootstrap"
+  },
+  "registry/composer/twig%2Ftwig.body": {
+    "identity": "pkg:composer/twig/twig",
+    "type": "composer",
+    "name": "twig/twig"
+  },
+  "registry/composer/typo3%2Fcms.body": {
+    "identity": "pkg:composer/typo3/cms",
+    "type": "composer",
+    "name": "typo3/cms"
+  },
+  "registry/gem/bootstrap.body": {
+    "identity": "pkg:gem/bootstrap",
+    "type": "gem",
+    "name": "bootstrap"
+  },
+  "registry/gem/rails.body": {
+    "identity": "pkg:gem/rails",
+    "type": "gem",
+    "name": "rails"
+  },
+  "registry/golang/github.com%2FGoogleCloudPlatform%2Fcloud-sql-proxy%2Fv2.body": {
+    "identity": "pkg:golang/github.com/GoogleCloudPlatform/cloud-sql-proxy/v2",
+    "type": "golang",
+    "name": "github.com/GoogleCloudPlatform/cloud-sql-proxy/v2"
+  },
+  "registry/golang/github.com%2Faws%2Faws-cdk-go%2Fawscdk%2Fv2.body": {
+    "identity": "pkg:golang/github.com/aws/aws-cdk-go/awscdk/v2",
+    "type": "golang",
+    "name": "github.com/aws/aws-cdk-go/awscdk/v2"
+  },
+  "registry/golang/github.com%2Fcaddyserver%2Fcaddy%2Fv2.body": {
+    "identity": "pkg:golang/github.com/caddyserver/caddy/v2",
+    "type": "golang",
+    "name": "github.com/caddyserver/caddy/v2"
+  },
+  "registry/golang/github.com%2Fcert-manager%2Fcert-manager.body": {
+    "identity": "pkg:golang/github.com/cert-manager/cert-manager",
+    "type": "golang",
+    "name": "github.com/cert-manager/cert-manager"
+  },
+  "registry/golang/github.com%2Fdapr%2Fdapr.body": {
+    "identity": "pkg:golang/github.com/dapr/dapr",
+    "type": "golang",
+    "name": "github.com/dapr/dapr"
+  },
+  "registry/golang/github.com%2Fenvoyproxy%2Fenvoy.body": {
+    "identity": "pkg:golang/github.com/envoyproxy/envoy",
+    "type": "golang",
+    "name": "github.com/envoyproxy/envoy"
+  },
+  "registry/golang/github.com%2Fetcd-io%2Fetcd.body": {
+    "identity": "pkg:golang/github.com/etcd-io/etcd",
+    "type": "golang",
+    "name": "github.com/etcd-io/etcd"
+  },
+  "registry/golang/github.com%2Fgorilla%2Fcontext.body": {
+    "identity": "pkg:golang/github.com/gorilla/context",
+    "type": "golang",
+    "name": "github.com/gorilla/context"
+  },
+  "registry/golang/github.com%2Fgorilla%2Fcsrf.body": {
+    "identity": "pkg:golang/github.com/gorilla/csrf",
+    "type": "golang",
+    "name": "github.com/gorilla/csrf"
+  },
+  "registry/golang/github.com%2Fgorilla%2Fcss.body": {
+    "identity": "pkg:golang/github.com/gorilla/css",
+    "type": "golang",
+    "name": "github.com/gorilla/css"
+  },
+  "registry/golang/github.com%2Fgorilla%2Fhandlers.body": {
+    "identity": "pkg:golang/github.com/gorilla/handlers",
+    "type": "golang",
+    "name": "github.com/gorilla/handlers"
+  },
+  "registry/golang/github.com%2Fgorilla%2Fmux.body": {
+    "identity": "pkg:golang/github.com/gorilla/mux",
+    "type": "golang",
+    "name": "github.com/gorilla/mux"
+  },
+  "registry/golang/github.com%2Fgorilla%2Fpat.body": {
+    "identity": "pkg:golang/github.com/gorilla/pat",
+    "type": "golang",
+    "name": "github.com/gorilla/pat"
+  },
+  "registry/golang/github.com%2Fgorilla%2Frpc.body": {
+    "identity": "pkg:golang/github.com/gorilla/rpc",
+    "type": "golang",
+    "name": "github.com/gorilla/rpc"
+  },
+  "registry/golang/github.com%2Fgorilla%2Fschema.body": {
+    "identity": "pkg:golang/github.com/gorilla/schema",
+    "type": "golang",
+    "name": "github.com/gorilla/schema"
+  },
+  "registry/golang/github.com%2Fgorilla%2Fsecurecookie.body": {
+    "identity": "pkg:golang/github.com/gorilla/securecookie",
+    "type": "golang",
+    "name": "github.com/gorilla/securecookie"
+  },
+  "registry/golang/github.com%2Fgorilla%2Fsessions.body": {
+    "identity": "pkg:golang/github.com/gorilla/sessions",
+    "type": "golang",
+    "name": "github.com/gorilla/sessions"
+  },
+  "registry/golang/github.com%2Fgorilla%2Fwebsocket.body": {
+    "identity": "pkg:golang/github.com/gorilla/websocket",
+    "type": "golang",
+    "name": "github.com/gorilla/websocket"
+  },
+  "registry/golang/github.com%2Fgrafana%2Fgrafana.body": {
+    "identity": "pkg:golang/github.com/grafana/grafana",
+    "type": "golang",
+    "name": "github.com/grafana/grafana"
+  },
+  "registry/golang/github.com%2Fhashicorp%2Fconsul.body": {
+    "identity": "pkg:golang/github.com/hashicorp/consul",
+    "type": "golang",
+    "name": "github.com/hashicorp/consul"
+  },
+  "registry/golang/github.com%2Finfluxdata%2Ftelegraf.body": {
+    "identity": "pkg:golang/github.com/influxdata/telegraf",
+    "type": "golang",
+    "name": "github.com/influxdata/telegraf"
+  },
+  "registry/golang/github.com%2Fkubernetes-csi%2Fnode-driver-registrar.body": {
+    "identity": "pkg:golang/github.com/kubernetes-csi/node-driver-registrar",
+    "type": "golang",
+    "name": "github.com/kubernetes-csi/node-driver-registrar"
+  },
+  "registry/golang/github.com%2Fkumahq%2Fkuma%2Fv2.body": {
+    "identity": "pkg:golang/github.com/kumahq/kuma/v2",
+    "type": "golang",
+    "name": "github.com/kumahq/kuma/v2"
+  },
+  "registry/golang/github.com%2Fkumahq%2Fkuma%2Fv3.body": {
+    "identity": "pkg:golang/github.com/kumahq/kuma/v3",
+    "type": "golang",
+    "name": "github.com/kumahq/kuma/v3"
+  },
+  "registry/golang/github.com%2Fprometheus%2Fprometheus.body": {
+    "identity": "pkg:golang/github.com/prometheus/prometheus",
+    "type": "golang",
+    "name": "github.com/prometheus/prometheus"
+  },
+  "registry/golang/go.universe.tf%2Fmetallb.body": {
+    "identity": "pkg:golang/go.universe.tf/metallb",
+    "type": "golang",
+    "name": "go.universe.tf/metallb"
+  },
+  "registry/maven/com.liquibase%2Fliquibase-commercial.body": {
+    "identity": "pkg:maven/com.liquibase/liquibase-commercial",
+    "type": "maven",
+    "name": "com.liquibase/liquibase-commercial"
+  },
+  "registry/maven/dev.zio%2Fzio-schema-json_2.13.body": {
+    "identity": "pkg:maven/dev.zio/zio-schema-json_2.13",
+    "type": "maven",
+    "name": "dev.zio/zio-schema-json_2.13"
+  },
+  "registry/maven/io.dropwizard%2Fdropwizard-core.body": {
+    "identity": "pkg:maven/io.dropwizard/dropwizard-core",
+    "type": "maven",
+    "name": "io.dropwizard/dropwizard-core"
+  },
+  "registry/maven/io.micronaut%2Fmicronaut-core.body": {
+    "identity": "pkg:maven/io.micronaut/micronaut-core",
+    "type": "maven",
+    "name": "io.micronaut/micronaut-core"
+  },
+  "registry/maven/io.quarkus.platform%2Fquarkus-bom.body": {
+    "identity": "pkg:maven/io.quarkus.platform/quarkus-bom",
+    "type": "maven",
+    "name": "io.quarkus.platform/quarkus-bom"
+  },
+  "registry/maven/log4j%2Flog4j.body": {
+    "identity": "pkg:maven/log4j/log4j",
+    "type": "maven",
+    "name": "log4j/log4j"
+  },
+  "registry/maven/org.apache.activemq%2Factivemq-broker.body": {
+    "identity": "pkg:maven/org.apache.activemq/activemq-broker",
+    "type": "maven",
+    "name": "org.apache.activemq/activemq-broker"
+  },
+  "registry/maven/org.apache.ant%2Fant.body": {
+    "identity": "pkg:maven/org.apache.ant/ant",
+    "type": "maven",
+    "name": "org.apache.ant/ant"
+  },
+  "registry/maven/org.apache.camel%2Fcamel.body": {
+    "identity": "pkg:maven/org.apache.camel/camel",
+    "type": "maven",
+    "name": "org.apache.camel/camel"
+  },
+  "registry/maven/org.apache.cassandra%2Fapache-cassandra.body": {
+    "identity": "pkg:maven/org.apache.cassandra/apache-cassandra",
+    "type": "maven",
+    "name": "org.apache.cassandra/apache-cassandra"
+  },
+  "registry/maven/org.apache.grails%2Fgrails.body": {
+    "identity": "pkg:maven/org.apache.grails/grails",
+    "type": "maven",
+    "name": "org.apache.grails/grails"
+  },
+  "registry/maven/org.apache.groovy%2Fgroovy.body": {
+    "identity": "pkg:maven/org.apache.groovy/groovy",
+    "type": "maven",
+    "name": "org.apache.groovy/groovy"
+  },
+  "registry/maven/org.apache.hadoop%2Fhadoop-core.body": {
+    "identity": "pkg:maven/org.apache.hadoop/hadoop-core",
+    "type": "maven",
+    "name": "org.apache.hadoop/hadoop-core"
+  },
+  "registry/maven/org.apache.hop%2Fhop-core.body": {
+    "identity": "pkg:maven/org.apache.hop/hop-core",
+    "type": "maven",
+    "name": "org.apache.hop/hop-core"
+  },
+  "registry/maven/org.apache.logging.log4j%2Flog4j-core.body": {
+    "identity": "pkg:maven/org.apache.logging.log4j/log4j-core",
+    "type": "maven",
+    "name": "org.apache.logging.log4j/log4j-core"
+  },
+  "registry/maven/org.apache.maven%2Fmaven.body": {
+    "identity": "pkg:maven/org.apache.maven/maven",
+    "type": "maven",
+    "name": "org.apache.maven/maven"
+  },
+  "registry/maven/org.apache.nifi%2Fnifi.body": {
+    "identity": "pkg:maven/org.apache.nifi/nifi",
+    "type": "maven",
+    "name": "org.apache.nifi/nifi"
+  },
+  "registry/maven/org.apache.struts%2Fstruts2-core.body": {
+    "identity": "pkg:maven/org.apache.struts/struts2-core",
+    "type": "maven",
+    "name": "org.apache.struts/struts2-core"
+  },
+  "registry/maven/org.apache.tomcat%2Ftomcat.body": {
+    "identity": "pkg:maven/org.apache.tomcat/tomcat",
+    "type": "maven",
+    "name": "org.apache.tomcat/tomcat"
+  },
+  "registry/maven/org.apache.zookeeper%2Fzookeeper.body": {
+    "identity": "pkg:maven/org.apache.zookeeper/zookeeper",
+    "type": "maven",
+    "name": "org.apache.zookeeper/zookeeper"
+  },
+  "registry/maven/org.codehaus.groovy%2Fgroovy.body": {
+    "identity": "pkg:maven/org.codehaus.groovy/groovy",
+    "type": "maven",
+    "name": "org.codehaus.groovy/groovy"
+  },
+  "registry/maven/org.codehaus.groovy%2Fgroovy-all.body": {
+    "identity": "pkg:maven/org.codehaus.groovy/groovy-all",
+    "type": "maven",
+    "name": "org.codehaus.groovy/groovy-all"
+  },
+  "registry/maven/org.eclipse.jetty%2Fjetty-server.body": {
+    "identity": "pkg:maven/org.eclipse.jetty/jetty-server",
+    "type": "maven",
+    "name": "org.eclipse.jetty/jetty-server"
+  },
+  "registry/maven/org.elasticsearch%2Felasticsearch.body": {
+    "identity": "pkg:maven/org.elasticsearch/elasticsearch",
+    "type": "maven",
+    "name": "org.elasticsearch/elasticsearch"
+  },
+  "registry/maven/org.hibernate.orm%2Fhibernate-core.body": {
+    "identity": "pkg:maven/org.hibernate.orm/hibernate-core",
+    "type": "maven",
+    "name": "org.hibernate.orm/hibernate-core"
+  },
+  "registry/maven/org.hibernate%2Fhibernate-core.body": {
+    "identity": "pkg:maven/org.hibernate/hibernate-core",
+    "type": "maven",
+    "name": "org.hibernate/hibernate-core"
+  },
+  "registry/maven/org.jetbrains.kotlin%2Fkotlin-compiler.body": {
+    "identity": "pkg:maven/org.jetbrains.kotlin/kotlin-compiler",
+    "type": "maven",
+    "name": "org.jetbrains.kotlin/kotlin-compiler"
+  },
+  "registry/maven/org.jetbrains.kotlin%2Fkotlin-stdlib.body": {
+    "identity": "pkg:maven/org.jetbrains.kotlin/kotlin-stdlib",
+    "type": "maven",
+    "name": "org.jetbrains.kotlin/kotlin-stdlib"
+  },
+  "registry/maven/org.jreleaser%2Fjreleaser.body": {
+    "identity": "pkg:maven/org.jreleaser/jreleaser",
+    "type": "maven",
+    "name": "org.jreleaser/jreleaser"
+  },
+  "registry/maven/org.jruby%2Fjruby.body": {
+    "identity": "pkg:maven/org.jruby/jruby",
+    "type": "maven",
+    "name": "org.jruby/jruby"
+  },
+  "registry/maven/org.keycloak%2Fkeycloak-core.body": {
+    "identity": "pkg:maven/org.keycloak/keycloak-core",
+    "type": "maven",
+    "name": "org.keycloak/keycloak-core"
+  },
+  "registry/maven/org.liquibase%2Fliquibase-commercial.body": {
+    "identity": "pkg:maven/org.liquibase/liquibase-commercial",
+    "type": "maven",
+    "name": "org.liquibase/liquibase-commercial"
+  },
+  "registry/maven/org.springframework.boot%2Fspring-boot.body": {
+    "identity": "pkg:maven/org.springframework.boot/spring-boot",
+    "type": "maven",
+    "name": "org.springframework.boot/spring-boot"
+  },
+  "registry/maven/org.springframework.boot%2Fspring-boot-actuator-autoconfigure.body": {
+    "identity": "pkg:maven/org.springframework.boot/spring-boot-actuator-autoconfigure",
+    "type": "maven",
+    "name": "org.springframework.boot/spring-boot-actuator-autoconfigure"
+  },
+  "registry/maven/org.springframework.boot%2Fspring-boot-autoconfigure.body": {
+    "identity": "pkg:maven/org.springframework.boot/spring-boot-autoconfigure",
+    "type": "maven",
+    "name": "org.springframework.boot/spring-boot-autoconfigure"
+  },
+  "registry/maven/org.springframework.boot%2Fspring-boot-starter.body": {
+    "identity": "pkg:maven/org.springframework.boot/spring-boot-starter",
+    "type": "maven",
+    "name": "org.springframework.boot/spring-boot-starter"
+  },
+  "registry/maven/org.springframework.boot%2Fspring-boot-starter-actuator.body": {
+    "identity": "pkg:maven/org.springframework.boot/spring-boot-starter-actuator",
+    "type": "maven",
+    "name": "org.springframework.boot/spring-boot-starter-actuator"
+  },
+  "registry/maven/org.springframework.boot%2Fspring-boot-starter-amqp.body": {
+    "identity": "pkg:maven/org.springframework.boot/spring-boot-starter-amqp",
+    "type": "maven",
+    "name": "org.springframework.boot/spring-boot-starter-amqp"
+  },
+  "registry/maven/org.springframework.boot%2Fspring-boot-starter-aop.body": {
+    "identity": "pkg:maven/org.springframework.boot/spring-boot-starter-aop",
+    "type": "maven",
+    "name": "org.springframework.boot/spring-boot-starter-aop"
+  },
+  "registry/maven/org.springframework.boot%2Fspring-boot-starter-batch.body": {
+    "identity": "pkg:maven/org.springframework.boot/spring-boot-starter-batch",
+    "type": "maven",
+    "name": "org.springframework.boot/spring-boot-starter-batch"
+  },
+  "registry/maven/org.springframework.boot%2Fspring-boot-starter-data-jpa.body": {
+    "identity": "pkg:maven/org.springframework.boot/spring-boot-starter-data-jpa",
+    "type": "maven",
+    "name": "org.springframework.boot/spring-boot-starter-data-jpa"
+  },
+  "registry/maven/org.springframework.boot%2Fspring-boot-starter-data-mongodb.body": {
+    "identity": "pkg:maven/org.springframework.boot/spring-boot-starter-data-mongodb",
+    "type": "maven",
+    "name": "org.springframework.boot/spring-boot-starter-data-mongodb"
+  },
+  "registry/maven/org.springframework.boot%2Fspring-boot-starter-jdbc.body": {
+    "identity": "pkg:maven/org.springframework.boot/spring-boot-starter-jdbc",
+    "type": "maven",
+    "name": "org.springframework.boot/spring-boot-starter-jdbc"
+  },
+  "registry/maven/org.springframework.boot%2Fspring-boot-starter-log4j2.body": {
+    "identity": "pkg:maven/org.springframework.boot/spring-boot-starter-log4j2",
+    "type": "maven",
+    "name": "org.springframework.boot/spring-boot-starter-log4j2"
+  },
+  "registry/maven/org.springframework.boot%2Fspring-boot-starter-logging.body": {
+    "identity": "pkg:maven/org.springframework.boot/spring-boot-starter-logging",
+    "type": "maven",
+    "name": "org.springframework.boot/spring-boot-starter-logging"
+  },
+  "registry/maven/org.springframework.boot%2Fspring-boot-starter-security.body": {
+    "identity": "pkg:maven/org.springframework.boot/spring-boot-starter-security",
+    "type": "maven",
+    "name": "org.springframework.boot/spring-boot-starter-security"
+  },
+  "registry/maven/org.springframework.boot%2Fspring-boot-starter-test.body": {
+    "identity": "pkg:maven/org.springframework.boot/spring-boot-starter-test",
+    "type": "maven",
+    "name": "org.springframework.boot/spring-boot-starter-test"
+  },
+  "registry/maven/org.springframework.boot%2Fspring-boot-starter-thymeleaf.body": {
+    "identity": "pkg:maven/org.springframework.boot/spring-boot-starter-thymeleaf",
+    "type": "maven",
+    "name": "org.springframework.boot/spring-boot-starter-thymeleaf"
+  },
+  "registry/maven/org.springframework.boot%2Fspring-boot-starter-tomcat.body": {
+    "identity": "pkg:maven/org.springframework.boot/spring-boot-starter-tomcat",
+    "type": "maven",
+    "name": "org.springframework.boot/spring-boot-starter-tomcat"
+  },
+  "registry/maven/org.springframework.boot%2Fspring-boot-starter-undertow.body": {
+    "identity": "pkg:maven/org.springframework.boot/spring-boot-starter-undertow",
+    "type": "maven",
+    "name": "org.springframework.boot/spring-boot-starter-undertow"
+  },
+  "registry/maven/org.springframework.boot%2Fspring-boot-starter-validation.body": {
+    "identity": "pkg:maven/org.springframework.boot/spring-boot-starter-validation",
+    "type": "maven",
+    "name": "org.springframework.boot/spring-boot-starter-validation"
+  },
+  "registry/maven/org.springframework.boot%2Fspring-boot-starter-web.body": {
+    "identity": "pkg:maven/org.springframework.boot/spring-boot-starter-web",
+    "type": "maven",
+    "name": "org.springframework.boot/spring-boot-starter-web"
+  },
+  "registry/maven/org.springframework.boot%2Fspring-boot-starter-webflux.body": {
+    "identity": "pkg:maven/org.springframework.boot/spring-boot-starter-webflux",
+    "type": "maven",
+    "name": "org.springframework.boot/spring-boot-starter-webflux"
+  },
+  "registry/maven/org.springframework.boot%2Fspring-boot-starter-websocket.body": {
+    "identity": "pkg:maven/org.springframework.boot/spring-boot-starter-websocket",
+    "type": "maven",
+    "name": "org.springframework.boot/spring-boot-starter-websocket"
+  },
+  "registry/maven/org.springframework.cloud%2Fspring-cloud-commons.body": {
+    "identity": "pkg:maven/org.springframework.cloud/spring-cloud-commons",
+    "type": "maven",
+    "name": "org.springframework.cloud/spring-cloud-commons"
+  },
+  "registry/maven/org.springframework.cloud%2Fspring-cloud-config.body": {
+    "identity": "pkg:maven/org.springframework.cloud/spring-cloud-config",
+    "type": "maven",
+    "name": "org.springframework.cloud/spring-cloud-config"
+  },
+  "registry/maven/org.springframework.cloud%2Fspring-cloud-dependencies.body": {
+    "identity": "pkg:maven/org.springframework.cloud/spring-cloud-dependencies",
+    "type": "maven",
+    "name": "org.springframework.cloud/spring-cloud-dependencies"
+  },
+  "registry/maven/org.springframework.cloud%2Fspring-cloud-gateway.body": {
+    "identity": "pkg:maven/org.springframework.cloud/spring-cloud-gateway",
+    "type": "maven",
+    "name": "org.springframework.cloud/spring-cloud-gateway"
+  },
+  "registry/maven/org.springframework.cloud%2Fspring-cloud-netflix.body": {
+    "identity": "pkg:maven/org.springframework.cloud/spring-cloud-netflix",
+    "type": "maven",
+    "name": "org.springframework.cloud/spring-cloud-netflix"
+  },
+  "registry/maven/org.springframework.security%2Fspring-security-config.body": {
+    "identity": "pkg:maven/org.springframework.security/spring-security-config",
+    "type": "maven",
+    "name": "org.springframework.security/spring-security-config"
+  },
+  "registry/maven/org.springframework.security%2Fspring-security-core.body": {
+    "identity": "pkg:maven/org.springframework.security/spring-security-core",
+    "type": "maven",
+    "name": "org.springframework.security/spring-security-core"
+  },
+  "registry/maven/org.springframework.security%2Fspring-security-oauth2-client.body": {
+    "identity": "pkg:maven/org.springframework.security/spring-security-oauth2-client",
+    "type": "maven",
+    "name": "org.springframework.security/spring-security-oauth2-client"
+  },
+  "registry/maven/org.springframework.security%2Fspring-security-oauth2-core.body": {
+    "identity": "pkg:maven/org.springframework.security/spring-security-oauth2-core",
+    "type": "maven",
+    "name": "org.springframework.security/spring-security-oauth2-core"
+  },
+  "registry/maven/org.springframework.security%2Fspring-security-web.body": {
+    "identity": "pkg:maven/org.springframework.security/spring-security-web",
+    "type": "maven",
+    "name": "org.springframework.security/spring-security-web"
+  },
+  "registry/maven/org.springframework%2Fspring-aop.body": {
+    "identity": "pkg:maven/org.springframework/spring-aop",
+    "type": "maven",
+    "name": "org.springframework/spring-aop"
+  },
+  "registry/maven/org.springframework%2Fspring-beans.body": {
+    "identity": "pkg:maven/org.springframework/spring-beans",
+    "type": "maven",
+    "name": "org.springframework/spring-beans"
+  },
+  "registry/maven/org.springframework%2Fspring-context.body": {
+    "identity": "pkg:maven/org.springframework/spring-context",
+    "type": "maven",
+    "name": "org.springframework/spring-context"
+  },
+  "registry/maven/org.springframework%2Fspring-core.body": {
+    "identity": "pkg:maven/org.springframework/spring-core",
+    "type": "maven",
+    "name": "org.springframework/spring-core"
+  },
+  "registry/maven/org.springframework%2Fspring-expression.body": {
+    "identity": "pkg:maven/org.springframework/spring-expression",
+    "type": "maven",
+    "name": "org.springframework/spring-expression"
+  },
+  "registry/maven/org.springframework%2Fspring-jdbc.body": {
+    "identity": "pkg:maven/org.springframework/spring-jdbc",
+    "type": "maven",
+    "name": "org.springframework/spring-jdbc"
+  },
+  "registry/maven/org.springframework%2Fspring-jms.body": {
+    "identity": "pkg:maven/org.springframework/spring-jms",
+    "type": "maven",
+    "name": "org.springframework/spring-jms"
+  },
+  "registry/maven/org.springframework%2Fspring-messaging.body": {
+    "identity": "pkg:maven/org.springframework/spring-messaging",
+    "type": "maven",
+    "name": "org.springframework/spring-messaging"
+  },
+  "registry/maven/org.springframework%2Fspring-orm.body": {
+    "identity": "pkg:maven/org.springframework/spring-orm",
+    "type": "maven",
+    "name": "org.springframework/spring-orm"
+  },
+  "registry/maven/org.springframework%2Fspring-oxm.body": {
+    "identity": "pkg:maven/org.springframework/spring-oxm",
+    "type": "maven",
+    "name": "org.springframework/spring-oxm"
+  },
+  "registry/maven/org.springframework%2Fspring-tx.body": {
+    "identity": "pkg:maven/org.springframework/spring-tx",
+    "type": "maven",
+    "name": "org.springframework/spring-tx"
+  },
+  "registry/maven/org.springframework%2Fspring-web.body": {
+    "identity": "pkg:maven/org.springframework/spring-web",
+    "type": "maven",
+    "name": "org.springframework/spring-web"
+  },
+  "registry/maven/org.springframework%2Fspring-webmvc.body": {
+    "identity": "pkg:maven/org.springframework/spring-webmvc",
+    "type": "maven",
+    "name": "org.springframework/spring-webmvc"
+  },
+  "registry/maven/org.springframework%2Fspring-websocket.body": {
+    "identity": "pkg:maven/org.springframework/spring-websocket",
+    "type": "maven",
+    "name": "org.springframework/spring-websocket"
+  },
+  "registry/maven/org.webjars%2Fjquery.body": {
+    "identity": "pkg:maven/org.webjars/jquery",
+    "type": "maven",
+    "name": "org.webjars/jquery"
+  },
+  "registry/maven/org.webjars%2Fjquery-ui.body": {
+    "identity": "pkg:maven/org.webjars/jquery-ui",
+    "type": "maven",
+    "name": "org.webjars/jquery-ui"
+  },
+  "registry/npm/%40adonisjs%2Fcore.body": {
+    "identity": "pkg:npm/@adonisjs/core",
+    "type": "npm",
+    "name": "@adonisjs/core"
+  },
+  "registry/npm/%40angular%2Fcore.body": {
+    "identity": "pkg:npm/@angular/core",
+    "type": "npm",
+    "name": "@angular/core"
+  },
+  "registry/npm/%40fortawesome%2Ffontawesome-svg-core.body": {
+    "identity": "pkg:npm/@fortawesome/fontawesome-svg-core",
+    "type": "npm",
+    "name": "@fortawesome/fontawesome-svg-core"
+  },
+  "registry/npm/%40ionic%2Fcore.body": {
+    "identity": "pkg:npm/@ionic/core",
+    "type": "npm",
+    "name": "@ionic/core"
+  },
+  "registry/npm/%40nestjs%2Fcore.body": {
+    "identity": "pkg:npm/@nestjs/core",
+    "type": "npm",
+    "name": "@nestjs/core"
+  },
+  "registry/npm/%40strapi%2Fstrapi.body": {
+    "identity": "pkg:npm/@strapi/strapi",
+    "type": "npm",
+    "name": "@strapi/strapi"
+  },
+  "registry/npm/angular.body": {
+    "identity": "pkg:npm/angular",
+    "type": "npm",
+    "name": "angular"
+  },
+  "registry/npm/aws-cdk.body": {
+    "identity": "pkg:npm/aws-cdk",
+    "type": "npm",
+    "name": "aws-cdk"
+  },
+  "registry/npm/bootstrap.body": {
+    "identity": "pkg:npm/bootstrap",
+    "type": "npm",
+    "name": "bootstrap"
+  },
+  "registry/npm/bun.body": {
+    "identity": "pkg:npm/bun",
+    "type": "npm",
+    "name": "bun"
+  },
+  "registry/npm/deno.body": {
+    "identity": "pkg:npm/deno",
+    "type": "npm",
+    "name": "deno"
+  },
+  "registry/npm/ember-source.body": {
+    "identity": "pkg:npm/ember-source",
+    "type": "npm",
+    "name": "ember-source"
+  },
+  "registry/npm/eslint.body": {
+    "identity": "pkg:npm/eslint",
+    "type": "npm",
+    "name": "eslint"
+  },
+  "registry/npm/express.body": {
+    "identity": "pkg:npm/express",
+    "type": "npm",
+    "name": "express"
+  },
+  "registry/npm/grunt.body": {
+    "identity": "pkg:npm/grunt",
+    "type": "npm",
+    "name": "grunt"
+  },
+  "registry/npm/jquery.body": {
+    "identity": "pkg:npm/jquery",
+    "type": "npm",
+    "name": "jquery"
+  },
+  "registry/npm/jquery-ui.body": {
+    "identity": "pkg:npm/jquery-ui",
+    "type": "npm",
+    "name": "jquery-ui"
+  },
+  "registry/npm/next.body": {
+    "identity": "pkg:npm/next",
+    "type": "npm",
+    "name": "next"
+  },
+  "registry/npm/nuxt.body": {
+    "identity": "pkg:npm/nuxt",
+    "type": "npm",
+    "name": "nuxt"
+  },
+  "registry/npm/pnpm.body": {
+    "identity": "pkg:npm/pnpm",
+    "type": "npm",
+    "name": "pnpm"
+  },
+  "registry/npm/protractor.body": {
+    "identity": "pkg:npm/protractor",
+    "type": "npm",
+    "name": "protractor"
+  },
+  "registry/npm/quasar.body": {
+    "identity": "pkg:npm/quasar",
+    "type": "npm",
+    "name": "quasar"
+  },
+  "registry/npm/react.body": {
+    "identity": "pkg:npm/react",
+    "type": "npm",
+    "name": "react"
+  },
+  "registry/npm/react-native.body": {
+    "identity": "pkg:npm/react-native",
+    "type": "npm",
+    "name": "react-native"
+  },
+  "registry/npm/renovate.body": {
+    "identity": "pkg:npm/renovate",
+    "type": "npm",
+    "name": "renovate"
+  },
+  "registry/npm/request.body": {
+    "identity": "pkg:npm/request",
+    "type": "npm",
+    "name": "request"
+  },
+  "registry/npm/svelte.body": {
+    "identity": "pkg:npm/svelte",
+    "type": "npm",
+    "name": "svelte"
+  },
+  "registry/npm/tailwindcss.body": {
+    "identity": "pkg:npm/tailwindcss",
+    "type": "npm",
+    "name": "tailwindcss"
+  },
+  "registry/npm/tarteaucitronjs.body": {
+    "identity": "pkg:npm/tarteaucitronjs",
+    "type": "npm",
+    "name": "tarteaucitronjs"
+  },
+  "registry/npm/vue.body": {
+    "identity": "pkg:npm/vue",
+    "type": "npm",
+    "name": "vue"
+  },
+  "registry/npm/vuetify.body": {
+    "identity": "pkg:npm/vuetify",
+    "type": "npm",
+    "name": "vuetify"
+  },
+  "registry/npm/yarn.body": {
+    "identity": "pkg:npm/yarn",
+    "type": "npm",
+    "name": "yarn"
+  },
+  "registry/nuget/microsoft.netcore.app.body": {
+    "identity": "pkg:nuget/microsoft.netcore.app",
+    "type": "nuget",
+    "name": "microsoft.netcore.app"
+  },
+  "registry/nuget/microsoft.netcore.app.runtime.linux-arm.body": {
+    "identity": "pkg:nuget/microsoft.netcore.app.runtime.linux-arm",
+    "type": "nuget",
+    "name": "microsoft.netcore.app.runtime.linux-arm"
+  },
+  "registry/nuget/microsoft.netcore.app.runtime.linux-arm64.body": {
+    "identity": "pkg:nuget/microsoft.netcore.app.runtime.linux-arm64",
+    "type": "nuget",
+    "name": "microsoft.netcore.app.runtime.linux-arm64"
+  },
+  "registry/nuget/microsoft.netcore.app.runtime.linux-bionic-arm64.body": {
+    "identity": "pkg:nuget/microsoft.netcore.app.runtime.linux-bionic-arm64",
+    "type": "nuget",
+    "name": "microsoft.netcore.app.runtime.linux-bionic-arm64"
+  },
+  "registry/nuget/microsoft.netcore.app.runtime.linux-bionic-x64.body": {
+    "identity": "pkg:nuget/microsoft.netcore.app.runtime.linux-bionic-x64",
+    "type": "nuget",
+    "name": "microsoft.netcore.app.runtime.linux-bionic-x64"
+  },
+  "registry/nuget/microsoft.netcore.app.runtime.linux-musl-arm.body": {
+    "identity": "pkg:nuget/microsoft.netcore.app.runtime.linux-musl-arm",
+    "type": "nuget",
+    "name": "microsoft.netcore.app.runtime.linux-musl-arm"
+  },
+  "registry/nuget/microsoft.netcore.app.runtime.linux-musl-arm64.body": {
+    "identity": "pkg:nuget/microsoft.netcore.app.runtime.linux-musl-arm64",
+    "type": "nuget",
+    "name": "microsoft.netcore.app.runtime.linux-musl-arm64"
+  },
+  "registry/nuget/microsoft.netcore.app.runtime.linux-musl-x64.body": {
+    "identity": "pkg:nuget/microsoft.netcore.app.runtime.linux-musl-x64",
+    "type": "nuget",
+    "name": "microsoft.netcore.app.runtime.linux-musl-x64"
+  },
+  "registry/nuget/microsoft.netcore.app.runtime.linux-x64.body": {
+    "identity": "pkg:nuget/microsoft.netcore.app.runtime.linux-x64",
+    "type": "nuget",
+    "name": "microsoft.netcore.app.runtime.linux-x64"
+  },
+  "registry/nuget/microsoft.netcore.app.runtime.osx-arm64.body": {
+    "identity": "pkg:nuget/microsoft.netcore.app.runtime.osx-arm64",
+    "type": "nuget",
+    "name": "microsoft.netcore.app.runtime.osx-arm64"
+  },
+  "registry/nuget/microsoft.netcore.app.runtime.osx-x64.body": {
+    "identity": "pkg:nuget/microsoft.netcore.app.runtime.osx-x64",
+    "type": "nuget",
+    "name": "microsoft.netcore.app.runtime.osx-x64"
+  },
+  "registry/nuget/microsoft.netcore.app.runtime.win-arm.body": {
+    "identity": "pkg:nuget/microsoft.netcore.app.runtime.win-arm",
+    "type": "nuget",
+    "name": "microsoft.netcore.app.runtime.win-arm"
+  },
+  "registry/nuget/microsoft.netcore.app.runtime.win-arm64.body": {
+    "identity": "pkg:nuget/microsoft.netcore.app.runtime.win-arm64",
+    "type": "nuget",
+    "name": "microsoft.netcore.app.runtime.win-arm64"
+  },
+  "registry/nuget/microsoft.netcore.app.runtime.win-x64.body": {
+    "identity": "pkg:nuget/microsoft.netcore.app.runtime.win-x64",
+    "type": "nuget",
+    "name": "microsoft.netcore.app.runtime.win-x64"
+  },
+  "registry/nuget/microsoft.netcore.app.runtime.win-x86.body": {
+    "identity": "pkg:nuget/microsoft.netcore.app.runtime.win-x86",
+    "type": "nuget",
+    "name": "microsoft.netcore.app.runtime.win-x86"
+  },
+  "registry/nuget/bootstrap.body": {
+    "identity": "pkg:nuget/bootstrap",
+    "type": "nuget",
+    "name": "bootstrap"
+  },
+  "registry/nuget/jquery.body": {
+    "identity": "pkg:nuget/jquery",
+    "type": "nuget",
+    "name": "jquery"
+  },
+  "registry/nuget/jquery.ui.combined.body": {
+    "identity": "pkg:nuget/jquery.ui.combined",
+    "type": "nuget",
+    "name": "jquery.ui.combined"
+  },
+  "registry/pypi/ansible.body": {
+    "identity": "pkg:pypi/ansible",
+    "type": "pypi",
+    "name": "ansible"
+  },
+  "registry/pypi/apache-airflow.body": {
+    "identity": "pkg:pypi/apache-airflow",
+    "type": "pypi",
+    "name": "apache-airflow"
+  },
+  "registry/pypi/django.body": {
+    "identity": "pkg:pypi/django",
+    "type": "pypi",
+    "name": "django"
+  },
+  "registry/pypi/numpy.body": {
+    "identity": "pkg:pypi/numpy",
+    "type": "pypi",
+    "name": "numpy"
+  },
+  "registry/pypi/thumbor.body": {
+    "identity": "pkg:pypi/thumbor",
+    "type": "pypi",
+    "name": "thumbor"
+  },
+  "registry/pypi/wagtail.body": {
+    "identity": "pkg:pypi/wagtail",
+    "type": "pypi",
+    "name": "wagtail"
+  }
+}

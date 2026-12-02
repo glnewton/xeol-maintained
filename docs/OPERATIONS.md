@@ -217,7 +217,7 @@ Stock Xeol returns exit code 100 from `db check` when it finds a newer build. It
 
 ## GitHub Actions and hosting
 
-`.github/workflows/checks.yml` runs source-only checks on pushes and pull requests. `.github/workflows/refresh.yml` is manual-only: select **Actions → Refresh maintained Xeol resources → Run workflow** in the repository. Source hosting does not enable recurring data collection. See [repository access and hosting](SHARING.md#private-github-hosting) for collaboration requirements.
+`.github/workflows/checks.yml` runs source-only checks on pushes and pull requests. To start a data refresh, select **Actions → Refresh maintained Xeol resources → Run workflow** in the repository. See [repository access and hosting](SHARING.md#github-hosting) for collaboration requirements.
 
 The refresh job installs Python 3.12 and Go 1.27.4, builds the scanner, runs Python tests, and performs a network refresh with a 60-minute job timeout. It uploads selected outputs as a 90-day Actions artifact; it does not publish GitHub Releases, a database listing, or a signed update endpoint.
 

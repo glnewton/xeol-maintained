@@ -9,6 +9,7 @@ import subprocess
 import tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
+SOURCE_PATHS = ("--", ".", ":(exclude)database")
 
 
 def git(*args):
@@ -39,6 +40,7 @@ def package(out):
                     "--format=tar",
                     "--prefix=xeol-maintained/",
                     commit,
+                    *SOURCE_PATHS,
                 ],
                 stdout=subprocess.PIPE,
             )
@@ -56,6 +58,7 @@ def package(out):
             "--prefix=xeol-maintained/",
             "--output=" + str(zip_path),
             commit,
+            *SOURCE_PATHS,
         )
         bundle = temp / "xeol-maintained.bundle"
         git("bundle", "create", str(bundle), "HEAD", "refs/heads/" + branch)
@@ -78,6 +81,7 @@ def package(out):
             "license, scanner patch, tests and examples. Datasets, source downloads,\n"
             "the compiled scanner, toolchains, caches and local Git configuration\n"
             "are excluded. This is a code handoff, not a full data release.\n\n"
+            "The Git bundle preserves tracked database files and reachable history.\n\n"
             "Extract either source archive and enter xeol-maintained/, or clone:\n"
             "  git clone /path/to/xeol-maintained.bundle xeol-maintained\n"
             "  cd xeol-maintained\n"

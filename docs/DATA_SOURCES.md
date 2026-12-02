@@ -4,7 +4,9 @@ The historical snapshot database is one input to the build. Maintained Xeol also
 
 ## Complete source inventory
 
-The [November 17 source inventory](sources/2026-11-17/README.md) lists every resource associated with the latest recorded database release:
+The [December 2 build record](sources/2026-12-02/README.md) inventories the inputs to the committed scanner database. Its [source manifest](sources/2026-12-02/sources-manifest.json) records all 679 requests, including 658 retained responses and 21 failures. The repository also contains the exact endoflife.date API response used for that build.
+
+The [November 17 source inventory](sources/2026-11-17/README.md) records the earlier release:
 
 - [sources.csv](sources/2026-11-17/sources.csv): **677 rows: the pinned foundation archive and 676 additional source requests**. Each row records the requested URL, resolved URL when available, retrieval result, timestamp, SHA-256, size and retained archive path.
 - [sources-manifest.json](sources/2026-11-17/sources-manifest.json): the original request records, including retries, failures and publisher alternatives.
@@ -20,13 +22,13 @@ Each new full build writes its own complete `sources-manifest.json` and `osv-man
 
 | Location | Contents |
 | --- | --- |
-| Git repository | Collector code, reviewed identity rules, source documentation and the committed dated metadata inventory |
+| Git repository | Scanner database and archive, December 2 lifecycle API response, source manifests, collector code and reviewed identity rules |
 | `data/base/` | The original foundation archive, extracted database and scanner metadata |
 | `data/sources/<snapshot>/` | Original downloaded response files, `manifest.json`, `osv-manifest.json` and `registry-identities.json` |
 | `releases/<release>/release-evidence.tar.gz` | The foundation archive, complete raw source snapshot, exact builder source, runtime context and optional scanner/audit artifacts |
 | Release directory | Full and compact databases, output hashes, validation, coverage, exceptions and rebuild instructions |
 
-**Raw source responses and database artifacts are not included in a Git clone.** They are retained locally and in the separately supplied rebuild-evidence archive. A permanent data/evidence download endpoint is not configured. To reproduce an existing release exactly, obtain its evidence archive and trusted checksum from the release maintainer; fetching today's responses from the same URLs can produce different inputs.
+The complete raw response set is retained in `release-evidence.tar.gz`. To reproduce a release byte for byte, obtain its evidence archive and trusted checksum from the release maintainer. A fresh build collects current responses from the original publishers.
 
 For the November 17 release, all 666 snapshot files and the pinned foundation archive were verified in `release-evidence.tar.gz`, including their recorded hashes. The [verification receipt](sources/2026-11-17/retention-verification.json) records the archive hash and scope. Use [Build the database](BUILD_DATABASE.md) for a new collection and [restoration](OPERATIONS.md#preserve-a-complete-rebuild-handoff) for retained inputs.
 

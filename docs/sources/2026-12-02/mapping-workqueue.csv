@@ -1,0 +1,112 @@
+slug,category,next_evidence,policy_reference,catalogue_reference
+alibaba-ack,service,"provider resource ID, deployed engine/version and service policy",https://www.alibabacloud.com/help/en/ack/ack-managed-and-ack-dedicated/user-guide/support-for-kubernetes-versions,https://endoflife.date/alibaba-ack
+amazon-aurora-mysql,service,"provider resource ID, deployed engine/version and service policy",https://docs.aws.amazon.com/AmazonRDS/latest/AuroraMySQLReleaseNotes/AuroraMySQL.release-calendars.html,https://endoflife.date/amazon-aurora-mysql
+amazon-aurora-postgresql,service,"provider resource ID, deployed engine/version and service policy",https://docs.aws.amazon.com/AmazonRDS/latest/AuroraPostgreSQLReleaseNotes/aurorapostgresql-release-calendar.html,https://endoflife.date/amazon-aurora-postgresql
+amazon-documentdb,service,"provider resource ID, deployed engine/version and service policy",,https://endoflife.date/amazon-documentdb
+amazon-eks,service,"provider resource ID, deployed engine/version and service policy",https://docs.aws.amazon.com/eks/latest/userguide/kubernetes-versions.html,https://endoflife.date/amazon-eks
+amazon-elasticache-redis,service,"provider resource ID, deployed engine/version and service policy",https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/engine-versions.html,https://endoflife.date/amazon-elasticache-redis
+amazon-elasticsearch,service,"provider resource ID, deployed engine/version and service policy",https://docs.aws.amazon.com/opensearch-service/latest/developerguide/what-is.html#choosing-version,https://endoflife.date/amazon-elasticsearch
+amazon-glue,service,"provider resource ID, deployed engine/version and service policy",https://docs.aws.amazon.com/glue/latest/dg/glue-version-support-policy.html,https://endoflife.date/amazon-glue
+amazon-mq-activemq,service,"provider resource ID, deployed engine/version and service policy",https://docs.aws.amazon.com/amazon-mq/latest/developer-guide/activemq-version-management.html,https://endoflife.date/amazon-mq-activemq
+amazon-mq-rabbitmq,service,"provider resource ID, deployed engine/version and service policy",https://docs.aws.amazon.com/amazon-mq/latest/developer-guide/rabbitmq-version-support.html,https://endoflife.date/amazon-mq-rabbitmq
+amazon-msk,service,"provider resource ID, deployed engine/version and service policy",https://docs.aws.amazon.com/msk/latest/developerguide/version-support.html,https://endoflife.date/amazon-msk
+amazon-neptune,service,"provider resource ID, deployed engine/version and service policy",https://docs.aws.amazon.com/neptune/latest/userguide/engine-releases.html,https://endoflife.date/amazon-neptune
+amazon-opensearch,service,"provider resource ID, deployed engine/version and service policy",https://docs.aws.amazon.com/opensearch-service/latest/developerguide/what-is.html#choosing-version,https://endoflife.date/amazon-opensearch
+amazon-rds-mariadb,service,"provider resource ID, deployed engine/version and service policy",https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/MariaDB.Concepts.VersionMgmt.html,https://endoflife.date/amazon-rds-mariadb
+amazon-rds-mysql,service,"provider resource ID, deployed engine/version and service policy",https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/MySQL.Concepts.VersionMgmt.html,https://endoflife.date/amazon-rds-mysql
+amazon-rds-postgresql,service,"provider resource ID, deployed engine/version and service policy",https://docs.aws.amazon.com/AmazonRDS/latest/PostgreSQLReleaseNotes/postgresql-release-calendar.html,https://endoflife.date/amazon-rds-postgresql
+apache-subversion,server-app,publisher artifact coordinates and release-version relationship,https://subversion.apache.org/roadmap.html,https://endoflife.date/apache-subversion
+apple-watch,device,"exact device model, firmware and publisher support policy",https://support.apple.com/watch,https://endoflife.date/apple-watch
+aws-lambda,service,"provider resource ID, deployed engine/version and service policy",https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html,https://endoflife.date/aws-lambda
+azure-database-for-mysql,service,"provider resource ID, deployed engine/version and service policy",https://learn.microsoft.com/azure/mysql/concepts-version-policy,https://endoflife.date/azure-database-for-mysql
+azure-database-for-postgresql,service,"provider resource ID, deployed engine/version and service policy",https://learn.microsoft.com/en-us/azure/postgresql/configure-maintain/concepts-version-policy,https://endoflife.date/azure-database-for-postgresql
+azure-kubernetes-service,service,"provider resource ID, deployed engine/version and service policy",https://learn.microsoft.com/azure/aks/supported-kubernetes-versions,https://endoflife.date/azure-kubernetes-service
+big-ip,os,"distribution, edition/build, architecture and binary/source relationship",https://my.f5.com/manage/s/article/K5903,https://endoflife.date/big-ip
+cisco-ios-xe,os,"distribution, edition/build, architecture and binary/source relationship",https://www.cisco.com/c/en/us/products/collateral/ios-nx-os-software/ios-xe-16/bulletin-c25-2378701.html,https://endoflife.date/cisco-ios-xe
+citrix-vad,app,publisher artifact coordinates and release-version relationship,https://www.citrix.com/support/product-lifecycle/product-matrix.html,https://endoflife.date/citrix-vad
+claude,service,"provider resource ID, deployed engine/version and service policy",https://platform.claude.com/docs/en/about-claude/model-deprecations,https://endoflife.date/claude
+cockroachdb,database,publisher artifact coordinates and release-version relationship,https://docs.cockroachlabs.com/docs/releases/release-support-policy,https://endoflife.date/cockroachdb
+cortex-xdr,app,publisher artifact coordinates and release-version relationship,https://www.paloaltonetworks.com/services/support/end-of-life-announcements/end-of-life-summary,https://endoflife.date/cortex-xdr
+dce,server-app,publisher artifact coordinates and release-version relationship,https://docs.daocloud.io/en/dce/support.html,https://endoflife.date/dce
+devuan,os,"distribution, edition/build, architecture and binary/source relationship",https://www.devuan.org/os/releases,https://endoflife.date/devuan
+dotnetfx,framework,publisher artifact coordinates and release-version relationship,https://dotnet.microsoft.com/download/dotnet-framework,https://endoflife.date/dotnetfx
+fairphone,device,"exact device model, firmware and publisher support policy",https://forum.fairphone.com/t/fairphone-product-release-cycle/52652,https://endoflife.date/fairphone
+filemaker,app,publisher artifact coordinates and release-version relationship,https://support.claris.com/s/article/Claris-support-policy,https://endoflife.date/filemaker
+freedesktop-sdk,framework,publisher artifact coordinates and release-version relationship,https://freedesktop-sdk.gitlab.io/documentation/wiki/Releases.html,https://endoflife.date/freedesktop-sdk
+ghc,lang,publisher artifact coordinates and release-version relationship,https://gitlab.haskell.org/ghc/ghc/-/wikis/GHC-status,https://endoflife.date/ghc
+github-actions-runner-images,service,"provider resource ID, deployed engine/version and service policy",,https://endoflife.date/github-actions-runner-images
+google-kubernetes-engine,service,"provider resource ID, deployed engine/version and service policy",https://docs.cloud.google.com/kubernetes-engine/docs/release-schedule,https://endoflife.date/google-kubernetes-engine
+google-nexus,device,"exact device model, firmware and publisher support policy",https://support.google.com/nexus/answer/11227897,https://endoflife.date/google-nexus
+heroku-postgres,service,"provider resource ID, deployed engine/version and service policy",https://devcenter.heroku.com/articles/heroku-postgres-version-support,https://endoflife.date/heroku-postgres
+horizon,app,publisher artifact coordinates and release-version relationship,https://docs.omnissa.com/bundle/Product-Lifecycle-Matrix/page/lifecyclematrix.html,https://endoflife.date/horizon
+ibm-i,os,"distribution, edition/build, architecture and binary/source relationship",https://www.ibm.com/support/pages/release-life-cycle,https://endoflife.date/ibm-i
+ibm-semeru-runtime,lang,publisher artifact coordinates and release-version relationship,https://www.ibm.com/support/pages/node/6451203,https://endoflife.date/ibm-semeru-runtime
+idl,lang,publisher artifact coordinates and release-version relationship,https://www.nv5geospatialsoftware.com/Support/Self-Help-Tools/Help-Articles/Help-Articles-Detail/nv5-geospatial-technical-support-supported-versions-1,https://endoflife.date/idl
+intel-processors,device,"exact device model, firmware and publisher support policy",https://www.intel.com/content/www/us/en/support/articles/000022396/processors.html,https://endoflife.date/intel-processors
+internet-explorer,app,publisher artifact coordinates and release-version relationship,https://learn.microsoft.com/lifecycle/faq/internet-explorer-microsoft-edge#what-is-the-lifecycle-policy-for-internet-explorer-,https://endoflife.date/internet-explorer
+ipad,device,"exact device model, firmware and publisher support policy",,https://endoflife.date/ipad
+iphone,device,"exact device model, firmware and publisher support policy",,https://endoflife.date/iphone
+jfrog-xray,server-app,publisher artifact coordinates and release-version relationship,https://docs.jfrog.com/releases/docs/security-end-of-life,https://endoflife.date/jfrog-xray
+kindle,device,"exact device model, firmware and publisher support policy",https://www.amazon.com/gp/help/customer/display.html?nodeId=GF3LDHSB5YM9BYF7,https://endoflife.date/kindle
+mandrel,lang,publisher artifact coordinates and release-version relationship,,https://endoflife.date/mandrel
+microsoft-build-of-openjdk,lang,publisher artifact coordinates and release-version relationship,https://learn.microsoft.com/java/openjdk/support,https://endoflife.date/microsoft-build-of-openjdk
+motorola-mobility,device,"exact device model, firmware and publisher support policy",https://en-us.support.motorola.com/app/software-security-update,https://endoflife.date/motorola-mobility
+mulesoft-runtime,server-app,publisher artifact coordinates and release-version relationship,https://docs.mulesoft.com/release-notes/mule-runtime/lts-edge-release-cadence,https://endoflife.date/mulesoft-runtime
+mxlinux,os,"distribution, edition/build, architecture and binary/source relationship",https://mxlinux.org/release-cycle/,https://endoflife.date/mxlinux
+netapp-ontap,os,"distribution, edition/build, architecture and binary/source relationship",https://mysupport.netapp.com/site/info/version-support,https://endoflife.date/netapp-ontap
+netbackup-appliance-os,os,"distribution, edition/build, architecture and binary/source relationship",https://sort.veritas.com/eosl,https://endoflife.date/netbackup-appliance-os
+nokia,device,"exact device model, firmware and publisher support policy",https://www.nokia.com/phones/en_int/security-updates,https://endoflife.date/nokia
+nura,os,"distribution, edition/build, architecture and binary/source relationship",https://docs.nura.eco/pmaports/main/releases.html,https://endoflife.date/nura
+nutanix-aos,os,"distribution, edition/build, architecture and binary/source relationship",https://www.nutanix.com/support-services/support-policies-and-faqs,https://endoflife.date/nutanix-aos
+nutanix-files,server-app,publisher artifact coordinates and release-version relationship,https://www.nutanix.com/support-services/support-policies-and-faqs,https://endoflife.date/nutanix-files
+nutanix-prism,server-app,publisher artifact coordinates and release-version relationship,https://www.nutanix.com/support-services/support-policies-and-faqs,https://endoflife.date/nutanix-prism
+nvidia-gpu,device,"exact device model, firmware and publisher support policy",https://www.nvidia.com/en-us/geforce/graphics-cards/,https://endoflife.date/nvidia-gpu
+oneplus,device,"exact device model, firmware and publisher support policy",https://community.oneplus.com/thread/1462181,https://endoflife.date/oneplus
+openai-api-models,service,"provider resource ID, deployed engine/version and service policy",https://developers.openai.com/api/docs/deprecations,https://endoflife.date/openai-api-models
+oracle-apex,framework,publisher artifact coordinates and release-version relationship,https://www.oracle.com/database/technologies/appdev/apex/collateral/#assistance,https://endoflife.date/oracle-apex
+oracle-database,database,publisher artifact coordinates and release-version relationship,https://support.oracle.com/knowledgefs?docId=742060,https://endoflife.date/oracle-database
+oracle-graalvm,lang,publisher artifact coordinates and release-version relationship,https://docs.oracle.com/en/graalvm/support-roadmap.html,https://endoflife.date/oracle-graalvm
+panos,os,"distribution, edition/build, architecture and binary/source relationship",https://www.paloaltonetworks.com/services/support/end-of-life-announcements/end-of-life-summary,https://endoflife.date/panos
+pci-dss,standard,implementation product and version; a standard is not a software artifact,https://blog.pcisecuritystandards.org/updated-pci-dss-v4.0-timeline,https://endoflife.date/pci-dss
+pixel,device,"exact device model, firmware and publisher support policy",https://support.google.com/nexus/answer/4457705,https://endoflife.date/pixel
+pixel-watch,device,"exact device model, firmware and publisher support policy",https://support.google.com/product-documentation/answer/12799779,https://endoflife.date/pixel-watch
+pop-os,os,"distribution, edition/build, architecture and binary/source relationship",https://pop-os.github.io/docs/introduction/pop-development-roadmap.html#does-pop_os-offer-an-lts-version,https://endoflife.date/pop-os
+postmarketos,os,"distribution, edition/build, architecture and binary/source relationship",https://docs.postmarketos.org/pmaports/main/releases.html,https://endoflife.date/postmarketos
+raspberry-pi,device,"exact device model, firmware and publisher support policy",,https://endoflife.date/raspberry-pi
+redhat-build-of-openjdk,lang,publisher artifact coordinates and release-version relationship,https://access.redhat.com/articles/1299013,https://endoflife.date/redhat-build-of-openjdk
+redhat-jboss-eap,server-app,publisher artifact coordinates and release-version relationship,https://access.redhat.com/support/policy/updates/jboss_notes,https://endoflife.date/redhat-jboss-eap
+redhat-satellite,server-app,publisher artifact coordinates and release-version relationship,https://access.redhat.com/support/policy/updates/satellite,https://endoflife.date/redhat-satellite
+ros-2,framework,publisher artifact coordinates and release-version relationship,https://docs.ros.org/en/rolling/Releases.html,https://endoflife.date/ros-2
+rtpengine,server-app,publisher artifact coordinates and release-version relationship,,https://endoflife.date/rtpengine
+samsung-galaxy-tab,device,"exact device model, firmware and publisher support policy",https://security.samsungmobile.com/workScope.smsb,https://endoflife.date/samsung-galaxy-tab
+samsung-galaxy-watch,device,"exact device model, firmware and publisher support policy",https://security.samsungmobile.com/workScope.smsb,https://endoflife.date/samsung-galaxy-watch
+samsung-mobile,device,"exact device model, firmware and publisher support policy",https://security.samsungmobile.com/workScope.smsb,https://endoflife.date/samsung-mobile
+sapmachine,lang,publisher artifact coordinates and release-version relationship,https://sapmachine.io/docs/maintenance-and-support,https://endoflife.date/sapmachine
+sharepoint,server-app,publisher artifact coordinates and release-version relationship,https://learn.microsoft.com/lifecycle/products/?terms=SharePoint%20Server,https://endoflife.date/sharepoint
+sns-firmware,os,"distribution, edition/build, architecture and binary/source relationship",https://documentation.stormshield.eu/PLC/SNS/en/Content/SNS_Product_Life_Cycle/Matrices_firmwares.htm,https://endoflife.date/sns-firmware
+sns-hardware,device,"exact device model, firmware and publisher support policy",,https://endoflife.date/sns-hardware
+sns-smc,os,"distribution, edition/build, architecture and binary/source relationship",,https://endoflife.date/sns-smc
+sonarqube-server,server-app,publisher artifact coordinates and release-version relationship,https://docs.sonarsource.com/sonarqube-server/server-update-and-maintenance/update/release-cycle-model,https://endoflife.date/sonarqube-server
+sony-xperia,device,"exact device model, firmware and publisher support policy",,https://endoflife.date/sony-xperia
+surface,device,"exact device model, firmware and publisher support policy",https://learn.microsoft.com/surface/surface-driver-firmware-lifecycle-support,https://endoflife.date/surface
+suse-manager,server-app,publisher artifact coordinates and release-version relationship,https://www.suse.com/support/policy-products/#manager,https://endoflife.date/suse-manager
+tls,standard,implementation product and version; a standard is not a software artifact,,https://endoflife.date/tls
+truenas,os,"distribution, edition/build, architecture and binary/source relationship",https://www.truenas.com/docs/softwarestatus/,https://endoflife.date/truenas
+varnish,server-app,publisher artifact coordinates and release-version relationship,https://www.varnish.org/releases/,https://endoflife.date/varnish
+veeam-backup-and-replication,app,publisher artifact coordinates and release-version relationship,https://www.veeam.com/product-lifecycle.html,https://endoflife.date/veeam-backup-and-replication
+veeam-backup-for-microsoft-365,app,publisher artifact coordinates and release-version relationship,https://www.veeam.com/product-lifecycle.html,https://endoflife.date/veeam-backup-for-microsoft-365
+veeam-one,app,publisher artifact coordinates and release-version relationship,https://www.veeam.com/product-lifecycle.html,https://endoflife.date/veeam-one
+vinyl-cache,server-app,publisher artifact coordinates and release-version relationship,https://vinyl-cache.org/releases/index.html,https://endoflife.date/vinyl-cache
+visual-cobol,lang,publisher artifact coordinates and release-version relationship,https://www.microfocus.com/lifecycle/,https://endoflife.date/visual-cobol
+visual-studio,app,publisher artifact coordinates and release-version relationship,https://learn.microsoft.com/visualstudio/productinfo/vs-servicing,https://endoflife.date/visual-studio
+vmware-cloud-foundation,server-app,publisher artifact coordinates and release-version relationship,https://support.broadcom.com/group/ecx/productlifecycle,https://endoflife.date/vmware-cloud-foundation
+vmware-harbor-registry,server-app,publisher artifact coordinates and release-version relationship,,https://endoflife.date/vmware-harbor-registry
+vmware-srm,server-app,publisher artifact coordinates and release-version relationship,https://support.broadcom.com/group/ecx/productlifecycle,https://endoflife.date/vmware-srm
+windows-embedded,os,"distribution, edition/build, architecture and binary/source relationship",https://learn.microsoft.com/lifecycle/products/?terms=Windows%20Embedded,https://endoflife.date/windows-embedded
+windows-powershell,lang,publisher artifact coordinates and release-version relationship,https://learn.microsoft.com/powershell/scripting/install/powershell-support-lifecycle?view=powershell-5.1#windows-powershell-release-history,https://endoflife.date/windows-powershell
+windows-server,os,"distribution, edition/build, architecture and binary/source relationship",https://learn.microsoft.com/lifecycle/products/?terms=Windows%20Server,https://endoflife.date/windows-server
+windows-server-core,os,"distribution, edition/build, architecture and binary/source relationship",https://learn.microsoft.com/virtualization/windowscontainers/deploy-containers/base-image-lifecycle,https://endoflife.date/windows-server-core
+xcp-ng,os,"distribution, edition/build, architecture and binary/source relationship",https://xcp-ng.org/docs/releases.html,https://endoflife.date/xcp-ng
+youtrack,server-app,publisher artifact coordinates and release-version relationship,,https://endoflife.date/youtrack
+zentyal,os,"distribution, edition/build, architecture and binary/source relationship",https://zentyal.com/release-policy/,https://endoflife.date/zentyal
+zerto,app,publisher artifact coordinates and release-version relationship,https://help.zerto.com/bundle/Lifecycle.Matrix.HTML/page/product_version_lifecycle_matrix_for_zerto.html,https://endoflife.date/zerto

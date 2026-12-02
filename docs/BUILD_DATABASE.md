@@ -36,7 +36,7 @@ git clone https://github.com/glnewton/xeol-maintained.git
 cd xeol-maintained
 ```
 
-The repository is currently private. Authenticate with GitHub and obtain repository access before cloning. The [distribution guide](SHARING.md) also describes source archives and Git bundles.
+If you only need to run the scanner, use the [prebuilt database](sources/2026-12-02/README.md#use-the-committed-output). The [distribution guide](SHARING.md) also describes source archives and Git bundles.
 
 If the tested Go compiler is installed outside `PATH`, set `GO_BIN` to its executable, for example `export GO_BIN=/absolute/path/to/go/bin/go`. The scanner script uses that executable; it does not install Go.
 
@@ -180,7 +180,7 @@ Keep these files together as one release set:
 | `release-evidence.tar.gz`, `evidence-manifest.json`, `RESTORE.txt` | Retained inputs, integrity information and rebuild instructions |
 | Complete `data/sources/<snapshot>/` content, also inside the evidence archive | All successful raw responses and the collection, OSV and registry-identity metadata |
 
-`data/`, `releases/`, compiled binaries and source downloads are ignored by Git. Pushing the source repository does not distribute these artifacts. See [release distribution](SHARING.md#data-handoff) for handoff contents and [operations](OPERATIONS.md#preserve-a-complete-rebuild-handoff) for restoration.
+Git tracks the reviewed scanner output under `database/`. Working `data/`, `releases/`, compiled binaries and other source downloads are ignored. See [release distribution](SHARING.md#data-handoff) for handoff contents and [operations](OPERATIONS.md#preserve-a-complete-rebuild-handoff) for restoration.
 
 Retain all three snapshot metadata files: `manifest.json`, `osv-manifest.json` and `registry-identities.json`. The source/evidence bundle must contain every file used by the build; a list of URLs or an exported database alone cannot reproduce the recorded release.
 

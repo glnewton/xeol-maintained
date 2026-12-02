@@ -122,7 +122,7 @@ The generated report now reads current validation, coverage, downloads and relea
 
 Historical replay remains time-sensitive: the archived full refresh also rechecks current-source age. For an expired snapshot, the archived standalone build/package commands can reconstruct data bytes, with hashes compared independently; this does not make the old evidence current.
 
-The source and development history are hosted privately at [glnewton/xeol-maintained](https://github.com/glnewton/xeol-maintained), with `main` as the default branch. The first push succeeded on November 18. Full data refreshes remain manual-only; bulk data/evidence releases have not been uploaded as part of source hosting.
+The repository hosts the source, development history and reviewed scanner export. Full data refreshes run manually. The full evidence archive remains separately retained. See the [December 2 build record](sources/2026-12-02/README.md).
 
 **Closure:** establish durable data/evidence storage, a retention policy and verified authenticated refresh/promotion/download operations. The manual GitHub workflow and 90-day CI artifacts are not an active durable data service. Source hosting completes one part of this issue; it does not close the remaining operational work.
 

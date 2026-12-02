@@ -71,4 +71,4 @@ The maintained engines share exact-label/numeric-prefix selection with a common 
 
 ## Repository and generated files
 
-Tracked files are code, patches, documentation, templates, small examples, and dated summary evidence. Generated `data/`, `releases/`, `scanner/`, `toolchain/`, `bin/`, caches, and archives are ignored. Source archives contain only committed files. The raw evidence and base archive must be preserved separately for a complete data rebuild; see [sharing](SHARING.md).
+The repository tracks source, documentation, dated build evidence and the scanner output under `database/`. Git ignores the working `data/`, `releases/`, `scanner/`, `toolchain/`, `bin/` and cache directories. Code packages exclude `database/`. Exact reproduction also needs the raw evidence and base archive. See [distribution](SHARING.md).

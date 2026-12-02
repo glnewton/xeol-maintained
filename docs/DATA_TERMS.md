@@ -2,7 +2,7 @@
 
 This inventory records identified evidence and unresolved redistribution questions. It does not grant one license to every collected document. Preserve source attribution with data artifacts.
 
-The [source catalog](DATA_SOURCES.md) describes each source family's use. The [complete November 17 request inventory](sources/2026-11-17/README.md) records exact source URLs, retrieval results, hashes and retained paths for that release.
+The [source catalog](DATA_SOURCES.md) describes each source family's use. The [December 2 build record](sources/2026-12-02/README.md) identifies the public scanner export and the committed MIT-licensed lifecycle input. Its manifest records exact source URLs, retrieval results, hashes and retained paths.
 
 | Family | Evidence | Treatment |
 | --- | --- | --- |

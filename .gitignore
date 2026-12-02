@@ -6,6 +6,7 @@ bin/
 __pycache__/
 *.log
 *.tar.gz
+!/database/xeol-db.tar.gz
 latest.json
 .format-tools/
 artifacts/

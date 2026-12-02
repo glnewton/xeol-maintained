@@ -53,7 +53,10 @@ def retain(root, sources, release, scanner=None):
             raise ValueError(
                 "Commit code changes before creating a release evidence bundle"
             )
-        files = [root / name for name in git(root, "ls-files").splitlines()]
+        files = [
+            root / name
+            for name in git(root, "ls-files", "--", ".", ":(exclude)database").splitlines()
+        ]
     else:
         files = [
             p
