@@ -160,6 +160,28 @@ def validate(release, base, sources, scanner=None, require_scanner=False):
             checks["published_current_cycles_match_evidence"] = False
     db.close()
     checks.update(export_checks(release, base))
+    if (sources / "mapping-evidence").is_dir():
+        from mapping_evidence import TABLES, transform
+
+        facts = release / "mapping-evidence.json"
+        checks["mapping_inputs_replay"] = json.loads(facts.read_bytes()) == transform(
+            sources / "mapping-evidence"
+        )
+        summary = json.loads((release / "summary.json").read_bytes())
+        sidecar = release / "mapping-evidence.db"
+        checks["mapping_output_hashes"] = (
+            sha(sidecar) == summary["mapping_evidence_sha256"]
+            and sha(facts) == summary["mapping_input_sha256"]
+        )
+        with contextlib.closing(sqlite3.connect(release / "knowledge.db")) as evidence:
+            evidence.execute("ATTACH DATABASE ? AS standalone", (str(sidecar),))
+            checks["mapping_tables_match"] = all(
+                not evidence.execute(
+                    f"SELECT * FROM {a}.{table} EXCEPT SELECT * FROM {b}.{table} LIMIT 1"
+                ).fetchone()
+                for table in TABLES
+                for a, b in [("main", "standalone"), ("standalone", "main")]
+            )
     q = Database(
         release / "knowledge.db" if (release / "knowledge.db").exists() else dbpath
     )

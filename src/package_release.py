@@ -81,6 +81,13 @@ def package(release):
                 from package_evidence import import_database
 
                 import_database(db, evidence)
+            mapping_db = release / "mapping-evidence.db"
+            if mapping_db.exists():
+                import mapping_evidence
+
+                mapping_evidence.import_database(db, mapping_db)
+                summary["mapping_evidence_sha256"] = sha(mapping_db)
+                summary["mapping_input_sha256"] = sha(release / "mapping-evidence.json")
         export.replace(scan)
     meta["checksum"] = "sha256:" + sha(scan)
     (release / "1/metadata.json").write_text(json.dumps(meta, indent=2))

@@ -4,6 +4,9 @@ import argparse, datetime, hashlib, json, pathlib, re, tarfile, urllib.parse, ur
 from core import sha
 from collect import Collector, collect
 from build import build
+import csv
+import os
+import mapping_evidence
 import registry
 import package_evidence
 
@@ -200,6 +203,7 @@ def run(root, source=None, release=None, require_scanner=True):
             "Build bin/xeol first, or explicitly select --data-only validation"
         )
     base = baseline(root)
+    live_collection = source is None
     if source:
         source = pathlib.Path(source)
     else:
@@ -224,9 +228,41 @@ def run(root, source=None, release=None, require_scanner=True):
         products = json.loads((source / "products-full.json").read_bytes())["result"]
         package_evidence.collect(c, products)
     summary = build(base, source, release)
+    mapping_snapshot = source / "mapping-evidence"
+    if live_collection:
+        with (release / "mapping-workqueue.csv").open() as queue:
+            slugs = {row["slug"] for row in csv.DictReader(queue)}
+        mapping_evidence.collect(
+            mapping_snapshot,
+            products,
+            slugs,
+            os.getenv("XEOL_AWS_REGION"),
+            os.getenv("XEOL_CISCO_EOX_TOKEN"),
+        )
+    if mapping_snapshot.is_dir():
+        mapping_evidence.materialize(mapping_snapshot, release)
     from package_release import package
 
     summary = package(release)
+    if mapping_snapshot.is_dir():
+        import sqlite3
+        from contextlib import closing
+
+        with closing(sqlite3.connect(release / "knowledge.db")) as conn:
+            matches = mapping_evidence.debian_matches(conn)
+            with (release / "mapping-debian-matches.csv").open("w") as output:
+                writer = csv.writer(output)
+                writer.writerow(
+                    (
+                        "policy",
+                        "repology_source",
+                        "suite",
+                        "source_package",
+                        "source_version",
+                        "debian_index",
+                    )
+                )
+                writer.writerows(matches)
     from verify import validate
 
     validation = validate(

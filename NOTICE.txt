@@ -35,3 +35,7 @@ The package evidence database contains Google Open Source Insights (deps.dev)
 version metadata and OpenSSF Scorecard results. GitHub repository metadata
 resolves case-sensitive Scorecard paths. Maintained Xeol selects and indexes
 version and scan fields. See docs/DATA_TERMS.md for source terms and attribution.
+
+Mapping evidence uses AWS service calendars, Repology package metadata, NIST
+CPE Dictionary data, Cisco release milestones and Apple hardware service lists.
+This product uses the NVD API but is not endorsed or certified by the NVD.

@@ -192,3 +192,7 @@ For a date dispute, record both sources, their precision and their applicable sc
 ## Terms and redistribution
 
 See [NOTICE.txt](../NOTICE.txt) and [DATA_TERMS.md](DATA_TERMS.md). Source documents and feeds retain their publishers' terms. The source-specific redistribution review remains open; record applicable terms, attribution and conditions before public bulk distribution. Public access and checksums do not grant a redistribution license.
+
+## Mapping queue sources
+
+AWS EKS and RDS, Repology, NIST, Cisco and Apple supply scoped evidence for queued policies. The mapping collector records its requests in the snapshot’s separate `mapping-evidence/manifest.json`. [Selection rules and endpoints](MAPPING_EVIDENCE.md)

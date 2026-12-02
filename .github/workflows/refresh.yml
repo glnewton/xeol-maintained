@@ -65,6 +65,8 @@ jobs:
             artifacts/python-dependency-audit.json
             releases/**/xeol-db.tar.gz
             releases/**/knowledge.db.gz
+            releases/**/mapping-evidence.db
+            releases/**/mapping-evidence.json
             releases/**/package-evidence.db
             releases/**/package-evidence-inputs.tar.gz
             releases/**/package-evidence-sources.json
