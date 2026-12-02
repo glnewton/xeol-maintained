@@ -83,7 +83,7 @@ def build(base, sources, out, verify_base=True):
     reviewed_identities = verified(sources, products, resource)
     if len(products) < 100 or not data["schema_version"].startswith("1."):
         raise ValueError("source schema/count change")
-    owners = {}
+    owners = collections.defaultdict(set)
     for p in products:
         seen = set()
         for r in p["releases"]:
@@ -96,9 +96,10 @@ def build(base, sources, out, verify_base=True):
         for i in p["identifiers"]:
             if i["type"] == "purl":
                 key = parse_purl(i["id"])["identity"]
-                if key in owners and owners[key] != p["name"]:
-                    raise ValueError("identity policy collision")
-                owners[key] = p["name"]
+                owners[key].add(p["name"])
+    conflicts = {key: sorted(slugs) for key, slugs in owners.items() if len(slugs) > 1}
+    if any(rule["purl"] in conflicts for rule in reviewed_identities):
+        raise ValueError("reviewed identity has conflicting source owners")
     out.parent.mkdir(parents=True, exist_ok=True)
     temp = pathlib.Path(tempfile.mkdtemp(prefix=".build-", dir=out.parent))
     try:
@@ -185,6 +186,17 @@ CREATE TABLE feed_coverage(ecosystem TEXT PRIMARY KEY,records INTEGER,matched_re
             )
             return r.lastrowid
 
+        db.executemany(
+            "insert into identity_warnings values (?,?,?)",
+            [
+                (
+                    key,
+                    "conflicting lifecycle policies: " + ", ".join(slugs),
+                    "products-full.json",
+                )
+                for key, slugs in sorted(conflicts.items())
+            ],
+        )
         pids = {}
         current_keys = {}
         cpe_targets = collections.defaultdict(set)
@@ -239,6 +251,8 @@ CREATE TABLE feed_coverage(ecosystem TEXT PRIMARY KEY,records INTEGER,matched_re
                 if i["type"] == "purl":
                     parsed = parse_purl(i["id"])
                     key = parsed["identity"]
+                    if key in conflicts:
+                        continue
                     if key == "pkg:maven/org.apache.grails/grails":
                         db.execute(
                             "insert into identity_warnings values (?,?,?)",
@@ -325,6 +339,10 @@ CREATE TABLE feed_coverage(ecosystem TEXT PRIMARY KEY,records INTEGER,matched_re
             "pkg:terraform/hashicorp/terraform": ("terraform", "products-full.json"),
         }
         for identity, (slug, evidence) in aliases.items():
+            if identity in conflicts:
+                raise ValueError(
+                    "reviewed alias has conflicting source owners: " + identity
+                )
             if not (sources / evidence).exists():
                 raise ValueError("missing alias evidence")
             current_keys[identity] = pids[slug]
@@ -393,6 +411,8 @@ CREATE TABLE feed_coverage(ecosystem TEXT PRIMARY KEY,records INTEGER,matched_re
             if parsed:
                 key = parsed["identity"]
                 typ = parsed["type"]
+                if key in conflicts:
+                    reason = "conflicting lifecycle policies: " + ", ".join(conflicts[key])
                 reason = (
                     "downstream support requires distro release, revision and source-package policy"
                     if typ in ["deb", "rpm", "apk"]
@@ -879,6 +899,7 @@ CREATE TABLE feed_coverage(ecosystem TEXT PRIMARY KEY,records INTEGER,matched_re
             "policy_coverage": coverage,
             "current_mapping_rows_refreshed": updates,
             "reviewed_artifact_mappings": reviewed_identities,
+            "conflicting_source_purls": conflicts,
             "blocked_reasons": dict(blocked),
             "backlog": dict(collections.Counter(r["status"] for r in backlog)),
             "advisory_feeds": advstats,

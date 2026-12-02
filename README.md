@@ -50,7 +50,7 @@ The default pipeline verifies the historical base, collects current public resou
 | Output | Use |
 | --- | --- |
 | `knowledge.db` / `knowledge.db.gz` | Full evidence database for Python queries and analysis |
-| `xeol-db.tar.gz` | Compact database and metadata for scanner import |
+| `xeol-db.tar.gz` | Original Xeol v1 SQLite schema and metadata for stock Xeol import or update |
 | Source manifests and `release-evidence.tar.gz` | Input identity, provenance and reproduction |
 | Validation, coverage and work queues | Release checks, measured scope and remaining work |
 
@@ -85,7 +85,7 @@ Results include the lifecycle state, source age, scope and supporting evidence. 
 
 The foundation is the verified July 23, 2026 mirror. Its packaging date does not establish the age of each underlying record. The September 2 database remains unrecovered. New policies and evidence retain their own source times; historical records remain historical.
 
-The latest recorded evaluation is [November 17, 2026](docs/evidence/2026-11-17/README.md):
+The [November 17, 2026 evaluation](docs/evidence/2026-11-17/README.md) provides this coverage comparison:
 
 | Measurement | Baseline | Evaluated release |
 | --- | --- | --- |

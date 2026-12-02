@@ -188,7 +188,7 @@ def report(root=ROOT):
             "python src/query.py --db "
             + rel
             + "/knowledge.db package pkg:pypi/django@4.2.0",
-            "bin/xeol assess --database " + rel + "/1/xeol.db pkg:pypi/django@4.2.0",
+            "bin/xeol assess --database " + rel + "/knowledge.db pkg:pypi/django@4.2.0",
             "python src/refresh.py",
         ]
     )

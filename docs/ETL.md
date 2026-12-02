@@ -60,7 +60,7 @@ The build's required-source checks, reviewed identity rules and validation gates
 
 ## 3. Validate and transform the inputs
 
-[`src/build.py`](../src/build.py) verifies the foundation hash and the hashes of retained source files before creating the candidate. It rejects missing required sources, incompatible lifecycle schemas, duplicate release cycles, invalid dates and conflicting package-to-policy ownership.
+[`src/build.py`](../src/build.py) verifies the foundation hash and the hashes of retained source files before creating the candidate. It rejects missing required sources, incompatible lifecycle schemas, duplicate release cycles and invalid dates. When source policies claim the same unreviewed PURL, the builder records the conflict and withholds the identifier. A conflict involving a reviewed mapping stops the build for review.
 
 Transformation preserves the meaning and scope of each source:
 
@@ -90,11 +90,11 @@ The builder checks database integrity and product relationships, writes coverage
 | --- | --- | --- |
 | `knowledge.db` | Lifecycle, identity, vendor, distributor, advisory, registry and OVAL evidence | Python query tool and research |
 | `knowledge.db.gz` | Compressed full database | Storage and data distribution |
-| `1/xeol.db` | Compact schema-v1 export with large evidence tables removed | Maintained Xeol scanner |
-| `1/metadata.json` | Scanner schema version, database checksum and conservative build age | Scanner database loader |
+| `1/xeol.db` | Original Xeol v1 SQLite schema | Stock and maintained Xeol scanners |
+| `1/metadata.json` | Scanner schema version, timestamp and database checksum | Scanner database loader |
 | `xeol-db.tar.gz` | Compact `xeol.db` and `metadata.json` | Scanner database import |
 
-Packaging adds a database-kind marker and updates the recorded output hashes. The Python query tool requires the full database. Scanner metadata preserves the historical foundation's age; record-level source times describe the newer overlays.
+Packaging adds a database-kind marker to `knowledge.db` and updates the recorded output hashes. The scanner export's metadata and `id` row use the lifecycle snapshot generation timestamp so stock Xeol can order updates. `knowledge.db` retains the foundation timestamp and record-level source times.
 
 Archive member order, timestamps and compression headers are controlled to support repeatable output bytes. Packaging runs once per candidate and rejects an already packaged release.
 

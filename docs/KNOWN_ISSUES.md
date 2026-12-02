@@ -86,7 +86,7 @@ The original **123,203 scanner vulnerability rows remain historical**. The legac
 
 Python and Go explicit assessment apply five-day current-source gates, rejecting undated, stale and future evidence. Policy generation remains separate from retrieval time. A reviewed identity uses the older policy/evidence time. Collector retries do not rewrite the age of retained facts.
 
-A fresh receipt alone cannot prove that a publisher's underlying facts were updated. The mixed historical scanner export deliberately retains its July global age. Legacy scanner operation and explicit current-evidence assessment remain different interfaces.
+A fresh receipt alone cannot prove that a publisher's underlying facts were updated. Stock Xeol uses the export's lifecycle snapshot timestamp for database age and update ordering. Evidence consumers can inspect each record's source time and the historical foundation timestamp in `knowledge.db`.
 
 **Closure:** review source-specific freshness semantics with recorded generation/receipt fields and verify scheduled refresh operations. Preserve unknown where publisher currency is not established.
 

@@ -35,7 +35,9 @@ class Database:
             uri=True,
         )
         self.db.row_factory = sqlite3.Row
-        if (
+        if not self.db.execute(
+            "select 1 from sqlite_schema where type='table' and name='quarantine'"
+        ).fetchone() or (
             self.db.execute(
                 "select 1 from sqlite_master where name='dataset_metadata'"
             ).fetchone()
@@ -44,6 +46,7 @@ class Database:
             ).fetchone()[0]
             != "knowledge"
         ):
+            self.db.close()
             raise ValueError(
                 "Use knowledge.db for resource queries; xeol.db is the compact scanner export"
             )

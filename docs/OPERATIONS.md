@@ -61,7 +61,7 @@ For a data-only investigation, omit `--scanner` and `--require-scanner` from `ve
 | `resource-backlog.csv`, `backlog.csv`, `review-actions.csv` | Which gaps closed or grew? Did a label match get mistaken for a verified mapping? |
 | Full evidence database | Are provenance, precision, phases, quarantine and scoped query results preserved? |
 
-The validator checks preservation of original products/cycles/vulnerabilities and PURL strings, reversible quarantine, active provenance, SQLite integrity and relationships, source-cycle agreement, hashes, conservative age, selected evidence volumes and scoped queries. Scanner validation includes SBOM/PURL fixtures, reviewed artifact/version cases and policy/error/upload rejection checks. Inspect `validation.json` and the retained diagnostics for the exact checks in a release. Dated expectations and numerical minima can require updates when policies or feeds change; explain the underlying source change when revising a gate.
+The validator checks historical row preservation, reversible quarantine, provenance, SQLite integrity, source-cycle agreement, scope and checksums. It also compares the scanner export's schema with the baseline and verifies the archive layout, timestamps and undated non-EOL encoding. Scanner validation includes SBOM/PURL fixtures, reviewed artifact/version cases and policy/error/upload rejection checks. See `validation.json` and the retained diagnostics for each release's results.
 
 ## Promote or roll back a reviewed local release
 
@@ -185,6 +185,35 @@ Choose names matching the actual snapshot. The archive includes mutable third-pa
 The recorded build was run twice from the same source snapshot using `PYTHONHASHSEED=11` and `97` under Python 3.12.14 / SQLite 3.53.1. The compact/full database and both compressed output hashes matched. The [proof file](evidence/2026-11-13/reproducibility.json) records the four pairs; it is a dated result, not a general guarantee.
 
 To compare your own pair, use new output directories and retain the same code/runtime/input bytes. Hash `knowledge.db`, `1/xeol.db`, `knowledge.db.gz`, and `xeol-db.tar.gz`. Build/report timestamps may differ in JSON summaries even when database artifacts match. Cross-SQLite-version byte equality is unproven; logical comparisons may be more appropriate after a runtime upgrade. Never copy the old proof onto a new release without matching its hashes.
+
+## Xeol update listing and stock verification
+
+To verify a freshly built release with the official Xeol v0.10.8 binary, run:
+
+```bash
+python scripts/check-xeol-compat.py --binary /path/to/official/xeol --release "$XEOL_RELEASE"
+```
+
+The check imports the archive with normal age and hash validation, scans a Syft SBOM, and exercises `db list`, `db check` and `db update` in isolated caches using a loopback listing. CI runs the same check on the packaged release.
+
+To prepare an update feed, place the validated `xeol-db.tar.gz` at an immutable artifact URL under a server you control. Generate the stock listing for that exact URL:
+
+```bash
+python src/xeol_listing.py "$XEOL_RELEASE" \
+  --archive-url 'https://example.org/xeol/releases/RELEASE_ID/xeol-db.tar.gz' \
+  > "$XEOL_RELEASE/listing.json"
+```
+
+Replace the example URL with the actual artifact URL. The listing checksum covers the compressed archive. The archive's `metadata.json` checksum covers the extracted database. Serve `listing.json` at the URL you configure in `XEOL_DB_UPDATE_URL`, then use the stock commands:
+
+```bash
+export XEOL_DB_UPDATE_URL='https://example.org/xeol/listing.json'
+xeol db list
+xeol db check
+xeol db update
+```
+
+Stock Xeol returns exit code 100 from `db check` when it finds a newer build. Its update decision uses the export timestamp. Builds from the same lifecycle snapshot share that timestamp, so reinstall a revised export of the same snapshot with `xeol db import`.
 
 ## GitHub Actions and hosting
 

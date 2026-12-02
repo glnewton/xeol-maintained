@@ -1,15 +1,17 @@
 # Data model and query semantics
 
-SQLite is the source of truth for a built candidate. The schema is defined in `src/build.py`; packaging adds `dataset_metadata` and removes selected tables from the compact export. There is no general-purpose migration command: rebuild a new candidate from the base and retained inputs when changing the schema.
+The builder copies the pinned historical database and adds evidence tables. Packaging projects the candidate back onto the original Xeol v1 schema for distribution. Rebuild from the base and retained inputs to change the evidence schema.
 
 ## Database kinds
 
 | File | `dataset_metadata.kind` | Contents |
 | --- | --- | --- |
 | `knowledge.db` | `knowledge` | Historical scanner tables plus complete imported evidence |
-| `1/xeol.db` | `scan-export` | Scanner-compatible tables and smaller provenance/mapping tables |
+| `1/xeol.db` | Absent | Original Xeol v1 schema, including its columns, constraints and indexes |
 
-`xeol-db.tar.gz` contains the compact database and metadata at the archive root. The release directory's `1/` is a staging layout, not an extra archive prefix. `knowledge.db.gz` expands to the full database. `src/query.py` opens SQLite in read-only mode and rejects `scan-export`.
+`xeol-db.tar.gz` contains `xeol.db` and `metadata.json` at its root. `knowledge.db.gz` expands to the full database used by `src/query.py` and `xeol assess`.
+
+The export contains `id`, `products`, `cycles`, `purls`, `cpes` and `vulns`, plus SQLite's internal `sqlite_sequence`. The release validator compares the entire SQLite schema catalog with the pinned baseline. The export uses `9999-12-31` for explicit undated non-EOL assertions so stock Xeol can evaluate them without treating a NULL date as year one. That value is a compatibility sentinel. The evidence database preserves the source's original NULL and false flag.
 
 ## Table groups
 

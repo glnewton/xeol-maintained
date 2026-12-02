@@ -53,7 +53,7 @@ The base on disk is never edited. All original product, cycle, and historical vu
 
 ## Design principles
 
-**Keep history and current facts separate.** The July mirror is byte-verifiable, but its packaging timestamp does not establish record freshness. New project policies have current-source product IDs and provenance; original history remains inspectable. Scanner metadata keeps conservative historical age instead of certifying the whole database as new.
+**Keep history and current facts separate.** The July mirror's packaging timestamp identifies the foundation. New project policies have current-source product IDs and provenance. The scanner export uses the lifecycle snapshot generation timestamp for update ordering. The knowledge database retains each record's provenance and the original foundation timestamp.
 
 **Require identity before transferring policy.** A project name, repository, application skeleton, Docker image, distributor binary, or third-party plugin can refer to different artifacts with different maintenance contracts. Name normalization can locate a resource for review; only evidence can establish an artifact-to-policy mapping.
 

@@ -87,7 +87,7 @@ index 0000000..f21e229
 +	var database, input, scope string
 +	var failEOL, strictUnknown bool
 +	command := &cobra.Command{Use: "assess [PURL...]", Short: "Report explicit EOL, supported and unknown upstream lifecycle states", SilenceUsage: true, SilenceErrors: true}
-+	command.Flags().StringVar(&database, "database", "", "maintained SQLite database (knowledge or compact export)")
++	command.Flags().StringVar(&database, "database", "", "maintained knowledge database with lifecycle provenance")
 +	command.Flags().StringVar(&input, "file", "", "newline-separated PURLs; - reads stdin")
 +	command.Flags().StringVar(&scope, "scope", "default", "default or explicit upstream scope")
 +	command.Flags().BoolVar(&failEOL, "fail-on-eol", false, "exit 1 when a package is EOL")

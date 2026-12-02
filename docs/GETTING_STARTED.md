@@ -119,7 +119,6 @@ With `XEOL_RELEASE` set as above, import the compact archive into an isolated pr
 ```bash
 export XEOL_DB_CACHE_DIR="$PWD/.xeol-cache"
 export XEOL_DB_AUTO_UPDATE=false
-export XEOL_DB_VALIDATE_AGE=false
 export XEOL_DB_VALIDATE_BY_HASH_ON_START=true
 export XEOL_CHECK_FOR_APP_UPDATE=false
 export XEOL_API_KEY=''
@@ -130,11 +129,23 @@ bin/xeol sbom:examples/inventory.syft.json -o json -l 0d
 bin/xeol purl:examples/packages.purl -o json -l 0d
 ```
 
-The age override is required because scanner metadata preserves the historical foundation's age. Record-level evidence still retains its own source times. Hash validation remains enabled. Review any personal Xeol configuration when using an existing environment.
+For an archived release that exceeds Xeol's age limit, set `XEOL_DB_VALIDATE_AGE=false` only in the isolated cache session used for historical replay. Review any personal Xeol configuration when using an existing environment.
 
 The legacy scanner defaults to a one-year lookahead; `-l 0d` selects EOL through today. `--fail-on-eol-found` returns exit code 1 on a finding. A findings-only report cannot distinguish supported from unknown when it produces no finding. Use Python queries or the maintained Go `assess` interface for explicit lifecycle states; [applicability](APPLICABILITY.md) documents the latter.
 
 The scanner's `--show-vuln-count` uses historical vulnerability rows. Current advisory evaluation is available through the full evidence database. Package-only authenticated uploads are rejected; local package and SBOM assessment requires no HeroDevs account.
+
+## Use the official Xeol CLI
+
+Use the stock Xeol v0.10.8 binary with the same cache and hash settings above. Import the archive and scan a Syft SBOM through Xeol's existing interface:
+
+```bash
+xeol db import "$XEOL_RELEASE/xeol-db.tar.gz"
+xeol db status
+xeol sbom:examples/inventory.syft.json -o json -l 0d
+```
+
+Stock Xeol applies its own version matching and findings logic. Use the maintained scanner for additional input handling and `knowledge.db` with `xeol assess` for source-aware lifecycle states. See [Update listing and stock verification](OPERATIONS.md#xeol-update-listing-and-stock-verification) for `db list`, `db check` and `db update`.
 
 ## Fetch and build current data
 

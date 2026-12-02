@@ -28,6 +28,18 @@ jobs:
         run: python scripts/audit-python-vendor.py
       - name: Collect, rebuild and validate
         run: python src/refresh.py
+      - name: Verify the stock Xeol v0.10.8 interface
+        run: |
+          stock_dir="$(mktemp -d)"
+          trap 'rm -rf "$stock_dir"' EXIT
+          curl --fail --silent --show-error --location --max-time 120 \
+            https://github.com/xeol-io/xeol/releases/download/v0.10.8/xeol_0.10.8_linux_amd64.tar.gz \
+            -o "$stock_dir/xeol.tar.gz"
+          printf '%s  %s\n' 85f62aaa7043459451b2a20327291d388882ee0f0daba7cfe505681946e6d47f "$stock_dir/xeol.tar.gz" | sha256sum -c -
+          tar -xzf "$stock_dir/xeol.tar.gz" -C "$stock_dir" xeol
+          release="$(python -c 'import json; print(json.load(open("latest.json"))["release"])')"
+          python scripts/check-xeol-compat.py --binary "$stock_dir/xeol" --release "$release" \
+            > "$release/validation/stock-xeol-v0.10.8.json"
       - name: Compare coverage with the recorded policy baseline
         run: |
           python - <<'PY'

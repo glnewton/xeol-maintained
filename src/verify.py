@@ -1,10 +1,75 @@
 """Release gates for preservation, parsed evidence, scoped queries and the scanner."""
 
-import collections, hashlib, json, os, pathlib, sqlite3, subprocess
+import collections, contextlib, datetime, hashlib, json, os, pathlib, sqlite3, subprocess, tarfile
 from core import sha, parse_purl
+from package_release import sqlite_schema
 from query import Database
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
+
+
+def export_checks(release, base):
+    export = release / "1/xeol.db"
+    metadata_path = release / "1/metadata.json"
+    metadata = json.loads(metadata_path.read_text())
+    summary = json.loads((release / "summary.json").read_text())
+    archive = release / "xeol-db.tar.gz"
+    expected_built = datetime.datetime.fromisoformat(summary["source_generated_at"])
+    checks = {"inner_checksum": metadata["checksum"] == "sha256:" + sha(export)}
+    with (
+        contextlib.closing(
+            sqlite3.connect(base.resolve().as_uri() + "?mode=ro", uri=True)
+        ) as original,
+        contextlib.closing(
+            sqlite3.connect(export.resolve().as_uri() + "?mode=ro", uri=True)
+        ) as scanner,
+        contextlib.closing(
+            sqlite3.connect(
+                (release / "knowledge.db").resolve().as_uri() + "?mode=ro", uri=True
+            )
+        ) as knowledge,
+    ):
+        original_id = original.execute("SELECT * FROM id").fetchall()
+        checks["xeol_v1_schema_matches_foundation"] = sqlite_schema(
+            scanner
+        ) == sqlite_schema(original)
+        checks["xeol_export_metadata_matches_id_and_source"] = (
+            set(metadata) == {"built", "checksum", "version"}
+            and metadata["version"] == 1
+            and scanner.execute("SELECT * FROM id").fetchall()
+            == [(metadata["built"], 1)]
+            and datetime.datetime.fromisoformat(metadata["built"]) == expected_built
+        )
+        checks["historical_base_timestamp_preserved_in_knowledge"] = knowledge.execute(
+            "SELECT * FROM id"
+        ).fetchall() == original_id and summary["historical_base_built_at"].startswith(
+            "2026-07-23"
+        )
+        checks["xeol_undated_non_eol_encoding"] = (
+            scanner.execute(
+                "SELECT count(*) FROM cycles WHERE eol IS NULL AND eol_bool = 0"
+            ).fetchone()[0]
+            == 0
+            and scanner.execute(
+                "SELECT count(*) FROM cycles WHERE eol = '9999-12-31' AND eol_bool = 0"
+            ).fetchone()[0]
+            == knowledge.execute(
+                "SELECT count(*) FROM cycles WHERE (eol IS NULL OR eol = '9999-12-31') AND eol_bool = 0"
+            ).fetchone()[0]
+        )
+    with tarfile.open(archive, "r:gz") as tar:
+        members = tar.getmembers()
+        checks["xeol_archive_layout_and_checksums"] = (
+            len(members) == 2
+            and {m.name for m in members} == {"xeol.db", "metadata.json"}
+            and all(m.isfile() for m in members)
+            and sha(archive) == summary["archive_sha256"]
+            and tar.extractfile("metadata.json").read() == metadata_path.read_bytes()
+            and "sha256:"
+            + hashlib.file_digest(tar.extractfile("xeol.db"), "sha256").hexdigest()
+            == metadata["checksum"]
+        )
+    return checks
 
 
 def validate(release, base, sources, scanner=None, require_scanner=False):
@@ -93,10 +158,8 @@ def validate(release, base, sources, scanner=None, require_scanner=False):
         expected = (r.get("eolFrom"), None if r.get("eolFrom") else r.get("isEol"))
         if (eol, flag) != expected:
             checks["published_current_cycles_match_evidence"] = False
-    meta = json.loads((release / "1/metadata.json").read_text())
-    checks["inner_checksum"] = meta["checksum"] == "sha256:" + sha(dbpath)
-    checks["historical_freshness_not_reset"] = meta["built"].startswith("2026-07-23")
     db.close()
+    checks.update(export_checks(release, base))
     q = Database(
         release / "knowledge.db" if (release / "knowledge.db").exists() else dbpath
     )
@@ -559,7 +622,7 @@ def validate(release, base, sources, scanner=None, require_scanner=False):
             "PURL-only scans cannot be uploaded" in upload.stderr
             and "panic" not in upload.stderr
         )
-        assessment_args = ["assess", "--database", release / "1/xeol.db"]
+        assessment_args = ["assess", "--database", release / "knowledge.db"]
         assessed = command(assessment_args + ["--file", purls], "explicit-assessment")
         observed = {
             r["purl"]: r["status"] for r in json.loads(assessed.stdout)["packages"]

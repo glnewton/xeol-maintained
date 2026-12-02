@@ -5,11 +5,11 @@ The November 15 implementation adds native advisory ordering, vendor phase evalu
 ## Explicit lifecycle states in Go
 
 ```bash
-bin/xeol assess --database releases/maintained-2026-11-17-r2/1/xeol.db \
+bin/xeol assess --database releases/maintained-2026-11-17-r2/knowledge.db \
   --file examples/packages.purl --strict-unknown --fail-on-eol
 ```
 
-The result includes each PURL's `eol`, `supported` or `unknown` state, current mapping/provenance, source age, selected cycle and reason. Either the compact database or `knowledge.db` works. The command makes no API calls and uses no upload mode. It rejects stale/future/undated policy, ambiguous ownership, quarantined identities and unsupported version forms. Distribution packages need their own downstream evidence; `--scope upstream` explicitly asks only about the upstream project.
+Use `knowledge.db` for each PURL's `eol`, `supported` or `unknown` state, mapping provenance, source age, selected cycle and reason. The command runs locally. It rejects stale, future or undated sources, ambiguous ownership, quarantined identities and unsupported version forms. Distribution packages need downstream evidence. `--scope upstream` explicitly selects the upstream project policy.
 
 Exit codes are **0** for normal completion, **1** for the selected EOL failure policy, **2** for strict unknown, and **3** for invalid input or execution errors. Unknown takes precedence over EOL. Python query commands use the same policy/error codes. The existing image/SBOM scanner remains an EOL-finding report; an empty legacy report does not establish support. Its optional vulnerability count is labeled historical, and the new assessment interface omits it.
 
