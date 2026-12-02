@@ -55,6 +55,12 @@ def package(release):
     if full.exists():
         raise ValueError("knowledge database already packaged")
     summary = json.loads((release / "summary.json").read_text())
+    evidence = release / "package-evidence.db"
+    if (
+        "package_evidence_sha256" in summary
+        and sha(evidence) != summary["package_evidence_sha256"]
+    ):
+        raise ValueError("package evidence database differs from build summary")
     meta = json.loads((release / "1/metadata.json").read_text())
     historical_built = meta["built"]
     source_time = datetime.datetime.fromisoformat(summary["source_generated_at"])
@@ -71,6 +77,10 @@ def package(release):
         with contextlib.closing(sqlite3.connect(full)) as db, db:
             db.execute("create table dataset_metadata(key TEXT PRIMARY KEY,value TEXT)")
             db.execute("insert into dataset_metadata values ('kind','knowledge')")
+            if "package_evidence_sha256" in summary:
+                from package_evidence import import_database
+
+                import_database(db, evidence)
         export.replace(scan)
     meta["checksum"] = "sha256:" + sha(scan)
     (release / "1/metadata.json").write_text(json.dumps(meta, indent=2))

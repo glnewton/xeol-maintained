@@ -32,9 +32,10 @@ The export contains `id`, `products`, `cycles`, `purls`, `cpes` and `vulns`, plu
 | `ubuntu_oval`, `ubuntu_oval_packages` | Retained definitions/criteria and resolved package links |
 | `ubuntu_oval_nodes`, `ubuntu_oval_graph_coverage` | Complete test/object/state/variable graphs, reference closure and supported-node coverage |
 | `registry_resources` | Selected registry observations, latest releases, deprecation/yank signals; not lifecycle policies |
+| `package_evidence_requests`, `depsdev_versions`, `scorecard_reports` | Request provenance and availability, exact package version history, and repository checks bound to a commit. These tables are available in both `knowledge.db` and `package-evidence.db`. [Lookup semantics](PACKAGE_EVIDENCE.md) |
 | `dataset_metadata` | Distinguishes full and compact database kinds |
 
-The compact export drops `vendor_lifecycle`, `vendor_bridges`, all three `distro_*` tables, `advisories`, `advisory_packages`, `feed_coverage`, `registry_resources`, and all four `ubuntu_oval*` tables. Do not join against those tables in the scanner database. Go `assess` uses the smaller retained mapping/provenance tables and can read either database kind.
+Stock Xeol reads the compact export. Use the full `knowledge.db` for evidence joins and maintained assessments.
 
 ## Identity and version
 

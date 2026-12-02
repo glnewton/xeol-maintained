@@ -5,6 +5,7 @@ from core import sha
 from collect import Collector, collect
 from build import build
 import registry
+import package_evidence
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 
@@ -220,6 +221,8 @@ def run(root, source=None, release=None, require_scanner=True):
             ]
         )
         c.save()
+        products = json.loads((source / "products-full.json").read_bytes())["result"]
+        package_evidence.collect(c, products)
     summary = build(base, source, release)
     from package_release import package
 

@@ -168,6 +168,36 @@ def validate(release, base, sources, scanner=None, require_scanner=False):
     source_records = {
         r["name"]: r for r in json.loads((sources / "manifest.json").read_text())
     }
+    from package_evidence import TABLES as evidence_tables, evidence_records
+
+    if evidence_records(source_records.values()):
+        sidecar = release / "package-evidence.db"
+        raw_inputs = release / "package-evidence-inputs.tar.gz"
+        summary = json.loads((release / "summary.json").read_text())
+        checks["package_evidence_checksum"] = (
+            sidecar.is_file()
+            and sha(sidecar) == summary["package_evidence_sha256"]
+            and raw_inputs.is_file()
+            and sha(raw_inputs) == summary["package_evidence_inputs_sha256"]
+        )
+        if checks["package_evidence_checksum"]:
+            q.db.execute(
+                "ATTACH DATABASE ? AS evidence",
+                (sidecar.resolve().as_uri() + "?mode=ro",),
+            )
+            checks["package_evidence_matches_knowledge"] = all(
+                q.db.execute(f"SELECT count(*) FROM main.{table}").fetchone()[0]
+                == q.db.execute(f"SELECT count(*) FROM evidence.{table}").fetchone()[0]
+                and not q.db.execute(
+                    f"SELECT * FROM main.{table} EXCEPT SELECT * FROM evidence.{table} LIMIT 1"
+                ).fetchone()
+                for table in evidence_tables
+            )
+            q.db.execute("DETACH DATABASE evidence")
+            checks["package_evidence_has_source_records"] = not q.db.execute(
+                "SELECT 1 FROM package_evidence_requests q LEFT JOIN resources r ON r.name=q.source "
+                "WHERE r.name IS NULL OR q.url IS NOT r.url OR q.sha256 IS NOT r.sha256 LIMIT 1"
+            ).fetchone()
     reviewed = verified(
         sources,
         json.loads((sources / "products-full.json").read_text())["result"],
