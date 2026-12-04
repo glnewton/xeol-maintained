@@ -3,6 +3,14 @@
 import datetime, html.parser, json, pathlib, re, zipfile, xml.etree.ElementTree as ET
 
 NS = {"m": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
+MAX_SPAN = 1000
+MAX_XLSX_PART = 64 * 1024 * 1024
+
+
+def span(value):
+    """Lenient HTML span: leading digits ("2px" -> 2), clamped to 1..MAX_SPAN."""
+    match = re.match(r"\s*(\d+)", value or "")
+    return min(max(int(match[1]), 1), MAX_SPAN) if match else 1
 
 
 class Tables(html.parser.HTMLParser):
@@ -31,8 +39,8 @@ class Tables(html.parser.HTMLParser):
         if tag in ["td", "th"] and self.row is not None:
             self.cell = {
                 "text": [],
-                "rowspan": int(a.get("rowspan", "1")),
-                "colspan": int(a.get("colspan", "1")),
+                "rowspan": span(a.get("rowspan")),
+                "colspan": span(a.get("colspan")),
             }
         if tag == "br" and self.cell is not None:
             self.cell["text"].append(" ")
@@ -85,25 +93,57 @@ def excel_date(value):
         return (
             datetime.date(1899, 12, 30) + datetime.timedelta(days=float(value))
         ).isoformat()
-    except ValueError:
+    except (ValueError, OverflowError):
         return None
 
 
+def read_part(archive, name, limit=None):
+    """Read one OOXML part, refusing oversized declared or actual content."""
+    limit = MAX_XLSX_PART if limit is None else limit
+    info = archive.getinfo(name)
+    if info.file_size > limit:
+        raise ValueError("spreadsheet part exceeds size limit: " + name)
+    with archive.open(info) as stream:
+        data = stream.read(limit + 1)
+    if len(data) > limit:
+        raise ValueError("spreadsheet part exceeds size limit: " + name)
+    return data
+
+
+def column_index(letters):
+    index = 0
+    for letter in letters:
+        index = index * 26 + ord(letter) - ord("A") + 1
+    return index
+
+
+def column_letters(index):
+    letters = ""
+    while index:
+        index, remainder = divmod(index - 1, 26)
+        letters = chr(ord("A") + remainder) + letters
+    return letters
+
+
 def microsoft(path):
-    z = zipfile.ZipFile(path)
-    ss = ["".join(x.itertext()) for x in ET.fromstring(z.read("xl/sharedStrings.xml"))]
+    with zipfile.ZipFile(path) as z:
+        strings = read_part(z, "xl/sharedStrings.xml")
+        sheet = read_part(z, "xl/worksheets/sheet1.xml")
+    ss = ["".join(x.itertext()) for x in ET.fromstring(strings)]
     rows = []
-    for row in ET.fromstring(z.read("xl/worksheets/sheet1.xml")).findall(
-        ".//m:row", NS
-    ):
+    for row in ET.fromstring(sheet).findall(".//m:row", NS):
         r = {}
+        column = 0
         for cell in row:
+            # A cell without an "r" reference follows the previous cell.
+            reference = re.match(r"([A-Z]+)", cell.attrib.get("r", ""))
+            column = column_index(reference[1]) if reference else column + 1
             v = cell.find("m:v", NS)
             if v is None:
                 continue
             raw = v.text
             v = ss[int(raw)] if cell.attrib.get("t") == "s" else raw
-            r[re.sub(r"\d", "", cell.attrib["r"])] = v
+            r[column_letters(column)] = v
         if r.get("A") == "Product Listing Name" or not r.get("A"):
             continue
         rows.append(

@@ -11,6 +11,7 @@ from pathlib import Path
 import re
 import sqlite3
 import subprocess
+import tempfile
 from urllib.parse import quote, urlencode
 from urllib.request import Request, build_opener, HTTPRedirectHandler
 
@@ -29,6 +30,8 @@ CPE = {
     "cockroachdb": "cockroachlabs:cockroachdb",
     "ghc": "haskell:ghc",
 }
+NVD_PAGE_SIZE = 2000
+NVD_MAX_PAGES = 50
 
 
 class AppleModels(HTMLParser):
@@ -39,13 +42,19 @@ class AppleModels(HTMLParser):
         self.section = self.field = None
         self.rows = []
         self.parts = []
+        self.depth = 0
 
     def handle_starttag(self, tag, attrs):
         if tag in ("h1", "h2", "h3", "h4"):
             self.section = None
-            self.field, self.parts = tag, []
+            self.field, self.parts, self.depth = tag, [], 0
         elif tag == "li" and self.section:
-            self.field, self.parts = tag, []
+            if self.field == "li":
+                # A nested item belongs to the enclosing model entry.
+                self.depth += 1
+                self.parts.append(" ")
+            else:
+                self.field, self.parts, self.depth = tag, [], 1
 
     def handle_data(self, data):
         if self.field:
@@ -54,6 +63,11 @@ class AppleModels(HTMLParser):
     def handle_endtag(self, tag):
         if tag != self.field:
             return
+        if tag == "li":
+            self.depth -= 1
+            if self.depth > 0:
+                self.parts.append(" ")
+                return
         value = " ".join("".join(self.parts).split())
         if tag == "li":
             if value:
@@ -92,13 +106,49 @@ def targets(catalog, slugs):
                 )[1].append(slug)
         if slug in CPE:
             params = urlencode(
-                {"cpeMatchString": "cpe:2.3:a:" + CPE[slug], "resultsPerPage": 2000}
+                {
+                    "cpeMatchString": "cpe:2.3:a:" + CPE[slug],
+                    "resultsPerPage": NVD_PAGE_SIZE,
+                }
             )
-            selected["nvd-" + slug + ".json"] = (
+            selected[nvd_name(slug, 1)] = (
                 "https://services.nvd.nist.gov/rest/json/cpes/2.0?" + params,
                 [slug],
             )
     return selected
+
+
+def nvd_name(slug, page):
+    """Page 1 keeps the original single-request name; later pages are numbered."""
+    return "nvd-" + slug + (".json" if page == 1 else "-" + str(page) + ".json")
+
+
+def nvd_page(name):
+    """(slug, page) for an NVD CPE source name, or None."""
+    for slug in CPE:
+        if name == nvd_name(slug, 1):
+            return slug, 1
+    for slug in CPE:
+        m = re.fullmatch("nvd-" + re.escape(slug) + r"-([1-9][0-9]*)\.json", name)
+        if m and int(m[1]) > 1:
+            return slug, int(m[1])
+    return None
+
+
+def nvd_window(data):
+    """(startIndex, totalResults, product count) after per-page consistency checks."""
+    start, total, products = data["startIndex"], data["totalResults"], data["products"]
+    if (
+        not isinstance(start, int)
+        or not isinstance(total, int)
+        or not isinstance(products, list)
+        or start < 0
+        or start + len(products) > total
+        or (start < total and not products)
+        or data.get("resultsPerPage", len(products)) != len(products)
+    ):
+        raise ValueError("incomplete CPE result set")
+    return start, total, len(products)
 
 
 def decode(body):
@@ -127,8 +177,7 @@ def observations(name, body, policies):
             }
     elif name.startswith("nvd-"):
         data = json.loads(body)
-        if data["startIndex"] != 0 or data["totalResults"] != len(data["products"]):
-            raise ValueError("incomplete CPE result set")
+        nvd_window(data)
         prefix = "cpe:2.3:a:" + CPE[policies[0]] + ":"
         for item in data["products"]:
             cpe = item["cpe"]
@@ -222,6 +271,76 @@ class NoRedirect(HTTPRedirectHandler):
         return None
 
 
+def write_atomic(path, body):
+    fd, temporary = tempfile.mkstemp(
+        dir=path.parent, prefix=path.name + ".", suffix=".download"
+    )
+    try:
+        with os.fdopen(fd, "wb") as output:
+            os.fchmod(output.fileno(), 0o644)
+            output.write(body)
+        os.replace(temporary, path)
+    except BaseException:
+        Path(temporary).unlink(missing_ok=True)
+        raise
+
+
+def nvd_pages(c, snapshot, plan):
+    """Fetch further NVD pages sequentially; the collector keeps the 6.1 s pacing."""
+    for slug in sorted(CPE):
+        name = nvd_name(slug, 1)
+        if name not in plan:
+            continue
+        url = plan[name][0]
+        for page in range(2, NVD_MAX_PAGES + 1):
+            if not c.records.get(name, {}).get("sha256"):
+                break
+            try:
+                start, total, count = nvd_window(
+                    json.loads(decode((snapshot / name).read_bytes()))
+                )
+            except (KeyError, TypeError, ValueError):
+                break
+            if start + count >= total:
+                break
+            name = nvd_name(slug, page)
+            plan[name] = (url + "&" + urlencode({"startIndex": start + count}), [slug])
+            c.get(name, plan[name][0])
+
+
+def complete_nvd(results, windows):
+    """Mark every page of an NVD query invalid unless the pages cover it exactly."""
+    groups = {}
+    for result in results:
+        key = nvd_page(result["name"])
+        if key:
+            groups.setdefault(key[0], []).append((key[1], result))
+    for slug, pages in groups.items():
+        pages.sort(key=lambda item: item[0])
+        complete = [n for n, _ in pages] == list(range(1, len(pages) + 1))
+        position, total = 0, None
+        for _, result in pages:
+            window = windows.get(result["name"])
+            if not complete or window is None:
+                complete = False
+                break
+            start, page_total, count = window
+            if start != position or total not in (None, page_total):
+                complete = False
+                break
+            position, total = start + count, page_total
+        complete = complete and position == total
+        if complete:
+            continue
+        for _, result in pages:
+            if result["outcome"] in ("observed", "no_records"):
+                result.update(
+                    outcome="invalid_response",
+                    error="incomplete CPE result set",
+                    observations=[],
+                )
+
+
 def collect(snapshot, catalog, slugs, aws_region=None, cisco_token=None):
     snapshot.mkdir(parents=True, exist_ok=False)
     plan = targets(catalog, slugs)
@@ -229,6 +348,7 @@ def collect(snapshot, catalog, slugs, aws_region=None, cisco_token=None):
         snapshot, host_intervals={"repology.org": 1.1, "services.nvd.nist.gov": 6.1}
     )
     c.parallel([(name, url) for name, (url, _) in sorted(plan.items())])
+    nvd_pages(c, snapshot, plan)
 
     def api(name, url, slug, fetch):
         plan[name] = (url, [slug])
@@ -239,7 +359,7 @@ def collect(snapshot, catalog, slugs, aws_region=None, cisco_token=None):
         }
         try:
             body = fetch()
-            (snapshot / name).write_bytes(body)
+            write_atomic(snapshot / name, body)
             record.update(file=name, sha256=sha(snapshot / name), bytes=len(body))
         except (OSError, subprocess.SubprocessError) as exc:
             record.update(error=type(exc).__name__, status=getattr(exc, "code", None))
@@ -321,6 +441,7 @@ def collect(snapshot, catalog, slugs, aws_region=None, cisco_token=None):
 
 def transform(snapshot):
     results = []
+    windows = {}
     for row in json.loads((snapshot / "manifest.json").read_bytes()):
         name = row["name"]
         result = {
@@ -345,11 +466,10 @@ def transform(snapshot):
             ):
                 raise ValueError("input path or hash mismatch: " + name)
             try:
-                values = list(
-                    observations(
-                        name, decode((snapshot / name).read_bytes()), row["policies"]
-                    )
-                )
+                body = decode((snapshot / name).read_bytes())
+                values = list(observations(name, body, row["policies"]))
+                if nvd_page(name):
+                    windows[name] = nvd_window(json.loads(body))
                 if not values:
                     result["outcome"] = "no_records"
                 else:
@@ -359,6 +479,7 @@ def transform(snapshot):
         else:
             result["outcome"] = "unavailable"
         results.append(result)
+    complete_nvd(results, windows)
     return results
 
 
