@@ -2,6 +2,7 @@
 
 import argparse
 from contextlib import contextmanager
+from datetime import datetime, timedelta
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import json
@@ -73,7 +74,7 @@ def check(binary, release):
         )
         checks = {}
 
-        def run(label, *args, exit_code=0):
+        def run(label, *args, exit_code=0, stderr_contains=None):
             result = subprocess.run(
                 [str(binary), "--config", str(config), *args],
                 env=env,
@@ -84,6 +85,10 @@ def check(binary, release):
             if result.returncode != exit_code:
                 raise RuntimeError(
                     f"{label} returned {result.returncode}: {result.stderr}"
+                )
+            if stderr_contains and stderr_contains not in result.stderr:
+                raise RuntimeError(
+                    f"{label} produced unexpected stderr: {result.stderr}"
                 )
             checks[label] = result.returncode
             return result.stdout
@@ -131,14 +136,38 @@ def check(binary, release):
             run("update", "db", "update")
             run("update_status", "db", "status")
             run("check_after_update", "db", "check")
-        if sha(root / "update-cache/1/xeol.db") != expected:
-            raise ValueError("stock update installed unexpected database bytes")
+
+            cache = root / "update-cache/1"
+            installed = {
+                name: sha(cache / name) for name in ("xeol.db", "metadata.json")
+            }
+            if installed["xeol.db"] != expected:
+                raise ValueError("stock update installed unexpected database bytes")
+
+            entry = index["available"]["1"][0]
+            entry["built"] = (
+                datetime.fromisoformat(entry["built"]) + timedelta(seconds=1)
+            ).isoformat()
+            entry["checksum"] = "sha256:" + "0" * 64
+            (feed / "listing.json").write_text(json.dumps(index))
+            run("check_bad_update_available", "db", "check", exit_code=100)
+            run(
+                "reject_bad_update_checksum",
+                "db",
+                "update",
+                exit_code=1,
+                stderr_contains="Checksums did not match",
+            )
+            if any(sha(cache / name) != digest for name, digest in installed.items()):
+                raise ValueError("rejected update changed the installed cache")
+            run("status_after_rejected_update", "db", "status")
         return {
             "version": version.strip(),
             "binary_sha256": sha(binary),
             "database_sha256": expected,
             "checks": checks,
             "sbom_findings": found,
+            "cache_hashes_preserved_after_rejected_update": installed,
         }
 
 
