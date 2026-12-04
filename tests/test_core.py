@@ -23,6 +23,28 @@ class IdentityTests(unittest.TestCase):
             parse_purl("pkg:deb/debian/x@1?distro=debian-13")["identity"],
         )
 
+    def test_case_insensitive_scheme_type_and_qualifier_keys(self):
+        self.assertEqual(
+            parse_purl("PKG:NPM/left-pad@1.0.0")["identity"], "pkg:npm/left-pad"
+        )
+        self.assertEqual(parse_purl("Pkg:PyPI/Django@4.2")["type"], "pypi")
+        upper = parse_purl("pkg:deb/debian/x@1?Distro=debian-12&ARCH=amd64")
+        self.assertEqual(
+            upper["identity"], "pkg:deb/debian/x?arch=amd64&distro=debian-12"
+        )
+        self.assertEqual(upper["qualifiers"], {"arch": "amd64", "distro": "debian-12"})
+        # Already-canonical input keeps exactly the identity it had before.
+        for raw, identity in [
+            ("pkg:deb/debian/x@1?distro=debian-12", "pkg:deb/debian/x?distro=debian-12"),
+            ("pkg:maven/org.a/b@1?type=jar", "pkg:maven/org.a/b?type=jar"),
+            ("pkg:golang/github.com/IBM/x@1.0.0", "pkg:golang/github.com/IBM/x"),
+            ("pkg:npm/%40angular/core@16.0.0#sub", "pkg:npm/@angular/core#sub"),
+        ]:
+            self.assertEqual(parse_purl(raw)["identity"], identity)
+        for raw in ["PKGX:npm/x", "npm/x", None]:
+            with self.assertRaises(ValueError):
+                parse_purl(raw)
+
     def test_malformed_namespace_and_inline_comment(self):
         for raw in ["", "pkg:npm/x # inline comment", "pkg:docker/library/istio/base"]:
             with self.assertRaises(ValueError):
@@ -96,6 +118,7 @@ class SourceGateTests(unittest.TestCase):
             p = pathlib.Path(tmp) / "oval.bz2"
             p.write_bytes(bz2.compress(xml.encode()))
             c = sqlite3.connect(":memory:")
+            self.addCleanup(c.close)
             c.execute(
                 "create table ubuntu_oval(suite,id,title,cves,criteria_xml,source,asof)"
             )

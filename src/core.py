@@ -16,7 +16,13 @@ def sha(p):
 
 
 def parse_purl(raw):
-    if not raw.startswith("pkg:") or any(c.isspace() for c in raw):
+    # The PURL spec makes the scheme and type case-insensitive and qualifier
+    # keys lowercase. Canonical input produces the same identity as before.
+    if (
+        not isinstance(raw, str)
+        or raw[:4].lower() != "pkg:"
+        or any(c.isspace() for c in raw)
+    ):
         raise ValueError("invalid PURL")
     body, _, fragment = raw.partition("#")
     body, _, query = body.partition("?")
@@ -47,7 +53,10 @@ def parse_purl(raw):
     if typ == "docker" and len(path.split("/")) > 2:
         raise ValueError("ambiguous Docker namespace")
     encoded = urllib.parse.quote(path, safe="/._-~:@")
-    params = urllib.parse.parse_qsl(query, keep_blank_values=True)
+    params = [
+        (key.lower(), value)
+        for key, value in urllib.parse.parse_qsl(query, keep_blank_values=True)
+    ]
     q = urllib.parse.urlencode(sorted(params))
     identity = (
         "pkg:"

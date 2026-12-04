@@ -39,7 +39,7 @@ Stock Xeol reads the compact export. Use the full `knowledge.db` for evidence jo
 
 ## Identity and version
 
-The parser separates PURL type, path, version, qualifiers, and subpath. It normalizes identities by ecosystem: Go paths retain case; PyPI uses lowercase and normalized separators; npm, NuGet, Composer, and Cargo names use lowercase. Qualifiers remain part of identity. Docker paths with ambiguous extra namespace components are rejected. This is a focused implementation, not a claim of complete PURL-spec or all-ecosystem support.
+The parser separates PURL type, path, version, qualifiers, and subpath. It normalizes identities by ecosystem: Go paths retain case; PyPI uses lowercase and normalized separators; npm, NuGet, Composer, and Cargo names use lowercase. The PURL scheme and type are case-insensitive and qualifier keys are lowercased. Qualifiers remain part of identity. The one exception is a qualifier spelled with its PURL-spec default value, currently only Maven `type=jar`: the query tool also looks up the identity without it, so `pkg:maven/g/a@1?type=jar` uses the mapping for `pkg:maven/g/a`. Stored identities are not rewritten, and any other qualifier or value, such as `type=pom` or a `classifier`, still requires its own mapping. Docker paths with ambiguous extra namespace components are rejected. This is a focused implementation, not a claim of complete PURL-spec or all-ecosystem support.
 
 The Python lifecycle matcher selects exact cycle labels first, then the most specific matching numeric prefix. Many prerelease and ecosystem-specific version forms remain unmatched. Do not strip qualifiers, guess prerelease policy, or borrow a parent's lifecycle just to increase match counts.
 
@@ -47,7 +47,7 @@ The Python lifecycle matcher selects exact cycle labels first, then the most spe
 
 `lifecycle_evidence.payload` retains source cycle fields, including support phases omitted from the legacy flat scanner schema. A source's explicit boolean EOL statement differs from a missing date. Vendor payloads preserve edition, service-pack, mainstream/extended phase, and other context. Red Hat month-level statements are not converted to invented day-level precision. Broadcom parent-release and component-availability dates remain distinct.
 
-The query tool's project/package status can be `eol`, `supported`, or `unknown`. A supported result applies to the source, cycle, scope, and timestamp returned; it is not a support contract. `coverage`, `reason`, `source`, and age fields explain a result. Distributor `support_status` and registry/advisory evidence are separate fields and must not be flattened into lifecycle status.
+The query tool's project/package status can be `eol`, `supported`, or `unknown`. Package and project queries read stored cycle dates the same way: a cycle is EOL on its end date, and a malformed stored date yields `unknown` with the reason `stored EOL date is malformed`. A supported result applies to the source, cycle, scope, and timestamp returned; it is not a support contract. `coverage`, `reason`, `source`, and age fields explain a result. Distributor `support_status` and registry/advisory evidence are separate fields and must not be flattened into lifecycle status.
 
 ## Time and provenance
 

@@ -22,6 +22,86 @@ def distribution_key(value):
     )
 
 
+# PURL-spec default qualifier values. A component that spells out a default
+# (CycloneDX Maven emits ``?type=jar``) names the same package as one that
+# omits it, so lookup also tries the identity without it. Stored identities
+# are not rewritten; non-default qualifiers always remain part of identity.
+SPEC_DEFAULT_QUALIFIERS = {"maven": {"type": "jar"}}
+
+MAX_SBOM_BYTES = 256 * 1024 * 1024
+MAX_SBOM_DEPTH = 64
+MAX_SBOM_COMPONENTS = 100_000
+
+
+def without_default_qualifiers(parsed):
+    """Return the identity with PURL-spec default qualifier values removed."""
+    defaults = SPEC_DEFAULT_QUALIFIERS.get(parsed["type"], {})
+    identity = parsed["identity"]
+    if not defaults or "?" not in identity:
+        return identity
+    query = identity.partition("?")[2].partition("#")[0]
+    params = urllib.parse.parse_qsl(query, keep_blank_values=True)
+    kept = [(k, v) for k, v in params if defaults.get(k) != v]
+    if len(kept) == len(params):
+        return identity
+    q = urllib.parse.urlencode(kept)
+    return (
+        parsed["bare"]
+        + ("?" + q if q else "")
+        + ("#" + parsed["subpath"] if parsed["subpath"] else "")
+    )
+
+
+def eol_verdict(eol, eol_bool, today):
+    """Classify one stored cycle; endoflife.date ``eol`` dates are EOL on that day.
+
+    Returns ``(status, reason)``. A malformed stored date yields ``unknown``.
+    """
+    if eol_bool == 1:
+        return "eol", None
+    if eol is not None and eol != "" and not (
+        isinstance(eol, str) and eol.startswith("0001-01-01")
+    ):
+        try:
+            if not isinstance(eol, str) or not re.fullmatch(
+                r"\d{4}-\d{2}-\d{2}", eol[:10]
+            ):
+                raise ValueError
+            date = datetime.date.fromisoformat(eol[:10])
+        except ValueError:
+            return "unknown", "stored EOL date is malformed"
+        return ("eol" if date <= today else "supported"), None
+    if eol_bool == 0:
+        return "supported", "source explicitly reports not EOL; no deadline published"
+    return "unknown", "cycle lacks support evidence"
+
+
+def load_sbom(path, limit=None):
+    """Read and decode an SBOM file, refusing input larger than ``limit`` bytes."""
+    limit = MAX_SBOM_BYTES if limit is None else limit
+    with open(path, "rb") as handle:
+        data = handle.read(limit + 1)
+    if len(data) > limit:
+        raise ValueError("SBOM exceeds the %d byte input limit" % limit)
+    return json.loads(data)
+
+
+def sbom_format(data):
+    """Return the SBOM format named by its marker, or None when unrecognised."""
+    markers = []
+    if data.get("bomFormat") == "CycloneDX":
+        markers.append("cyclonedx")
+    if isinstance(data.get("spdxVersion"), str) and data["spdxVersion"].startswith(
+        "SPDX-"
+    ):
+        markers.append("spdx")
+    if "artifacts" in data and ("schema" in data or "descriptor" in data):
+        markers.append("syft")
+    if len(markers) > 1:
+        raise ValueError("SBOM carries conflicting format markers: " + ", ".join(markers))
+    return markers[0] if markers else None
+
+
 class Database:
     def __init__(self, path, now=None, host_context=None):
         if host_context is not None and not isinstance(host_context, dict):
@@ -35,6 +115,13 @@ class Database:
             + "?mode=ro",
             uri=True,
         )
+        try:
+            self._load()
+        except BaseException:
+            self.db.close()
+            raise
+
+    def _load(self):
         self.db.row_factory = sqlite3.Row
         if not self.db.execute(
             "select 1 from sqlite_schema where type='table' and name='quarantine'"
@@ -47,7 +134,6 @@ class Database:
             ).fetchone()[0]
             != "knowledge"
         ):
-            self.db.close()
             raise ValueError(
                 "Use knowledge.db for resource queries; xeol.db is the compact scanner export"
             )
@@ -232,7 +318,17 @@ class Database:
             "scope": scope,
             "status": "unknown",
         }
-        result.update(package_evidence_lookup(self.db, p, self.now))
+        lookup_identity = without_default_qualifiers(p)
+        identities = [identity]
+        if lookup_identity != identity:
+            identities.append(lookup_identity)
+            result["lookup_identity"] = lookup_identity
+            result["qualifier_normalization"] = (
+                "PURL-spec default qualifier values do not change package identity"
+            )
+        result.update(
+            package_evidence_lookup(self.db, dict(p, identity=lookup_identity), self.now)
+        )
         if advisories and p["type"] in [
             "pypi",
             "npm",
@@ -284,21 +380,34 @@ class Database:
         if self.db.execute(
             "select 1 from sqlite_master where name='identity_warnings'"
         ).fetchone():
-            warning = self.db.execute(
-                "select reason from identity_warnings where identity=?", (identity,)
-            ).fetchone()
+            warning = next(
+                (
+                    row
+                    for candidate in identities
+                    for row in [
+                        self.db.execute(
+                            "select reason from identity_warnings where identity=?",
+                            (candidate,),
+                        ).fetchone()
+                    ]
+                    if row
+                ),
+                None,
+            )
             if warning:
                 result.update(
                     coverage="unverified_identifier", reason=warning["reason"]
                 )
                 return result
-        reasons = self.blocked.get(identity, [])
+        reasons = [x for candidate in identities for x in self.blocked.get(candidate, [])]
         if reasons and not (
             scope == "upstream" and all("downstream support" in x for x in reasons)
         ):
             result.update(coverage="withheld", reason="; ".join(sorted(set(reasons))))
             return result
-        maps = self.identity_mappings(identity)
+        maps = next(
+            (m for m in map(self.identity_mappings, identities) if m), []
+        )
         if not maps and p["qualifiers"] and scope == "upstream" and not p["subpath"]:
             maps = self.identity_mappings(p["bare"])
             result["identity_context"] = (
@@ -347,21 +456,10 @@ class Database:
                         cycle=cycle["release_cycle"],
                         eol_date=date,
                     )
-                    if flag == 1:
-                        result["status"] = "eol"
-                    elif date and not date.startswith("0001-01-01"):
-                        result["status"] = (
-                            "eol"
-                            if datetime.date.fromisoformat(date[:10]) <= self.now.date()
-                            else "supported"
-                        )
-                    elif flag == 0:
-                        result["status"] = "supported"
-                        result["reason"] = (
-                            "source explicitly reports not EOL; no deadline published"
-                        )
-                    else:
-                        result["reason"] = "cycle lacks support evidence"
+                    status, reason = eol_verdict(date, flag, self.now.date())
+                    result["status"] = status
+                    if reason:
+                        result["reason"] = reason
                     ev = self.db.execute(
                         "select payload from lifecycle_evidence where product_id=? and cycle=?",
                         (pid, cycle["release_cycle"]),
@@ -415,19 +513,10 @@ class Database:
         if not result["freshness"]["usable"]:
             result["reason"] = result["freshness"].get("reason")
             return result
-        if cycle["eol_bool"] == 1:
-            result["status"] = "eol"
-        elif cycle["eol"] and not cycle["eol"].startswith("0001-01-01"):
-            result["status"] = (
-                "eol"
-                if cycle["eol"][:10] <= self.now.date().isoformat()
-                else "supported"
-            )
-        elif cycle["eol_bool"] == 0:
-            result["status"] = "supported"
-            result["reason"] = (
-                "source explicitly reports not EOL; no deadline published"
-            )
+        status, reason = eol_verdict(cycle["eol"], cycle["eol_bool"], self.now.date())
+        result["status"] = status
+        if reason:
+            result["reason"] = reason
         return result
 
     def vendor(
@@ -839,148 +928,183 @@ class Database:
             },
         )
 
-    def sbom(self, data, scope="default", distro=None):
+    def sbom(self, data, scope="default", distro=None, strict=False):
+        """Assess an SBOM's inventory.
+
+        The format marker selects the inventory: CycloneDX (``bomFormat``:
+        ``metadata.component`` and ``components``), SPDX 2.x (``spdxVersion``:
+        ``packages``) or Syft (``artifacts`` with ``schema``/``descriptor``).
+        With ``strict`` (the CLI), an unrecognised format or an empty inventory
+        is invalid input. Without it, a document lacking a marker may carry
+        exactly one of those collections. Malformed fields make only their
+        component unknown; exceeding the nesting or component caps is invalid.
+        """
         if not isinstance(data, dict):
             raise ValueError("SBOM root must be an object")
-        components = data.get(
-            "artifacts", data.get("components", data.get("packages", []))
-        )
+        fmt = sbom_format(data)
+        if fmt is None:
+            if strict:
+                raise ValueError(
+                    "unrecognised SBOM format: expected CycloneDX JSON (bomFormat), "
+                    "SPDX 2.x JSON (spdxVersion) or Syft JSON (artifacts with "
+                    "schema or descriptor)"
+                )
+            present = [k for k in ("components", "packages", "artifacts") if k in data]
+            if len(present) > 1:
+                raise ValueError(
+                    "SBOM without a format marker declares several component collections"
+                )
+            fmt = {"components": "cyclonedx", "packages": "spdx"}.get(
+                present[0] if present else "", "syft"
+            )
+        key = {"cyclonedx": "components", "spdx": "packages", "syft": "artifacts"}[fmt]
+        components = data.get(key, [])
+        if not isinstance(components, list):
+            raise ValueError("SBOM %s collection must be an array" % key)
+        roots = list(components)
+        if fmt == "cyclonedx" and isinstance(data.get("metadata"), dict):
+            if data["metadata"].get("component") is not None:
+                roots.insert(0, data["metadata"]["component"])
         packages = []
 
         def unknown(component, reason, coverage="invalid_component"):
+            name = component.get("name") if isinstance(component, dict) else None
             packages.append(
                 {
-                    "name": component.get("name"),
+                    "name": name,
                     "status": "unknown",
                     "coverage": coverage,
                     "reason": reason,
                 }
             )
 
-        def walk(components):
-            if not isinstance(components, list):
-                unknown({}, "SBOM component collection must be an array")
-                return
-            for c in components:
-                if not isinstance(c, dict):
-                    unknown({}, "SBOM component must be an object")
-                    continue
-                raw = c.get("purl")
-                refs = c.get("externalRefs") or []
-                references = (
-                    [r for r in refs if isinstance(r, dict)]
-                    if isinstance(refs, list)
-                    else []
+        # Iterative pre-order walk: hostile nesting cannot exhaust the stack.
+        stack = [(iter(roots), 1)]
+        seen = 0
+        while stack:
+            iterator, depth = stack[-1]
+            c = next(iterator, StopIteration)
+            if c is StopIteration:
+                stack.pop()
+                continue
+            seen += 1
+            if seen > MAX_SBOM_COMPONENTS:
+                raise ValueError(
+                    "SBOM exceeds the %d component limit" % MAX_SBOM_COMPONENTS
                 )
-                if not raw:
-                    raw = next(
-                        (
-                            r.get("referenceLocator")
-                            for r in references
-                            if r.get("referenceType") == "purl"
-                        ),
-                        None,
+            if not isinstance(c, dict):
+                unknown({}, "SBOM component must be an object")
+                continue
+            try:
+                self._sbom_component(c, scope, distro, packages, unknown)
+            except (ValueError, TypeError) as error:
+                unknown(c, str(error), "invalid_identifier")
+            children = c.get("components", [])
+            if not isinstance(children, list):
+                unknown({}, "SBOM component collection must be an array")
+            elif children:
+                if depth >= MAX_SBOM_DEPTH:
+                    raise ValueError(
+                        "SBOM nesting exceeds the %d level limit" % MAX_SBOM_DEPTH
                     )
-                if raw:
-                    version = c.get("version", c.get("versionInfo"))
-                    try:
-                        if (
-                            not isinstance(raw, str)
-                            or version is not None
-                            and not isinstance(version, str)
-                        ):
-                            raise ValueError(
-                                "PURL and component version must be strings"
-                            )
-                        parsed = parse_purl(raw)
-                        if (
-                            version
-                            and parsed["version"]
-                            and version != parsed["version"]
-                        ):
-                            unknown(
-                                c,
-                                "PURL and component versions disagree",
-                                "conflicting_version",
-                            )
-                        else:
-                            if version and not parsed["version"]:
-                                body, hashsep, fragment = raw.partition("#")
-                                body, sep, query = body.partition("?")
-                                raw = (
-                                    body
-                                    + "@"
-                                    + version
-                                    + (sep + query if sep else "")
-                                    + (hashsep + fragment if hashsep else "")
-                                )
-                            packages.append(self.package(raw, scope, distro))
-                    except (ValueError, TypeError) as error:
-                        unknown(c, str(error), "invalid_identifier")
-                elif (
-                    c.get("cpe")
-                    or c.get("cpes")
-                    or any(
-                        r.get("referenceType") in ["cpe23Type", "cpe22Type"]
-                        for r in references
-                    )
-                ):
-                    candidates = (
-                        [c["cpe"]]
-                        if c.get("cpe")
-                        else c.get("cpes")
-                        or [
-                            r.get("referenceLocator")
-                            for r in references
-                            if r.get("referenceType") in ["cpe23Type", "cpe22Type"]
-                        ]
-                    )
-                    candidates = [
-                        raw.get("cpe") if isinstance(raw, dict) else raw
-                        for raw in candidates
-                    ]
-                    results = [
-                        (
-                            self.cpe(raw, c.get("version", c.get("versionInfo")))
-                            if isinstance(raw, str)
-                            else {
-                                "status": "unknown",
-                                "reason": "CPE identifier must be a string",
-                            }
-                        )
-                        for raw in candidates
-                    ]
-                    known = [r for r in results if r["status"] != "unknown"]
-                    if (
-                        known
-                        and len({(r.get("slug"), r["status"]) for r in known}) == 1
-                        and all(r["status"] != "unknown" for r in results)
-                    ):
-                        packages.append(known[0])
-                    else:
-                        packages.append(
-                            {
-                                "name": c.get("name"),
-                                "status": "unknown",
-                                "coverage": "cpe_context_requires_review",
-                                "cpe_evidence": results,
-                            }
-                        )
-                else:
-                    unknown(
-                        c,
-                        "no package or CPE identity was supplied",
-                        "missing_identifier",
-                    )
-                walk(c.get("components", []))
-
-        walk(components)
+                stack.append((iter(children), depth + 1))
+        if strict and not packages:
+            raise ValueError(
+                "SBOM inventory is empty: no components to assess, so absence of "
+                "EOL findings cannot be established"
+            )
         result = {
+            "format": fmt,
             "packages": packages,
             "summary": dict(collections.Counter(r["status"] for r in packages)),
             "inventory_status": "provided" if packages else "empty",
         }
         return result
+
+    def _sbom_component(self, c, scope, distro, packages, unknown):
+        raw = c.get("purl")
+        refs = c.get("externalRefs") or []
+        references = (
+            [r for r in refs if isinstance(r, dict)] if isinstance(refs, list) else []
+        )
+        if not raw:
+            raw = next(
+                (
+                    r.get("referenceLocator")
+                    for r in references
+                    if r.get("referenceType") == "purl"
+                ),
+                None,
+            )
+        version = c.get("version", c.get("versionInfo"))
+        if raw:
+            if not isinstance(raw, str) or version is not None and not isinstance(
+                version, str
+            ):
+                raise ValueError("PURL and component version must be strings")
+            parsed = parse_purl(raw)
+            if version and parsed["version"] and version != parsed["version"]:
+                unknown(
+                    c, "PURL and component versions disagree", "conflicting_version"
+                )
+                return
+            if version and not parsed["version"]:
+                # Percent-encode so ?, # or @ in a version cannot become
+                # qualifiers, a subpath or a second version separator.
+                body, hashsep, fragment = raw.partition("#")
+                body, sep, query = body.partition("?")
+                raw = (
+                    body
+                    + "@"
+                    + urllib.parse.quote(version, safe="")
+                    + (sep + query if sep else "")
+                    + (hashsep + fragment if hashsep else "")
+                )
+            packages.append(self.package(raw, scope, distro))
+            return
+        cpe_refs = [
+            r.get("referenceLocator")
+            for r in references
+            if r.get("referenceType") in ["cpe23Type", "cpe22Type"]
+        ]
+        if c.get("cpe"):
+            candidates = [c["cpe"]]
+        elif c.get("cpes"):
+            if not isinstance(c["cpes"], list):
+                raise ValueError("cpes must be an array of CPE strings or objects")
+            candidates = c["cpes"]
+        elif cpe_refs:
+            candidates = cpe_refs
+        else:
+            unknown(c, "no package or CPE identity was supplied", "missing_identifier")
+            return
+        candidates = [
+            raw.get("cpe") if isinstance(raw, dict) else raw for raw in candidates
+        ]
+        results = [
+            (
+                self.cpe(raw, version)
+                if isinstance(raw, str)
+                else {"status": "unknown", "reason": "CPE identifier must be a string"}
+            )
+            for raw in candidates
+        ]
+        known = [r for r in results if r["status"] != "unknown"]
+        if (
+            known
+            and len({(r.get("slug"), r["status"]) for r in known}) == 1
+            and all(r["status"] != "unknown" for r in results)
+        ):
+            packages.append(known[0])
+        else:
+            packages.append(
+                {
+                    "name": c.get("name"),
+                    "status": "unknown",
+                    "coverage": "cpe_context_requires_review",
+                    "cpe_evidence": results,
+                }
+            )
 
     def close(self):
         self.db.close()
@@ -1079,15 +1203,17 @@ def main():
                 )
             else:
                 result = db.sbom(
-                    json.loads(pathlib.Path(args.file).read_text()),
-                    args.scope,
-                    args.distro,
+                    load_sbom(args.file), args.scope, args.distro, strict=True
                 )
         finally:
             db.close()
-    except (OSError, ValueError, TypeError, sqlite3.Error) as error:
+    except Exception as error:
+        # Any failure, including RecursionError or MemoryError while decoding
+        # hostile input, is an execution error (3), never a policy result (1/2).
         print(
-            json.dumps({"status": "error", "error": str(error)}),
+            json.dumps(
+                {"status": "error", "error": str(error) or type(error).__name__}
+            ),
             file=__import__("sys").stderr,
         )
         return 3
