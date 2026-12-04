@@ -66,6 +66,21 @@ class GitRangeTests(unittest.TestCase):
         ]:
             self.assertIs(self.assess(commit, events)[0], expected)
 
+    def test_reintroduction_after_fix_is_unknown_not_unaffected(self):
+        self.git("checkout", "--quiet", "--detach", self.fixed)
+        reintroduced = self.commit("reintroduced")
+        refixed = self.commit("fixed again")
+        events = [
+            {"introduced": self.introduced},
+            {"fixed": self.fixed},
+            {"introduced": reintroduced},
+            {"fixed": refixed},
+        ]
+        self.assertIs(self.assess(self.introduced, events)[0], True)
+        self.assertIs(self.assess(self.fixed, events)[0], False)
+        self.assertIsNone(self.assess(reintroduced, events)[0])
+        self.assertIs(self.assess(refixed, events)[0], False)
+
     def test_finite_limit_and_last_affected_are_ancestry_constraints(self):
         events = [{"introduced": "0"}, {"limit": self.fixed}]
         self.assertTrue(self.assess(self.introduced, events)[0])

@@ -8,7 +8,7 @@ The collaboration repository is [glnewton/xeol-maintained](https://github.com/gl
 
 Clone the repository using [the source setup instructions](GETTING_STARTED.md#source-only-setup), create a topic branch and open a pull request. [CONTRIBUTING.md](../CONTRIBUTING.md) defines evidence and review requirements. Repository settings control collaborator access.
 
-Contributor checks run automatically on pushes and pull requests. The full data refresh workflow is manual-only. It retains Actions artifacts for 90 days; permanent database hosting and scheduled operation remain separate operational work. See [GitHub Actions and hosting](OPERATIONS.md#github-actions-and-hosting).
+Contributor checks run on pull requests and pushes to `main`. Scanner checks run when the scanner inputs change and weekly. The full data refresh workflow is manual-only; it can publish an attested GitHub Release behind the `release` environment. See [GitHub Actions and hosting](OPERATIONS.md#github-actions-and-hosting).
 
 ## Create a clean code handoff
 

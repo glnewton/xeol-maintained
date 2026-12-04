@@ -14,7 +14,7 @@ This is the current issue register. The [latest results](evidence/2026-11-17/REA
 | [XEOL-008](#xeol-008-matching-and-cli-contracts-differ) | Explicit assessment aligned in tested scope | Extend supported identifiers/version forms with evidence |
 | [XEOL-009](#xeol-009-source-exceptions-and-feed-drift) | Alternatives and failures retained | Recover remaining publisher resources and image relationships |
 | [XEOL-010](#xeol-010-runtime-and-scanner-validation-limits) | Pinned build and audits implemented | Broaden runtime/security validation and replace local ar backport |
-| [XEOL-011](#xeol-011-release-operation-and-evidence-retention) | Private source hosting; local release/restore implemented | Establish durable data storage and verified refresh operations |
+| [XEOL-011](#xeol-011-release-operation-and-evidence-retention) | Attested GitHub Release publishing and local release/restore implemented | Run and approve a first published refresh; then decide on a schedule |
 | [XEOL-012](#xeol-012-third-party-redistribution-review) | Partial inventory | Resolve source-specific aggregate/data redistribution terms |
 | [XEOL-013](#xeol-013-direct-purl-scans-crash-the-inherited-cli) | Resolved | Keep direct-input regressions passing |
 | [XEOL-014](#xeol-014-dbt-product-and-python-package-lineage) | Open; new mapping withheld | Establish applicable dbt product/package cycles |

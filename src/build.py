@@ -1,6 +1,6 @@
 """Reproducible July-base build with current, scoped lifecycle and advisory evidence."""
 
-import argparse, collections, csv, datetime, hashlib, json, lzma, os, pathlib, re, shutil, sqlite3, tarfile, tempfile, zipfile
+import argparse, collections, csv, datetime, hashlib, json, lzma, os, pathlib, re, shutil, sqlite3, tarfile, tempfile, urllib.parse, zipfile
 from core import parse_purl, name_key, sha, now
 import package_evidence
 from adapters import (
@@ -38,9 +38,67 @@ def write_csv(path, rows):
         w.writerows(rows)
 
 
-def source_coordinate_candidates(name, exact, github):
-    """Fold GitHub repository coordinates only; other ecosystems stay literal."""
-    return exact.get(name, set()) | github.get(name.lower(), set())
+def scanner_spelling(raw):
+    """Spell a bare PURL the way Syft's packageurl-go writes it before '@version'.
+
+    Stock Xeol looks up the text before the first '@' verbatim, so scoped npm
+    names need %40 and Go module paths need literal slashes. The source's own
+    letter case is kept because Syft emits publisher spelling. Qualified,
+    versioned or subpath identities cannot be matched that way and get none.
+    """
+    parsed = parse_purl(raw)
+    if parsed["identity"] != parsed["bare"] or parsed["version"]:
+        return None
+    scheme, _, rest = raw.partition(":")
+    kind, _, path = rest.lstrip("/").partition("/")
+    if scheme.lower() != "pkg" or not path or any(c in path for c in "?#"):
+        return None
+    escaped = [
+        urllib.parse.quote(urllib.parse.unquote(s), safe="$&=:").replace("+", "%2B")
+        for s in urllib.parse.unquote(path).split("/")
+    ]
+    return "pkg:" + kind.lower() + "/" + "/".join(escaped)
+
+
+LEGACY_REGISTRIES = {
+    "pypi.org": "pypi",
+    "www.npmjs.com": "npm",
+    "central.sonatype.com": "maven",
+    "crates.io": "cargo",
+    "www.nuget.org": "nuget",
+    "rubygems.org": "gem",
+}
+
+
+def legacy_ecosystem(product):
+    """Return the PURL type a legacy product's registry permalink establishes."""
+    link = urllib.parse.urlsplit(product["permalink"] or "")
+    if link.scheme == "https" and link.netloc in LEGACY_REGISTRIES:
+        return LEGACY_REGISTRIES[link.netloc]
+    if (product["permalink"] or "").startswith("pkg.xeol.io/") and re.fullmatch(
+        r"[a-z0-9-]+(?:\.[a-z0-9-]+)+(?:/[^/\s]+)+", product["name"] or ""
+    ):
+        return "golang"
+    return None
+
+
+def source_coordinate_candidates(product, exact, github):
+    """Match a legacy product only to a coordinate in its own ecosystem.
+
+    A bare name such as npm `redis` and the Redis server share no identity, so
+    registry products match only coordinates of their own registry type.
+    Component names shaped `owner/repository` keep the case-insensitive GitHub
+    research bridge; other names without an ecosystem get no coordinate link.
+    """
+    name = product["name"] or ""
+    kind = legacy_ecosystem(product)
+    if kind == "maven":
+        name = name.replace(":", "/", 1)
+    if kind is not None:
+        return exact.get((kind, name), set()), kind
+    if re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", name):
+        return github.get(name.lower(), set()), "github"
+    return set(), None
 
 
 def build(base, sources, out, verify_base=True):
@@ -162,6 +220,9 @@ CREATE TABLE feed_coverage(ecosystem TEXT PRIMARY KEY,records INTEGER,matched_re
             )
         oldproducts = {r["id"]: dict(r) for r in db.execute("select * from products")}
         oldpurls = [dict(r) for r in db.execute("select * from purls")]
+        legacy_cpes = collections.defaultdict(set)
+        for r in db.execute("select product_id, cpe from cpes"):
+            legacy_cpes[r[0]].add(r[1])
         oldcycleids = {
             r[0] for r in db.execute("select distinct product_id from cycles")
         }
@@ -186,6 +247,17 @@ CREATE TABLE feed_coverage(ecosystem TEXT PRIMARY KEY,records INTEGER,matched_re
                 (t, r.lastrowid, source, when, reason),
             )
             return r.lastrowid
+
+        def insert_scanner_spelling(raw, key, pid, source, when):
+            spelling = scanner_spelling(raw)
+            if spelling and spelling != key:
+                insert(
+                    "purls",
+                    {"purl": spelling, "product_id": pid},
+                    source,
+                    when,
+                    "stock Xeol lookup spelling of " + key,
+                )
 
         db.executemany(
             "insert into identity_warnings values (?,?,?)",
@@ -284,11 +356,10 @@ CREATE TABLE feed_coverage(ecosystem TEXT PRIMARY KEY,records INTEGER,matched_re
                             "endoflife.date",
                             asof,
                         )
-                    metadata_targets[parsed["path"]].add(pid)
+                        insert_scanner_spelling(i["id"], key, pid, "endoflife.date", asof)
+                    metadata_targets[(parsed["type"], parsed["path"])].add(pid)
                     if parsed["type"] == "github":
                         github_targets[parsed["path"].lower()].add(pid)
-                    if parsed["type"] == "maven":
-                        metadata_targets[parsed["path"].replace("/", ":", 1)].add(pid)
                 if i["type"] == "cpe":
                     insert(
                         "cpes",
@@ -328,12 +399,11 @@ CREATE TABLE feed_coverage(ecosystem TEXT PRIMARY KEY,records INTEGER,matched_re
                 when,
                 evidence,
             )
+            insert_scanner_spelling(key, key, target, "reviewed-publisher-identity", when)
             parsed = parse_purl(key)
-            metadata_targets[parsed["path"]].add(target)
+            metadata_targets[(parsed["type"], parsed["path"])].add(target)
             if parsed["type"] == "github":
                 github_targets[parsed["path"].lower()].add(target)
-            if parsed["type"] == "maven":
-                metadata_targets[parsed["path"].replace("/", ":", 1)].add(target)
         # Explicit legacy ecosystem aliases supported by retrieved source evidence.
         aliases = {
             "pkg:brew/consul": ("consul", "homebrew/consul.rb"),
@@ -358,16 +428,18 @@ CREATE TABLE feed_coverage(ecosystem TEXT PRIMARY KEY,records INTEGER,matched_re
                 asof,
                 evidence,
             )
+            insert_scanner_spelling(identity, identity, pids[slug], "reviewed-alias", asof)
         # The aggregator's Grails coordinate is unresolvable; a published POM establishes grails-core.
         import xml.etree.ElementTree as ET
 
         pom = ET.parse(sources / "grails/grails-core-7.pom").getroot()
         ns = {"m": "http://maven.apache.org/POM/4.0.0"}
-        assert (
+        if not (
             pom.findtext("m:groupId", namespaces=ns) == "org.apache.grails"
             and pom.findtext("m:artifactId", namespaces=ns) == "grails-core"
             and pom.findtext("m:version", namespaces=ns) == "7.0.0"
-        )
+        ):
+            raise ValueError("retained Grails POM no longer establishes grails-core 7.0.0")
         grails = "pkg:maven/org.apache.grails/grails-core"
         current_keys[grails] = pids["grails"]
         db.execute(
@@ -493,16 +565,18 @@ CREATE TABLE feed_coverage(ecosystem TEXT PRIMARY KEY,records INTEGER,matched_re
                 )
         for oid, p in oldproducts.items():
             # Exact CPE or ecosystem coordinate establishes identity, unlike lifecycle-signature equality.
-            targets = cpe_targets.get(p["name"], set())
+            targets = set().union(
+                *(cpe_targets.get(c, set()) for c in legacy_cpes.get(oid, ()))
+            )
             method = "CPE"
             if not targets:
-                targets = source_coordinate_candidates(
-                    p["name"], metadata_targets, github_targets
+                targets, kind = source_coordinate_candidates(
+                    p, metadata_targets, github_targets
                 )
                 method = (
-                    "exact source coordinate"
-                    if targets == metadata_targets.get(p["name"], set())
-                    else "case-insensitive GitHub source coordinate"
+                    "case-insensitive GitHub source coordinate"
+                    if kind == "github"
+                    else "exact " + str(kind) + " source coordinate"
                 )
             if len(targets) == 1:
                 db.execute(
@@ -514,12 +588,17 @@ CREATE TABLE feed_coverage(ecosystem TEXT PRIMARY KEY,records INTEGER,matched_re
         dotnet_deltas = []
         for r in dotnet["releases-index"]:
             date = r.get("eol-date")
-            cycle = r["channel-version"].removesuffix(".0")
+            channel = r["channel-version"]
             pid = pids["dotnet"]
-            prior = db.execute(
-                "select eol from cycles where product_id=? and release_cycle=?",
-                (pid, cycle),
-            ).fetchone()
+            # The aggregator names .NET 5+ channels "8" but .NET Core 1-3 "3.0".
+            prior = None
+            for cycle in dict.fromkeys([channel.removesuffix(".0"), channel]):
+                prior = db.execute(
+                    "select eol from cycles where product_id=? and release_cycle=?",
+                    (pid, cycle),
+                ).fetchone()
+                if prior:
+                    break
             if prior and date:
                 datetime.date.fromisoformat(date)
                 if prior["eol"] != date:
@@ -544,7 +623,8 @@ CREATE TABLE feed_coverage(ecosystem TEXT PRIMARY KEY,records INTEGER,matched_re
                 )
         # Independently confirm the retained historical Vuetify subcycle.
         lts = (sources / "vuetify/lts.md").read_text()
-        assert "July 31st, 2020" in lts
+        if "July 31st, 2020" not in lts:
+            raise ValueError("Vuetify LTS page no longer confirms the 1.5 EOL date")
         db.execute(
             "update row_provenance set source='Vuetify official LTS',as_of=?,reason='vendor confirms 1.5 EOL' where table_name='cycles' and row_id in (select id from cycles where product_id=316510655 and release_cycle='1.5' and eol='2020-07-31')",
             (resource["vuetify/lts.md"]["retrieved_at"],),
@@ -635,7 +715,9 @@ CREATE TABLE feed_coverage(ecosystem TEXT PRIMARY KEY,records INTEGER,matched_re
                     "insert into distro_support values (?,?,?,?,?,?,?,?)",
                     (
                         suite,
-                        package,
+                        # Bookworm lists literal names; package_pattern is a regex
+                        # column shared with trixie, so `libstdc++6` must be escaped.
+                        re.escape(package),
                         status,
                         version,
                         date,
@@ -645,17 +727,6 @@ CREATE TABLE feed_coverage(ecosystem TEXT PRIMARY KEY,records INTEGER,matched_re
                     ),
                 )
         # Index published binary-to-source relationships for every package in both release indexes.
-        targets = {
-            parse_purl(i["id"])["path"].split("/")[-1]
-            for p in products
-            for i in p["identifiers"]
-            if i["type"] == "purl" and i["id"].startswith("pkg:deb/")
-        }
-        targets.update(
-            parse_purl(r["purl"])["path"].split("/")[-1]
-            for r in oldpurls
-            if r["purl"].startswith("pkg:deb/")
-        )
         for suite in ["bookworm", "trixie"]:
             for suffix in ["-packages.xz", "-security-packages.xz"]:
                 fname = "debian/" + suite + suffix
@@ -845,6 +916,20 @@ CREATE TABLE feed_coverage(ecosystem TEXT PRIMARY KEY,records INTEGER,matched_re
                     "permalink": p["permalink"],
                 }
             )
+        # One scanner row per (spelling, product): repeats produce duplicate findings.
+        duplicate_ids = [
+            r[0]
+            for r in db.execute(
+                "select id from purls where id not in "
+                "(select min(id) from purls group by purl, product_id)"
+            )
+        ]
+        for row_id in duplicate_ids:
+            db.execute("delete from purls where id=?", (row_id,))
+            db.execute(
+                "delete from row_provenance where table_name='purls' and row_id=?",
+                (row_id,),
+            )
         counts = {
             t: db.execute("select count(*) from " + t).fetchone()[0]
             for t in TABLES
@@ -866,18 +951,18 @@ CREATE TABLE feed_coverage(ecosystem TEXT PRIMARY KEY,records INTEGER,matched_re
             ]
         }
         for t in ["products", "cycles", "vulns"]:
-            assert counts[t] >= before[t]
+            if counts[t] < before[t]:
+                raise ValueError(t + " lost historical rows")
         for t in ["purls", "cycles", "cpes", "vulns"]:
-            assert (
-                db.execute(
-                    "select count(*) from "
-                    + t
-                    + " x left join products p on p.id=x.product_id where p.id is null"
-                ).fetchone()[0]
-                == 0
-            )
+            if db.execute(
+                "select count(*) from "
+                + t
+                + " x left join products p on p.id=x.product_id where p.id is null"
+            ).fetchone()[0]:
+                raise ValueError(t + " rows reference missing products")
         db.commit()
-        assert db.execute("pragma integrity_check").fetchone()[0] == "ok"
+        if db.execute("pragma integrity_check").fetchone()[0] != "ok":
+            raise ValueError("knowledge database failed integrity_check")
         from policy_coverage import write as write_coverage
 
         coverage = write_coverage(db, temp, products)

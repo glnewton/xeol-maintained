@@ -1,0 +1,71 @@
+name: Maintained scanner
+
+# Builds, tests and audits the patched Xeol scanner. It only runs when the
+# scanner inputs change, plus weekly so new Go vulnerability advisories surface
+# without waiting for a data refresh.
+on:
+  push:
+    branches: [main]
+    paths:
+      - scanner.patch
+      - scripts/build-scanner.sh
+      - scripts/audit-scanner.sh
+      - .github/workflows/scanner.yml
+  pull_request:
+    paths:
+      - scanner.patch
+      - scripts/build-scanner.sh
+      - scripts/audit-scanner.sh
+      - .github/workflows/scanner.yml
+  schedule:
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: scanner-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  GO_VERSION: '1.27.4'
+  GOVULNCHECK_VERSION: 'v1.10.0'
+
+jobs:
+  scanner:
+    name: Build, test and audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache: false
+      # The scanner tree is cloned at a pinned commit inside build-scanner.sh, so
+      # the patch and build script fully determine the module and build cache.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/go/pkg/mod
+            ~/.cache/go-build
+          key: scanner-go${{ env.GO_VERSION }}-${{ hashFiles('scanner.patch', 'scripts/build-scanner.sh') }}
+          restore-keys: scanner-go${{ env.GO_VERSION }}-
+      - name: Build and test the maintained scanner
+        run: scripts/build-scanner.sh
+      - name: Audit scanner source and binary
+        run: |
+          go install "golang.org/x/vuln/cmd/govulncheck@${GOVULNCHECK_VERSION}"
+          scripts/audit-scanner.sh
+      - name: Retain audit results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: scanner-audit-${{ github.run_id }}
+          retention-days: 14
+          if-no-files-found: ignore
+          path: artifacts/scanner-*.json

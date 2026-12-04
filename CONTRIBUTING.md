@@ -14,7 +14,7 @@ python -m compileall -q src scripts tests
 
 These checks work in a source-only checkout, including an extracted code archive. Create a topic branch, make a focused change and open a pull request in [glnewton/xeol-maintained](https://github.com/glnewton/xeol-maintained). For an offline checkout, follow the [source distribution instructions](docs/SHARING.md#recipient-instructions).
 
-Database builds and integration checks are separate from the source checks. Follow [Getting started](docs/GETTING_STARTED.md) to install a release or [Build the database](docs/BUILD_DATABASE.md) to collect and build one. The [checks workflow](.github/workflows/checks.yml) runs the source checks on pushes and pull requests. The [refresh workflow](.github/workflows/refresh.yml) performs the complete network/data build when manually dispatched.
+Database builds and integration checks are separate from the source checks. Follow [Getting started](docs/GETTING_STARTED.md) to install a release or [Build the database](docs/BUILD_DATABASE.md) to collect and build one. The [checks workflow](.github/workflows/checks.yml) runs the source checks on pull requests and pushes to `main`. The [scanner workflow](.github/workflows/scanner.yml) builds and audits the patched scanner when its inputs change. The [refresh workflow](.github/workflows/refresh.yml) performs the complete network/data build when manually dispatched and can publish an attested release.
 
 ## Choose a contribution
 

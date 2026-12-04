@@ -1,0 +1,12 @@
+version: 2
+updates:
+  # Keeps the commit-SHA action pins current; one grouped PR per month.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ['*']
+    commit-message:
+      prefix: ci

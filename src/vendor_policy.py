@@ -172,7 +172,13 @@ def evaluate(rows, phase, entitlement, today, age, edition=None, release=None):
             previous = {date_interval(r["facts"].get(predecessor)) for r in rows}
             if len(previous) != 1:
                 raise ValueError("preceding phase dates disagree")
-            _, previous_end, _ = previous.pop()
+            previous_start, previous_end, previous_precision = previous.pop()
+            if previous_precision == "month" and previous_start <= today <= previous_end:
+                return dict(
+                    result,
+                    phase_status="unknown_within_preceding_month",
+                    reason="preceding phase ends in a month-precision period; exact day is unknown",
+                )
             if today <= previous_end:
                 return dict(
                     result,
