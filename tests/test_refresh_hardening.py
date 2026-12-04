@@ -224,6 +224,7 @@ class StockCheckTests(unittest.TestCase):
         root = pathlib.Path(directory.name)
         source = root / "sources"
         source.mkdir()
+        (source / "products-full.json").write_text('{"result": []}')
         binary = root / "stock-xeol"
         binary.write_text("")
         release = root / "releases/new"
@@ -239,7 +240,9 @@ class StockCheckTests(unittest.TestCase):
             "verify.validate",
             side_effect=lambda *a, **k: calls.append("validate")
             or {"passed": True, "validation_level": "data"},
-        ), patch("backlog.analyze"), patch(
+        ), patch("backlog.analyze"), patch("refresh.aws_comparison.write"), patch(
+            "refresh.aws_comparison.include_legacy_calendars", return_value=[]
+        ), patch(
             "refresh.stock_check",
             side_effect=lambda *a: calls.append("stock") or stock_effect(*a),
         ), patch(

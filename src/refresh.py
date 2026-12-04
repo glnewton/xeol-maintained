@@ -4,10 +4,12 @@ import argparse, datetime, hashlib, json, pathlib, re, subprocess, sys, tarfile,
 from core import sha
 from collect import Collector, collect
 from build import build
+import aws_comparison
 import csv
 import os
 import mapping_evidence
 import registry
+import subversion
 import package_evidence
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -323,6 +325,7 @@ def run(root, source=None, release=None, require_scanner=True, stock_xeol=None):
         source = root / "data/sources" / stamp
         c = collect(source)
         extras(c)
+        subversion.collect(c)
         osv(c)
         registry.collect(source)
         c.records = {
@@ -338,7 +341,8 @@ def run(root, source=None, release=None, require_scanner=True, stock_xeol=None):
             ]
         )
         c.save()
-        products = json.loads((source / "products-full.json").read_bytes())["result"]
+    products = json.loads((source / "products-full.json").read_bytes())["result"]
+    if live_collection:
         package_evidence.collect(c, products)
     summary = build(base, source, release)
     mapping_snapshot = source / "mapping-evidence"
@@ -352,8 +356,16 @@ def run(root, source=None, release=None, require_scanner=True, stock_xeol=None):
             os.getenv("XEOL_AWS_REGION"),
             os.getenv("XEOL_CISCO_EOX_TOKEN"),
         )
-    if mapping_snapshot.is_dir():
+    evidence = (
         mapping_evidence.materialize(mapping_snapshot, release)
+        if mapping_snapshot.is_dir()
+        else []
+    )
+    aws_comparison.write(
+        release / "mapping-aws-comparison.csv",
+        products,
+        aws_comparison.include_legacy_calendars(source, evidence),
+    )
     from package_release import package
 
     summary = package(release)

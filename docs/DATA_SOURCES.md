@@ -4,7 +4,7 @@ The historical snapshot database is one input to the build. Maintained Xeol also
 
 ## Complete source inventory
 
-The [December 2 build record](sources/2026-12-02/README.md) inventories the inputs to the committed scanner database. Its [source manifest](sources/2026-12-02/sources-manifest.json) records all 679 requests, including 658 retained responses and 21 failures. The repository also contains the exact endoflife.date API response used for that build.
+The [December 4 build record](sources/2026-12-04/README.md) links the current public scanner database to its main and mapping source inventories. This update uses the December 4 lifecycle catalog, Apache and NIST Subversion evidence, fresh AWS calendars and retained December 2 inputs. The [December 2 record](sources/2026-12-02/README.md) preserves the previous release.
 
 The [November 17 source inventory](sources/2026-11-17/README.md) records the earlier release:
 
@@ -22,7 +22,7 @@ Each new full build writes its own complete `sources-manifest.json` and `osv-man
 
 | Location | Contents |
 | --- | --- |
-| Git repository | Scanner database and archive, December 2 lifecycle API response, complete deps.dev and Scorecard input archive and evidence database, source manifests, collector code and reviewed identity rules |
+| Git repository | Scanner database and archive, December 4 lifecycle API response, complete deps.dev and Scorecard input archive and evidence database, source manifests, collector code and reviewed identity rules |
 | `data/base/` | The original foundation archive, extracted database and scanner metadata |
 | `data/sources/<snapshot>/` | Original downloaded response files, `manifest.json`, `osv-manifest.json` and `registry-identities.json` |
 | `releases/<release>/release-evidence.tar.gz` | The foundation archive, complete raw source snapshot, exact builder source, runtime context and optional scanner/audit artifacts |

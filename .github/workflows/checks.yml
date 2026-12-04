@@ -35,6 +35,8 @@ jobs:
       - name: Verify published database and input checksums
         working-directory: database
         run: sha256sum --check --strict SHA256SUMS
+      - name: Rebuild published mapping evidence offline and compare its schema and rows
+        run: python scripts/check-mapping-replay.py
       - name: Audit retained Python version parsers
         run: python scripts/audit-python-vendor.py
       - name: Run unit tests without a dataset

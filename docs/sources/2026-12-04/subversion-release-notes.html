@@ -1,0 +1,226 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN" 
+   "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<title>Apache Subversion Release Notes</title>
+<meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<style type="text/css">
+  @import url("/style/site.css");
+</style>
+</head>
+
+<body>
+<div id="site-banner">
+<div style="font-style: italic;" 
+     id="site-banner-apachelogo">
+  <a href="https://www.apache.org/"
+  ><img src="https://apache.org/foundation/press/kit/asf_logo_wide.svg"
+        height="80"
+        alt="Apache Software Foundation" /></a>
+</div>
+<a href="/">
+  <img src="/images/svn-name-banner.svg"
+       width="379" height="80"
+       alt="[S] Subversion"
+       id="site-banner-svnlogo" /></a>
+</div> <!-- #site-banner -->
+
+<div id="site-nav">
+    <label for="hamburger">&#9776;</label>
+    <input type="checkbox" id="hamburger"/>
+  <nav id="site-nav-menu">
+  <p>About Subversion
+    <ul>
+      <li><a href="/news.html">News</a></li>
+      <li><a href="/features.html">Features</a></li>
+      <li><a href="/docs/">Documentation</a></li>
+      <li><a href="/faq.html">FAQ</a></li>
+      <li><a href="/roadmap.html">Roadmap</a></li>
+      <li><a href="/security/">Security</a></li>
+      <li><a href="/quick-start.html">Quick Start</a></li>
+      <li><a href="/blog/">Blog</a></li>
+    </ul>
+  </p>
+  <p>Getting Subversion
+      <ul>
+      <li><a href="/packages.html">Binary Packages</a></li>
+      <li><a href="/download.cgi">Source Download</a></li>
+      <li><a href="/docs/release-notes/">Release Notes</a></li>
+    </ul>
+  </p>
+  <p>Community
+    <ul>
+      <li><a href="/mailing-lists.html">Mailing Lists</a></li>
+      <li><a href="/reporting-issues.html">Reporting Issues</a></li>
+      <li><a href="https://cwiki.apache.org/confluence/display/SVN/">Wiki</a></li>
+      <li><a href="/contributing.html">Getting Involved</a></li>
+      <li><a href="/source-code.html">Source Code</a></li>
+      <li><a class="linkaway"
+             href="https://apache.org/foundation/policies/conduct.html">Code of Conduct</a></li>
+    </ul>
+  </p>
+  <p>About the <acronym title="Apache Software Foundation">ASF</acronym>
+    <ul>
+      <li><a class="linkaway"
+             href="https://www.apache.org/licenses/">License</a></li>
+      <li><a class="linkaway"
+             href="https://www.apache.org/foundation/sponsorship.html">Donate</a></li>
+      <li><a class="linkaway"
+             href="https://www.apache.org/foundation/thanks.html">Thanks</a></li>
+    </ul>
+  </p>
+
+<p id="site-search">
+  <form action="https://www.google.com/search" method="get"
+        style="margin-top: 10px; margin-bottom: 10px; display: inline;">
+  <div style="display: inline;">
+    <input value="subversion.apache.org" name="sitesearch" type="hidden" />
+    <input name="q" id="query" type="text" placeholder="Search..."
+           style="width: 10em"
+           />
+    <input name="Search" value="Go" type="submit"/>
+  </div>
+  </form>
+</p> <!-- #site-search -->
+
+<p id="site-apachecon-block">
+  <p><a href="https://www.apache.org/events/current-event.html"
+    ><img src="https://www.apache.org/events/current-event-125x125.png"
+          alt="ApacheCon"
+  /></a></p>
+</p> <!-- #site-apachecon-block -->
+
+<p id="site-svnbook-block">
+<p>Read the official Subversion
+   documentation <a href="https://svnbook.red-bean.com/" class="linkaway nopadding">online</a>!</p>
+<p><a href="https://svnbook.red-bean.com/"
+      ><img src="/images/svnbook-cover.jpg"
+            alt="Version Control With Subversion"/></a></p>
+</p> <!-- #site-svnbook-block -->
+
+<p id="copyright">
+<p>Copyright &#169; 2026 <a href="https://www.apache.org/" class="nopadding">The Apache
+   Software Foundation</a>, Licensed under
+   the <a href="https://www.apache.org/licenses/LICENSE-2.0" class="nopadding">Apache
+   License, Version 2.0</a>.  Apache, Apache Subversion, and
+   the Apache logo are trademarks of The Apache Software
+   Foundation.  Subversion and the Apache Subversion logo are
+   registered trademarks of The Apache Software Foundation.</p>
+<p><a href="https://privacy.apache.org/policies/privacy-policy-public.html"
+   class="nopadding">Privacy policy</a></p>
+</p> <!-- #copyright -->
+</nav>
+</div> <!-- #site-nav -->
+
+<div id="site-content">
+<div id="site-notice">
+
+<!-- PUT SITE-WIDE NOTICES HERE AS NECESSARY -->
+
+</div> <!-- #site-notice -->
+
+<!-- **************** BEGIN CONTENT ***************** -->
+
+<h1>Apache Subversion Releases</h1>
+
+<p>The Apache Subversion project publishes releases with a relatively high
+degree of regularity.  At any given time, we're working towards our
+next major release while continuing to fix bugs in previous releases.
+Subversion's release compatibility promises make adoption of our
+bugfix releases easy &mdash; you'll find very few, if any, surprises
+in those kinds of releases in terms of features and functionality.  As
+such, the release notes issued for a given major release
+(an <em>X.Y.</em>0 release) remain applicable for patch releases to
+that release line (an <em>X.Y.Z</em> release).  You can find links
+to these release notes below.</p>
+
+<p>Over time and as new major releases come out, we drop official
+support for older release lines.  You'll also find below the project's
+official support status for the various release lines available.</p>
+
+<div class="h2" id="release-notes">
+<h2>Release Notes
+  <a class="sectionlink" href="#release-notes"
+    title="Link to this section"></a>
+</h2>
+
+<!--
+<p>The following are works-in-progress towards future Subversion releases:</p>
+
+<ul id="release-notes-future-list">
+<li><a href="1.15.html">Subversion 1.15</a> – <i>in progress</i></li>
+</ul>
+-->
+
+<p>Here are the release notes for the major Subversion releases:</p> 
+
+<ul id="release-notes-list">
+<li><a href="1.15.html">Subversion 1.15</a> – Pristines on demand, multiple working copy format support, streamy checkouts, CMake support (<i>first released – October 8, 2026</i>)</li>
+<li><a href="1.14.html">Subversion 1.14</a> – (<i>first released – May 27, 2020</i>)</li>
+<li><a href="1.13.html">Subversion 1.13</a> – (<i>first released – October 30, 2019</i>)</li>
+<li><a href="1.12.html">Subversion 1.12</a> – (<i>first released – April 24, 2019</i>)</li>
+<li><a href="1.11.html">Subversion 1.11</a> – Improved shelving, checkpointing, improved tree conflict resolution (<i>first released – October 30, 2018</i>)</li>
+<li><a href="1.10.html">Subversion 1.10</a> – Improved path-based authz, new interactive conflict resolver, LZ4 compression, FSFS format 8, shelving (<i>first released – April 12, 2018</i>)</li>
+<li><a href="1.9.html">Subversion 1.9</a> – FSFS format 7, FSX (<i>first released – August 5, 2015</i>)</li>
+<li><a href="1.8.html">Subversion 1.8</a> – Automatic merge, client-side rename tracking, inherited properties (<i>first released – June 18, 2013</i>)</li>
+<li><a href="1.7.html">Subversion 1.7</a> – WCNG, v2 protocol, svnrdump (<i>first released – October 11, 2011</i>)</li>
+<li><a href="1.6.html">Subversion 1.6</a>
+   (<a href="1.6.zh.html">&#31616;&#20307;&#20013;&#25991;</a>) – tree conflicts, FSFS packing, file externals (<i>first released – March 20, 2009</i>)</li>
+<li><a href="1.5.html">Subversion 1.5</a> – merge tracking, sparse checkouts (<i>first released – June 19, 2008</i>)</li>
+<li><a href="1.4.html">Subversion 1.4</a> – flat-file working copy library, svnsync (<i>first released – September 10, 2006</i>)</li>
+<li><a href="1.3.html">Subversion 1.3</a> – general performance improvements (<i>first released – December 30, 2005</i>)</li>
+<li><a href="1.2.html">Subversion 1.2</a> – peg revs, DAV autoversioning support (<i>first released – May 21, 2005</i>)</li>
+<li><a href="1.1.html">Subversion 1.1</a> – FSFS backend, symlinks (<i>first released – September 29, 2004</i>)</li>
+<li>Subversion 1.0 (<i>first released – February 23, 2004</i>)</li>
+</ul>
+
+<p>For a more complete (albeit less descriptive) list of changes made
+   in individual releases, see
+   the <a href="https://svn.apache.org/repos/asf/subversion/trunk/CHANGES"
+   >CHANGES</a> file.</p>
+
+<p>For a detailed history of every release, please see
+   <a href="release-history.html">release history</a>.</p>
+
+</div> <!-- #release-notes -->
+
+<div class="h2" id="supported-versions">
+<h2>Supported Versions
+  <a class="sectionlink" href="#supported-versions"
+    title="Link to this section"></a>
+</h2>
+
+<p>See <a href="/roadmap.html#release-planning">How We Plan Releases</a>
+   for details of the release schedule and support levels.</p>
+
+<table cellpadding="0" cellspacing="0">
+<thead>
+<tr>
+<th>Version</th>
+<th>Type of support</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1.15.x</td>
+<td>Full support</td>
+</tr>
+<tr>
+<td>1.14.x</td>
+<td>Security-only support and critical bugfixes</td>
+</tr>
+<tr>
+<tr>
+<td>1.13.x and earlier</td>
+<td>No longer supported</td>
+</tr>
+</tbody>
+</table>
+
+</div> <!-- #supported-versions -->
+
+<!-- ***************** END CONTENT ****************** -->
+</div> <!-- #site-content -->
+</body>
+</html>

@@ -21,6 +21,17 @@ Status of the findings in the [December 2 review](2026-12-02-comprehensive-revie
 | Repository growth | Mitigated | `refresh.yml` can publish attested GitHub Releases. Whether to stop committing databases is the owner's decision |
 
 Remaining known limits:
-- The private-address check resolves DNS separately from the connection, so DNS rebinding could get past it, and the check is skipped behind an HTTPS proxy.
+- Behind an HTTPS proxy the proxy resolves names, so the private-address check relies on the proxy's own egress policy. Without a proxy, the collector now checks the address it actually connected to, which closes the DNS-rebinding gap.
 - A restore that fails partway leaves its destination directory in place.
 - Releases validated before these changes lack `release_hashes`, so the report shows them as not bound.
+
+## Merge with main at 518fce9
+
+The December 4 commits on `main` (Subversion support review, AWS calendar comparison, mapping replay, rejected-update check, December 4 database) were merged and reviewed:
+
+- `check-mapping-replay.py` reproduces the published mapping database exactly and now runs in `checks.yml`; `database/SHA256SUMS` verifies. The new rejected-update check in `check-xeol-compat.py` runs inside the refresh, before the pointer moves.
+- The December 4 `xeol.db` changes 8,782 cycle rows (catalog refresh plus Subversion) and adds one CPE, `cpe:2.3:a:apache:subversion`. Products, PURLs and vulns are unchanged.
+- **Fixed:** the Subversion NVD dictionary request was mandatory, so one NVD outage or rate limit failed the whole refresh. A failed request now withholds only the CPE mapping; a missing record or a changed anchor still stops the build.
+- **Fixed:** `subversion.apply` leaked `StopIteration` when the product left the catalog.
+- **Fixed:** the Subversion validation raised `KeyError` when the summary lacked its review; it now records a failed check with a reason.
+- **Not yet applied to the published database:** the December 4 database was built before the scanner-spelling and deduplication fixes. It still has 192 duplicate `(purl, product)` rows and 6 unmatchable `pkg:npm/@scope/...` rows; the next refresh from this branch removes the duplicates and adds the `%40` spellings. The 16 stale legacy Terraform cycles remain: no PURL or CPE reaches them, so they never produce findings.

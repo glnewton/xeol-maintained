@@ -1,6 +1,6 @@
 """Retain public-source snapshots with hashes, bounded downloads, and explicit failures."""
 
-import argparse, concurrent.futures, datetime, email.utils, hashlib, ipaddress, json, os, pathlib, re, socket, tempfile, threading, time, urllib.request, urllib.error, urllib.parse
+import argparse, concurrent.futures, datetime, email.utils, hashlib, http.client, ipaddress, json, os, pathlib, re, socket, tempfile, threading, time, urllib.request, urllib.error, urllib.parse
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 USER_AGENT = "xeol-maintained/1.0 (+https://github.com/glnewton/xeol-maintained)"
@@ -135,11 +135,7 @@ def check_public_host(url):
             return
         raise UnsafeSource("cannot resolve host " + host)
     for info in addresses:
-        address = ipaddress.ip_address(str(info[4][0]).split("%")[0])
-        mapped = getattr(address, "ipv4_mapped", None)
-        if mapped is not None:
-            address = mapped
-        if not address.is_global or address.is_multicast:
+        if not public_address(info[4][0]):
             raise UnsafeSource("host resolves to a non-public address: " + host)
 
 
@@ -167,8 +163,39 @@ class SafeRedirectHandler(urllib.request.HTTPRedirectHandler):
         return new
 
 
+def public_address(raw):
+    address = ipaddress.ip_address(str(raw).split("%")[0])
+    mapped = getattr(address, "ipv4_mapped", None)
+    if mapped is not None:
+        address = mapped
+    return address.is_global and not address.is_multicast
+
+
+class PublicPeerHTTPSConnection(http.client.HTTPSConnection):
+    """Check the address actually connected to, so DNS rebinding between the
+    pre-flight lookup and the connection cannot reach a private service."""
+
+    def connect(self):
+        super().connect()
+        # Through a CONNECT tunnel the peer is the proxy, which resolves the name.
+        if self._tunnel_host:
+            return
+        if not public_address(self.sock.getpeername()[0]):
+            self.sock.close()
+            raise UnsafeSource("connected peer is a non-public address: " + self.host)
+
+
+class PublicPeerHTTPSHandler(urllib.request.HTTPSHandler):
+    def https_open(self, req):
+        if getattr(req, "public_only", False):
+            return self.do_open(
+                PublicPeerHTTPSConnection, req, context=self._context
+            )
+        return super().https_open(req)
+
+
 def safe_opener():
-    return urllib.request.build_opener(SafeRedirectHandler)
+    return urllib.request.build_opener(SafeRedirectHandler, PublicPeerHTTPSHandler)
 
 
 class Collector:

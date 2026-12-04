@@ -206,13 +206,20 @@ class NvdPaginationTests(unittest.TestCase):
             snapshot = Path(tmp) / "mapping"
             mapping_evidence.collect(snapshot, catalog, {"apache-subversion"})
             self.assertEqual(
-                [parse_qs(urlsplit(u).query).get("startIndex") for u in opener.urls],
+                [
+                    parse_qs(urlsplit(u).query).get("startIndex")
+                    for u in opener.urls
+                    if "services.nvd.nist.gov" in u
+                ],
                 [None, ["2"], ["4"]],
             )
             # The NVD host interval still applies between pages.
             self.assertTrue(all(c.args[0] <= 6.1 for c in sleep.call_args_list))
             self.assertEqual(len(sleep.call_args_list), 2)
-            results = {r["name"]: r for r in transform(snapshot)}
+            # AWS calendar pages are always collected; only the NVD pages matter here.
+            results = {
+                r["name"]: r for r in transform(snapshot) if r["name"].startswith("nvd-")
+            }
             self.assertEqual(
                 sorted(results),
                 ["nvd-apache-subversion-2.json", "nvd-apache-subversion-3.json", "nvd-apache-subversion.json"],

@@ -606,6 +606,36 @@ def validate(release, base, sources, scanner=None, require_scanner=False):
                     "SELECT 1 FROM package_evidence_requests q LEFT JOIN resources r ON r.name=q.source "
                     "WHERE r.name IS NULL OR q.url IS NOT r.url OR q.sha256 IS NOT r.sha256 LIMIT 1"
                 ).fetchone()
+        if "subversion/release-notes.html" in source_records:
+            review = summary.get("subversion_review")
+            checks["subversion_review_recorded"] = isinstance(review, dict)
+            if not checks["subversion_review_recorded"]:
+                reasons["subversion_review_recorded"] = (
+                    "summary.json lacks subversion_review although its source was collected"
+                )
+            elif not review["mapping"].startswith("withheld"):
+                anchors = review.get("nvd_anchors") or []
+                checks["subversion_cpe_anchors_present"] = bool(anchors)
+                for version in anchors:
+                    cycle = version.rsplit(".", 1)[0]
+                    result = q.cpe(f"{review['cpe']}:{version}:*:*:*:*:*:*:*")
+                    project = q.product("apache-subversion", version)
+                    phase = review["release_line_phases"][cycle]
+                    expected = "eol" if phase == "No longer supported" else "supported"
+                    checks["subversion_cpe_" + version] = (
+                        result.get("coverage") == "current_cpe_mapping"
+                        and result["status"] == project["status"] == expected
+                    )
+            checks["subversion_debian_scope"] = all(
+                q.package(
+                    f"pkg:deb/debian/subversion@{version}?arch=source", distro=suite
+                ).get("source")
+                != "Apache Subversion"
+                for version, suite in [
+                    ("1.14.2-4+deb12u1", "debian:bookworm"),
+                    ("1.14.5-3", "debian:trixie"),
+                ]
+            )
         checks["reviewed_artifact_identities_have_publisher_evidence"] = bool(
             reviewed
         ) and all(

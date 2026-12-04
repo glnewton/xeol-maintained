@@ -500,3 +500,56 @@ class GitHubAuthTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class PublicPeerTests(unittest.TestCase):
+    """The connected peer is checked, not only the earlier DNS answer."""
+
+    def connect_to(self, peer, tunnel=None):
+        import collect as module
+
+        class Socket:
+            closed = False
+
+            def getpeername(self):
+                return (peer, 443)
+
+            def close(self):
+                self.closed = True
+
+        connection = module.PublicPeerHTTPSConnection("example.org")
+        if tunnel:
+            connection.set_tunnel(tunnel)
+        sock = Socket()
+
+        def fake_connect(self):
+            self.sock = sock
+
+        with patch("http.client.HTTPSConnection.connect", fake_connect):
+            try:
+                connection.connect()
+            except module.UnsafeSource:
+                return False, sock.closed
+        return True, sock.closed
+
+    def test_private_peer_is_refused_after_connect(self):
+        for peer in ["127.0.0.1", "10.0.0.5", "169.254.169.254", "::ffff:192.168.1.1"]:
+            self.assertEqual(self.connect_to(peer), (False, True), peer)
+
+    def test_public_peer_and_proxy_tunnel_are_allowed(self):
+        self.assertEqual(self.connect_to("93.184.216.34"), (True, False))
+        self.assertEqual(self.connect_to("10.0.0.1", tunnel="example.org"), (True, False))
+
+    def test_only_public_only_requests_use_the_checked_connection(self):
+        import collect as module
+
+        handler = module.PublicPeerHTTPSHandler()
+        seen = []
+        handler.do_open = lambda cls, req, **kw: seen.append(cls)
+        plain = module.urllib.request.Request("https://example.org/")
+        checked = module.urllib.request.Request("https://example.org/")
+        checked.public_only = True
+        with patch.object(module.urllib.request.HTTPSHandler, "https_open", lambda s, r: seen.append("default")):
+            handler.https_open(plain)
+        handler.https_open(checked)
+        self.assertEqual(seen, ["default", module.PublicPeerHTTPSConnection])

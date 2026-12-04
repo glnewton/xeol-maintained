@@ -509,7 +509,22 @@ class Database:
             result["reason"] = "no verified cycle for this version"
             return result
         result.update(cycle=cycle["release_cycle"], eol_date=cycle["eol"])
-        result["freshness"] = self.age(r["as_of"])
+        if r["slug"] == "apache-subversion":
+            from subversion import POLICY
+
+            publisher = self.db.execute(
+                "SELECT p.as_of,p.reason,s.url FROM row_provenance p JOIN resources s ON s.name=p.source "
+                "WHERE p.table_name='cycles' AND p.row_id=? AND p.source=?",
+                (cycle["id"], POLICY),
+            ).fetchone()
+            if publisher:
+                result.update(
+                    source="Apache Subversion",
+                    source_as_of=publisher["as_of"],
+                    source_url=publisher["url"],
+                    support_phase=publisher["reason"],
+                )
+        result["freshness"] = self.age(result["source_as_of"])
         if not result["freshness"]["usable"]:
             result["reason"] = result["freshness"].get("reason")
             return result
