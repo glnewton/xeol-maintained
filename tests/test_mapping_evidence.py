@@ -1,3 +1,4 @@
+import contextlib
 import io
 import json
 from pathlib import Path
@@ -89,7 +90,7 @@ class MappingTests(unittest.TestCase):
                 ],
                 path,
             )
-            with sqlite3.connect(path) as db:
+            with contextlib.closing(sqlite3.connect(path)) as db, db:
                 self.assertEqual(
                     db.execute(
                         "select json_extract(payload,'$.model') from mapping_policy_observations where slug='ipad'"

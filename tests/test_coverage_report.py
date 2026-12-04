@@ -1,3 +1,4 @@
+import contextlib
 import hashlib
 import pathlib
 import sqlite3
@@ -169,7 +170,7 @@ class CoverageReportTests(unittest.TestCase):
                 analyze(base, source, release)
             self.assertFalse(base.exists())
             self.assertFalse((release / "knowledge.db").exists())
-            with sqlite3.connect(release / "knowledge.db") as db:
+            with contextlib.closing(sqlite3.connect(release / "knowledge.db")) as db, db:
                 db.executescript(
                     """
                     create table vendor_lifecycle(vendor, product);
@@ -178,7 +179,7 @@ class CoverageReportTests(unittest.TestCase):
                     """
                 )
             db.close()
-            with sqlite3.connect(base) as db:
+            with contextlib.closing(sqlite3.connect(base)) as db, db:
                 db.executescript(
                     """
                     create table products(id, name, permalink);

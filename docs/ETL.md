@@ -132,7 +132,7 @@ Backlogs and evidence may be written for a failed candidate. Their presence does
 
 ## 8. Select the validated local release
 
-After validation passes and evidence retention succeeds, `refresh.py` writes a temporary pointer and atomically replaces local `latest.json`. The pointer identifies the release path, validation level and database, archive and evidence hashes.
+After validation passes, the optional stock Xeol check (`--stock-xeol PATH`) passes and evidence retention succeeds, `refresh.py` writes a uniquely named, fsynced temporary file and atomically replaces local `latest.json`. It refuses to move the pointer to a source snapshot older than the current one. The pointer identifies the release path, validation level and database, archive and evidence hashes.
 
 Any error before this step leaves the previous pointer selected. A failed candidate or source snapshot may remain for diagnosis. The lower-level build, package and validation commands do not modify `latest.json`.
 

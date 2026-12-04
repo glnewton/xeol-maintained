@@ -1,3 +1,4 @@
+import contextlib
 import hashlib
 import json
 import pathlib
@@ -85,7 +86,7 @@ class VerifyGateTests(unittest.TestCase):
             connect_ro(missing)
         self.assertFalse(missing.exists())
         path = self.root / "present.db"
-        with sqlite3.connect(path) as db:
+        with contextlib.closing(sqlite3.connect(path)) as db, db:
             db.execute("create table t(x)")
         db.close()
         before = file_digest(path)
@@ -140,11 +141,11 @@ class VerifyGateTests(unittest.TestCase):
         (release / "1").mkdir(parents=True)
         sources.mkdir()
         knowledge = release / "knowledge.db"
-        with sqlite3.connect(knowledge) as db:
+        with contextlib.closing(sqlite3.connect(knowledge)) as db, db:
             db.executescript(KNOWLEDGE_TABLES)
         db.close()
         base = self.root / "base.db"
-        with sqlite3.connect(base) as db:
+        with contextlib.closing(sqlite3.connect(base)) as db, db:
             db.executescript(BASE_TABLES)
         db.close()
         for name in ["1/xeol.db", "1/metadata.json", "xeol-db.tar.gz"]:

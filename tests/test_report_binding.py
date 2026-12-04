@@ -1,3 +1,4 @@
+import contextlib
 import hashlib
 import json
 import pathlib
@@ -58,7 +59,7 @@ class ReportBindingTests(unittest.TestCase):
         self.release = self.root / "releases/r1"
         (self.release / "1").mkdir(parents=True)
         knowledge = self.release / "knowledge.db"
-        with sqlite3.connect(knowledge) as db:
+        with contextlib.closing(sqlite3.connect(knowledge)) as db, db:
             db.executescript(
                 """
                 create table current_products(slug, product_id);

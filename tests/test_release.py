@@ -1,3 +1,4 @@
+import contextlib
 import pathlib
 import sqlite3
 import sys
@@ -261,7 +262,7 @@ class ReleaseTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             release = pathlib.Path(directory)
             (release / "1").mkdir()
-            with sqlite3.connect(release / "1/xeol.db") as db:
+            with contextlib.closing(sqlite3.connect(release / "1/xeol.db")) as db, db:
                 db.executescript(schema)
             db.close()
             (release / "1/metadata.json").write_text(
@@ -270,7 +271,7 @@ class ReleaseTests(unittest.TestCase):
             (release / "summary.json").write_text(
                 json.dumps({"source_generated_at": "2026-12-02T00:00:00+00:00"})
             )
-            with sqlite3.connect(release / "mapping-evidence.db") as db:
+            with contextlib.closing(sqlite3.connect(release / "mapping-evidence.db")) as db, db:
                 db.executescript(mapping_evidence.SCHEMA)
             db.close()
             (release / "mapping-evidence.json").write_text("[]\n")
@@ -306,10 +307,10 @@ class ReleaseTests(unittest.TestCase):
             release = root / "release"
             (release / "1").mkdir(parents=True)
             for path in [root / "base.db", release / "1/xeol.db", release / "knowledge.db"]:
-                with sqlite3.connect(path) as db:
+                with contextlib.closing(sqlite3.connect(path)) as db, db:
                     db.executescript(legacy)
                 db.close()
-            with sqlite3.connect(release / "knowledge.db") as db:
+            with contextlib.closing(sqlite3.connect(release / "knowledge.db")) as db, db:
                 db.execute("delete from purls")
                 db.executescript(
                     """
@@ -331,7 +332,7 @@ class ReleaseTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "does not reverse"):
                 compare(root / "base.db", release, out)
             self.assertFalse(out.exists())
-            with sqlite3.connect(release / "knowledge.db") as db:
+            with contextlib.closing(sqlite3.connect(release / "knowledge.db")) as db, db:
                 db.execute(
                     "update quarantine set original_row=?",
                     (json.dumps({"id": 1, "product_id": 1, "purl": "pkg:pypi/x"}),),

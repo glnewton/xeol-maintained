@@ -187,6 +187,12 @@ def retain(root, sources, release, scanner=None):
         audit_status["scanner_audit"] = "retained"
     else:
         audit_status["scanner_audit"] = "not applicable: no scanner binary retained"
+    stock = release / "validation/stock-xeol-v0.10.8.json"
+    if stock.is_file():
+        inputs.append(("validation/stock-xeol-v0.10.8.json", stock))
+        audit_status["stock_xeol_check"] = "retained"
+    else:
+        audit_status["stock_xeol_check"] = "not run"
     context = {
         "recorded_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
         "source_revision": revision,
