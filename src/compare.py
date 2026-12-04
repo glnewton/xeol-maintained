@@ -10,6 +10,7 @@ import pathlib
 import shutil
 import sqlite3
 import subprocess
+import tempfile
 
 from core import sha
 
@@ -170,7 +171,8 @@ def scanner_comparison(base, release, scanner, cases_path, out):
         # only test-cache metadata, with the exact unchanged database bytes.
         meta["checksum"] = "sha256:" + sha(database)
         (cache / "metadata.json").write_text(json.dumps(meta, indent=2))
-        assert sha(cache / "xeol.db") == sha(database)
+        if sha(cache / "xeol.db") != sha(database):
+            raise ValueError("scanner test cache copy differs from " + label + " database")
         env = os.environ.copy()
         env.update(
             XEOL_DB_CACHE_DIR=str(cache.parent),
@@ -286,7 +288,10 @@ def compare(base, release, out, scanner=None, cases=None):
             row = db.execute(
                 "select * from base.purls where id=?", (row_id,)
             ).fetchone()
-            assert row is not None and dict(zip(columns, row)) == json.loads(original)
+            if row is None or dict(zip(columns, row)) != json.loads(original):
+                raise ValueError(
+                    "quarantined row does not reverse to the base row: " + str(row_id)
+                )
             quarantined[row_id] = json.loads(original)
         purl_loss = scalar(
             db,
@@ -343,18 +348,29 @@ def compare(base, release, out, scanner=None, cases=None):
         }
     finally:
         db.close()
-    out.mkdir(parents=True)
-    with (out / "purl-redirects.csv").open("w", newline="") as stream:
-        writer = csv.DictWriter(
-            stream, fieldnames=["row_id", "purl", "legacy_id", "current_id"]
-        )
-        writer.writeheader()
-        writer.writerows(redirects)
-    if scanner:
-        result["scanner_comparison"] = scanner_comparison(
-            base, release, pathlib.Path(scanner).resolve(), cases, out
-        )
-    (out / "comparison.json").write_text(json.dumps(result, indent=2) + "\n")
+    # Build in a sibling temporary directory and publish by rename, so a
+    # failure (e.g. a scanner error) never leaves a partial output directory.
+    out.parent.mkdir(parents=True, exist_ok=True)
+    staging = pathlib.Path(tempfile.mkdtemp(prefix="." + out.name + ".", dir=out.parent))
+    try:
+        with (staging / "purl-redirects.csv").open("w", newline="") as stream:
+            writer = csv.DictWriter(
+                stream, fieldnames=["row_id", "purl", "legacy_id", "current_id"]
+            )
+            writer.writeheader()
+            writer.writerows(redirects)
+        if scanner:
+            result["scanner_comparison"] = scanner_comparison(
+                base, release, pathlib.Path(scanner).resolve(), cases, staging
+            )
+        (staging / "comparison.json").write_text(json.dumps(result, indent=2) + "\n")
+        if out.exists():
+            raise ValueError("comparison output appeared while comparing; not replaced")
+        staging.chmod(0o755)
+        staging.rename(out)
+    except BaseException:
+        shutil.rmtree(staging, ignore_errors=True)
+        raise
     return result
 
 
