@@ -31,6 +31,8 @@ The December 4 build records 1,082 requests in the main source manifest and 18 i
 
 The repository includes the December 4 lifecycle API response, the scanner database, and the complete inputs and output for the package evidence supplement. Reproducing the full scanner build also requires its raw source snapshot and foundation archive. [Source availability and retention](docs/DATA_SOURCES.md#source-availability-and-retention)
 
+The [July lifecycle review](docs/evidence/2026-12-04-july/README.md) traces 4,984 original cycle rows to publisher statements. It identifies confirmed dates, changes, month-only evidence, conflicts and missing citations.
+
 ## Mapping evidence for unresolved policies
 
 The refresh collects AWS service support calendars, Repology distribution packages, NIST CPE Dictionary records, Cisco release milestones and Apple hardware-service classifications. The standalone SQLite output supports policy-by-policy review. [Source inventory, build and query guide](docs/MAPPING_EVIDENCE.md)

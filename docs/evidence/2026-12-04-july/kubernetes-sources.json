@@ -1,0 +1,199 @@
+[
+  {
+    "cycle": "1.16",
+    "july_date": "2020-08-04",
+    "archive_date": "2020-09-02",
+    "rows": 32,
+    "interpretation": "The August 31 policy article applies the previous three-minor support policy and says 1.16 was already out of support following the August 26 release of 1.19. A release manager records September 2 as the last patch target, and the later non-active branch table uses September 2 as EOL. Neither gives August 4. The current archive cannot establish an uncontested transition day.",
+    "sources": [
+      {
+        "url": "https://kubernetes.io/releases/patch-releases/",
+        "sha256": "3bc3c108a6a9bd02586d9475563ec9d2b7c075f7ab43c84185e864a9ece3e4ba",
+        "retrieved_at": "2026-12-02T00:24:49.835126+00:00"
+      },
+      {
+        "url": "https://kubernetes.io/blog/2020/08/31/kubernetes-1-19-feature-one-year-support/",
+        "sha256": "ab9ba217ae64156872f5bed268eae4a5f6b783ea245793db27779a2dd0d3854f",
+        "retrieved_at": "2026-12-04T12:41:56.773599+00:00"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kubernetes/sig-release/3a716642b897062efcd446dedb3febe26757ad81/releases/patch-releases.md",
+        "sha256": "e2ae5d07b92073335548c9ca9fe53befe8b2fac567f5ffe067de05b9f3ccee69",
+        "retrieved_at": "2026-12-04T12:41:56.503147+00:00"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kubernetes/sig-release/cf10ffe486148dfa645d2de88b7dc5e5a2a6b51e/releases/patch-releases.md",
+        "sha256": "8de57ea14a58a15676766730c14b39b23f596e3516690371539961730e63b5f1",
+        "retrieved_at": "2026-12-04T12:41:56.539274+00:00"
+      }
+    ]
+  },
+  {
+    "cycle": "1.17",
+    "july_date": "2020-12-25",
+    "archive_date": "2021-01-13",
+    "rows": 36,
+    "interpretation": "The December SIG Release schedule gives January 30 as end of life and January 13 as the final patch target. January\u2019s non-active branch table and the current archive call January 13 EOL. Both contemporaneous sources put the endpoint in January 2021, later than July\u2019s December 2020 baseline. They disagree on the exact day.",
+    "sources": [
+      {
+        "url": "https://kubernetes.io/releases/patch-releases/",
+        "sha256": "3bc3c108a6a9bd02586d9475563ec9d2b7c075f7ab43c84185e864a9ece3e4ba",
+        "retrieved_at": "2026-12-02T00:24:49.835126+00:00"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kubernetes/sig-release/cf10ffe486148dfa645d2de88b7dc5e5a2a6b51e/releases/patch-releases.md",
+        "sha256": "8de57ea14a58a15676766730c14b39b23f596e3516690371539961730e63b5f1",
+        "retrieved_at": "2026-12-04T12:41:56.539274+00:00"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kubernetes/sig-release/9915178119ddeb2a6dde3c8fb50702dbd4227fde/releases/patch-releases.md",
+        "sha256": "6de16520fa6fe12d0f5cf865fe95cb16795c2e32c8ed41a3c2e2a02a032b7298",
+        "retrieved_at": "2026-12-04T12:41:56.539567+00:00"
+      }
+    ]
+  },
+  {
+    "cycle": "1.22",
+    "july_date": "2022-10-28",
+    "archive_date": "2022-12-08",
+    "rows": 36,
+    "interpretation": "The published schedule specifies October 28. The contemporaneous inactive-branch history records three entries: scheduled October 28 and two later dates, each explicitly marked as an after-EOL patch. The current table retains only December 8 alongside the after-EOL note. October 28 is supported for ordinary branch support; December 8 identifies the exceptional final patch.",
+    "sources": [
+      {
+        "url": "https://kubernetes.io/releases/patch-releases/",
+        "sha256": "3bc3c108a6a9bd02586d9475563ec9d2b7c075f7ab43c84185e864a9ece3e4ba",
+        "retrieved_at": "2026-12-02T00:24:49.835126+00:00"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kubernetes/website/release-1.24/content/en/releases/patch-releases.md",
+        "sha256": "3ce95296e728e0e1cecf467483d4dfbd7721215942f93e1734b113ce0534c6aa",
+        "retrieved_at": "2026-12-04T12:41:56.111110+00:00"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kubernetes/website/release-1.25/data/releases/eol.yaml",
+        "sha256": "fd912bc60e017c6bc26ebd15c3106ad8dfe1d494a9a757b37ee50ae27e7fc07f",
+        "retrieved_at": "2026-12-04T12:41:56.074812+00:00"
+      }
+    ]
+  },
+  {
+    "cycle": "1.25",
+    "july_date": "2023-10-27",
+    "archive_date": "2023-10-28",
+    "rows": 34,
+    "interpretation": "The initial release-1.25 active schedule used October 27. The revised release-1.26 active schedule changed the same EOL field to October 28. The final archive retains October 28 and identifies the November patch as after EOL. This is a day-precise revision corroborated independently of the final patch target.",
+    "sources": [
+      {
+        "url": "https://kubernetes.io/releases/patch-releases/",
+        "sha256": "3bc3c108a6a9bd02586d9475563ec9d2b7c075f7ab43c84185e864a9ece3e4ba",
+        "retrieved_at": "2026-12-02T00:24:49.835126+00:00"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kubernetes/website/release-1.25/data/releases/schedule.yaml",
+        "sha256": "aff0a1709243b803a91645a03d04a42fa4974f92533a4e2a5a16621269bcabd5",
+        "retrieved_at": "2026-12-04T12:41:56.056221+00:00"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kubernetes/website/release-1.26/data/releases/schedule.yaml",
+        "sha256": "d96eec95876c70be8b423095fa242921f2fa2115b6da24d3eb216674fa7a3207",
+        "retrieved_at": "2026-12-04T12:41:56.042756+00:00"
+      }
+    ]
+  },
+  {
+    "cycle": "1.27",
+    "july_date": "2024-06-28",
+    "archive_date": "2024-07-16",
+    "rows": 34,
+    "interpretation": "The release manager commit removes an explicit June 28 policy EOL and a distinct July 16 patch target for 1.27.16, then writes July 16 as the archived EOL. The contemporary builder wrote next.targetDate into endOfLifeDate. No separate revised policy date is established.",
+    "sources": [
+      {
+        "url": "https://kubernetes.io/releases/patch-releases/",
+        "sha256": "3bc3c108a6a9bd02586d9475563ec9d2b7c075f7ab43c84185e864a9ece3e4ba",
+        "retrieved_at": "2026-12-02T00:24:49.835126+00:00"
+      },
+      {
+        "url": "https://api.github.com/repos/kubernetes/website/commits/285a03ccc1",
+        "sha256": "24222c5fa4e925b2d14ca0351eafda1f8c5dbf9980c49494171ba083216b1fde",
+        "retrieved_at": "2026-12-04T12:41:56.473873+00:00"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kubernetes/release/07fdfe8d3500a1869006ee53f7a6a25abb1ebceb/cmd/schedule-builder/cmd/markdown.go",
+        "sha256": "d48ff715f772c979555a5e6cdb734a93338b04da463732c3129dd53e3b2fd6f8",
+        "retrieved_at": "2026-12-04T12:41:56.215137+00:00"
+      }
+    ]
+  },
+  {
+    "cycle": "1.28",
+    "july_date": "2024-10-28",
+    "archive_date": "2024-10-22",
+    "rows": 32,
+    "interpretation": "The same archive operation replaced the October 28 policy EOL with the October 22 patch target for 1.28.15, six days earlier. No express shortening of support was established.",
+    "sources": [
+      {
+        "url": "https://kubernetes.io/releases/patch-releases/",
+        "sha256": "3bc3c108a6a9bd02586d9475563ec9d2b7c075f7ab43c84185e864a9ece3e4ba",
+        "retrieved_at": "2026-12-02T00:24:49.835126+00:00"
+      },
+      {
+        "url": "https://api.github.com/repos/kubernetes/website/commits/1282d5d81e",
+        "sha256": "ec25ed279c915901ebc2bbf1f6bab2d7c31ae43633847d2ffd8fe5e178b33270",
+        "retrieved_at": "2026-12-04T12:41:56.501917+00:00"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kubernetes/release/f49f759aefcdfd12b74e216b2f7b3631a5dcd779/cmd/schedule-builder/cmd/markdown.go",
+        "sha256": "aafff38611dc366d584612215bbe96f9def08d24715315fa9f3621fc91dee752",
+        "retrieved_at": "2026-12-04T12:41:56.252336+00:00"
+      }
+    ]
+  },
+  {
+    "cycle": "1.30",
+    "july_date": "2025-06-28",
+    "archive_date": "2025-07-15",
+    "rows": 22,
+    "interpretation": "The June 28 EOL and July 15 target for proposed 1.30.15 were removed together. The archive associates July 15 with final patch 1.30.14, whose preceding schedule lists June 17. The archived date cannot establish a July extension of routine support.",
+    "sources": [
+      {
+        "url": "https://kubernetes.io/releases/patch-releases/",
+        "sha256": "3bc3c108a6a9bd02586d9475563ec9d2b7c075f7ab43c84185e864a9ece3e4ba",
+        "retrieved_at": "2026-12-02T00:24:49.835126+00:00"
+      },
+      {
+        "url": "https://api.github.com/repos/kubernetes/website/commits/54d9d4bc58",
+        "sha256": "4f92cb1187d870529029b9c3213ce0312eae5f2e105d63d672fcee12d6307fcc",
+        "retrieved_at": "2026-12-04T12:41:56.509466+00:00"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kubernetes/release/2b3def412aa46d59244751772be5dbcd5c670d96/cmd/schedule-builder/cmd/markdown.go",
+        "sha256": "be627d0cfc5817864b7ad322476c08ab303a990c4a3e2deeac874f61eff8a586",
+        "retrieved_at": "2026-12-04T12:41:56.310433+00:00"
+      }
+    ]
+  },
+  {
+    "cycle": "1.31",
+    "july_date": "2025-10-28",
+    "archive_date": "2025-11-11",
+    "rows": 14,
+    "interpretation": "The archive operation removed October 28 policy EOL and the November 11 final patch target. The release note explains that October patches were consolidated with November and calls 1.31.14 the final patch to honor EOL. It does not explicitly change the ordinary support cutoff to November 11.",
+    "sources": [
+      {
+        "url": "https://kubernetes.io/releases/patch-releases/",
+        "sha256": "3bc3c108a6a9bd02586d9475563ec9d2b7c075f7ab43c84185e864a9ece3e4ba",
+        "retrieved_at": "2026-12-02T00:24:49.835126+00:00"
+      },
+      {
+        "url": "https://api.github.com/repos/kubernetes/website/commits/bfaac3728d",
+        "sha256": "c9d21475d38ff3a77946ea927e7117de315691f33238c1d323025cac2ae3d807",
+        "retrieved_at": "2026-12-04T12:41:56.632386+00:00"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kubernetes/release/c19d9bd2a0fec2d42f9b9916ca38498db944a6d7/cmd/schedule-builder/cmd/markdown.go",
+        "sha256": "4e80bbbaeacd6bf84b3e0ad30369e7d1aec1496e884b61b4174d107f89b23798",
+        "retrieved_at": "2026-12-04T12:41:56.339149+00:00"
+      }
+    ]
+  }
+]

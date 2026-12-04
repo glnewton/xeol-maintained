@@ -1,0 +1,16 @@
+{
+  "july_cycle_rows": 221664,
+  "audited_count": 4984,
+  "unique_product_ids": 238,
+  "decisions": {
+    "confirmed_day": 3817,
+    "boundary_convention": 765,
+    "revised_date": 88,
+    "conflicting_sources": 102,
+    "refined_day": 155,
+    "confirmed_month": 57
+  },
+  "outside_this_review": 216680,
+  "original_source_recovery_queue_rows_reviewed": 852,
+  "corrections_to_current_scanner_cycles": 5
+}

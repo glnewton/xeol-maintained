@@ -1,0 +1,6 @@
+slug,cycle,catalog_end,publisher_end,source_url,source_sha256,retrieved_at,phase
+kubernetes,1.25,2023-10-27,2023-10-28,https://raw.githubusercontent.com/kubernetes/website/release-1.26/data/releases/schedule.yaml,d96eec95876c70be8b423095fa242921f2fa2115b6da24d3eb216674fa7a3207,2026-12-04T12:41:56.042756+00:00,Kubernetes upstream end of life
+nodejs,11,2019-06-30,2019-06-01,https://raw.githubusercontent.com/nodejs/Release/c3e8696312969c95643cb52f05f124c161db87b2/schedule.json,50fe35a4df02398f741fdffbc666aceca323fcdb7f46d05af93145bf610d0049,2026-12-04T12:27:12.655875+00:00,upstream community support EOL
+ruby,2.5,2021-03-31,2021-04-05,https://www.ruby-lang.org/en/downloads/branches/,b3c56bc91b628624a726c5e1ab23f35adf1170f9c7755a38c0a7c885c7d84e1b,2026-12-02T00:25:05.427176+00:00,upstream community support EOL
+ruby,2.6,2022-03-31,2022-04-12,https://www.ruby-lang.org/en/downloads/branches/,b3c56bc91b628624a726c5e1ab23f35adf1170f9c7755a38c0a7c885c7d84e1b,2026-12-02T00:25:05.427176+00:00,upstream community support EOL
+ruby,3.2,2026-03-31,2026-04-01,https://www.ruby-lang.org/en/downloads/branches/,b3c56bc91b628624a726c5e1ab23f35adf1170f9c7755a38c0a7c885c7d84e1b,2026-12-02T00:25:05.427176+00:00,upstream community support EOL

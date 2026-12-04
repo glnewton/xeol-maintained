@@ -1,0 +1,230 @@
+{
+  "base_sha256": "39d5aa84d295c9b029f4ef5ee5debabe96d7f2b726ea61cfd7461583dd7d0d6a",
+  "base_build": "2026-07-23T02:52:49.249392324Z",
+  "schema_version": 1,
+  "schema": {
+    "products": [
+      "id",
+      "name",
+      "permalink"
+    ],
+    "cycles": [
+      "id",
+      "lts",
+      "release_cycle",
+      "eol",
+      "eol_bool",
+      "latest_release",
+      "latest_release_date",
+      "release_date",
+      "support",
+      "product_id",
+      "product_name",
+      "product_permalink"
+    ],
+    "vulns": [
+      "id",
+      "version",
+      "issue_count",
+      "issues",
+      "product_id"
+    ],
+    "purls": [
+      "id",
+      "purl",
+      "product_id"
+    ],
+    "cpes": [
+      "id",
+      "cpe",
+      "product_id"
+    ],
+    "id": [
+      "build_timestamp",
+      "schema_version"
+    ]
+  },
+  "july_cycle_rows": 221664,
+  "july_products": 90823,
+  "cycle_rows_without_product": 0,
+  "cycle_product_permalink": {
+    "sql_null": 221645,
+    "empty_string": 0,
+    "whitespace_only": 0,
+    "opaque_xeol_component": 0,
+    "registry_url": 0,
+    "other_external_url": 0,
+    "bare_slug": 19,
+    "malformed_or_unrecognized": 0
+  },
+  "cycle_product_permalink_slug_values": {
+    "terraform": 16,
+    "terraform-provider-aws": 3
+  },
+  "cycle_rows_by_parent_product_permalink": {
+    "sql_null": 0,
+    "empty_string": 0,
+    "whitespace_only": 0,
+    "opaque_xeol_component": 215054,
+    "registry_url": 6591,
+    "other_external_url": 0,
+    "bare_slug": 19,
+    "malformed_or_unrecognized": 0
+  },
+  "unique_products_with_cycles_by_permalink": {
+    "sql_null": 0,
+    "empty_string": 0,
+    "whitespace_only": 0,
+    "opaque_xeol_component": 1845,
+    "registry_url": 44,
+    "other_external_url": 0,
+    "bare_slug": 2,
+    "malformed_or_unrecognized": 0
+  },
+  "all_products_by_permalink": {
+    "sql_null": 0,
+    "empty_string": 0,
+    "whitespace_only": 0,
+    "opaque_xeol_component": 16133,
+    "registry_url": 74688,
+    "other_external_url": 0,
+    "bare_slug": 2,
+    "malformed_or_unrecognized": 0
+  },
+  "registry_hosts": {
+    "central.sonatype.com": {
+      "products_total": 16597,
+      "products_with_cycles": 22,
+      "cycles": 3650
+    },
+    "crates.io": {
+      "products_total": 6000,
+      "products_with_cycles": 0,
+      "cycles": 0
+    },
+    "pypi.org": {
+      "products_total": 30054,
+      "products_with_cycles": 5,
+      "cycles": 531
+    },
+    "rubygems.org": {
+      "products_total": 100,
+      "products_with_cycles": 2,
+      "cycles": 213
+    },
+    "www.npmjs.com": {
+      "products_total": 17222,
+      "products_with_cycles": 12,
+      "cycles": 1941
+    },
+    "www.nuget.org": {
+      "products_total": 4715,
+      "products_with_cycles": 3,
+      "cycles": 256
+    }
+  },
+  "cycle_rows_by_direct_and_parent_permalink": [
+    {
+      "direct": "bare_slug",
+      "parent": "bare_slug",
+      "cycles": 19
+    },
+    {
+      "direct": "sql_null",
+      "parent": "opaque_xeol_component",
+      "cycles": 215054
+    },
+    {
+      "direct": "sql_null",
+      "parent": "registry_url",
+      "cycles": 6591
+    }
+  ],
+  "examples": {
+    "opaque_xeol_component": {
+      "cycle_id": 1,
+      "product_id": 952609662,
+      "product": "Standard RP-VA",
+      "release_cycle": "6.7.4.3",
+      "cycle_permalink": null,
+      "product_permalink": "pkg.xeol.io/component/c_AZDGwKKUA3h4gA9PhkEFiTrCN95dZs67vVMNiNPcBQvZ"
+    },
+    "rubygems.org": {
+      "cycle_id": 554,
+      "product_id": 394195325,
+      "product": "rails",
+      "release_cycle": "7.0",
+      "cycle_permalink": null,
+      "product_permalink": "https://rubygems.org/gems/rails"
+    },
+    "central.sonatype.com": {
+      "cycle_id": 564,
+      "product_id": -355928871,
+      "product": "org.springframework.boot:spring-boot-autoconfigure",
+      "release_cycle": "2.0",
+      "cycle_permalink": null,
+      "product_permalink": "https://central.sonatype.com/artifact/org.springframework.boot/spring-boot-autoconfigure"
+    },
+    "www.npmjs.com": {
+      "cycle_id": 571,
+      "product_id": -1323861086,
+      "product": "@angular/core",
+      "release_cycle": "12",
+      "cycle_permalink": null,
+      "product_permalink": "https://www.npmjs.com/package/@angular/core"
+    },
+    "www.nuget.org": {
+      "cycle_id": 1663,
+      "product_id": -324950328,
+      "product": "Microsoft.NETCore.App",
+      "release_cycle": "5",
+      "cycle_permalink": null,
+      "product_permalink": "https://www.nuget.org/packages/Microsoft.NETCore.App"
+    },
+    "pypi.org": {
+      "cycle_id": 1841,
+      "product_id": -2027557601,
+      "product": "django",
+      "release_cycle": "2.1",
+      "cycle_permalink": null,
+      "product_permalink": "https://pypi.org/project/django"
+    },
+    "terraform": {
+      "cycle_id": 221646,
+      "product_id": 2147442908,
+      "product": "Terraform",
+      "release_cycle": "1.15",
+      "cycle_permalink": "terraform",
+      "product_permalink": "terraform"
+    },
+    "terraform-provider-aws": {
+      "cycle_id": 221662,
+      "product_id": 2147442909,
+      "product": "Terraform AWS Provider",
+      "release_cycle": "4",
+      "cycle_permalink": "terraform-provider-aws",
+      "product_permalink": "terraform-provider-aws"
+    }
+  },
+  "maintained_row_provenance_among_original_cycle_ids": {
+    "july-mirror": 221640,
+    "Vuetify official LTS": 24
+  },
+  "maintained_provenance_by_parent_permalink": {
+    "july-mirror": {
+      "opaque_xeol_component": 215054,
+      "registry_url": 6567,
+      "bare_slug": 19
+    },
+    "Vuetify official LTS": {
+      "registry_url": 24
+    }
+  },
+  "interpretation": [
+    "The cycle schema has no source/citation column. A product permalink identifies a product.",
+    "Opaque Xeol strings are scheme-less component identifiers. Registry pages are package coordinates.",
+    "A SQL NULL in the cycle permalink does not establish an absent parent product identity.",
+    "The original snapshot contains neither publisher citations per cycle nor source retrieval times.",
+    "Published maintained provenance records which input supplied the row, independently of how a publisher may now corroborate its dates."
+  ]
+}

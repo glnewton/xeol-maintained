@@ -1,0 +1,25 @@
+project,cycle,july_end,publisher_end,decision,resolved_end,phase,source_url,row_count
+Amazon RDS for MariaDB,10.5,2026-02-28,2026-08-31,revised_date,2026-08-31,RDS end of standard support date,https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/MariaDB.Concepts.VersionMgmt.html,10
+Amazon RDS for MariaDB,10.6,2026-07-31,2026-12-31,revised_date,2026-12-31,RDS end of standard support date,https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/MariaDB.Concepts.VersionMgmt.html,10
+"Dynamics 365 for Customer Engagement Apps, version 9.x (on-premises update)",Service Pack 1 (ver 9.1),2029-01-10,2031-01-10,revised_date,2031-01-10,end of extended support for Dynamics 9.1 SP1,https://learn.microsoft.com/en-us/lifecycle/products/dynamics-365-for-customer-engagement-apps-version-9x-onpremises-update?branch=live,1
+Microsoft PowerShell,7.5,2026-05-12,2026-11-10,revised_date,2026-11-10,release/servicing end,https://learn.microsoft.com/en-us/powershell/scripting/install/powershell-support-lifecycle?view=powershell-7.6#powershell-end-of-support-dates,2
+django,4.2,2026-04-30,2026-04-07,refined_day,2026-04-07,end of extended support,https://www.djangoproject.com/download/#unsupported-versions,40
+django,5.0,2025-04-30,2025-04-02,refined_day,2025-04-02,end of extended support,https://www.djangoproject.com/download/#unsupported-versions,26
+django,5.1,2025-12-31,2025-12-03,refined_day,2025-12-03,end of extended support,https://www.djangoproject.com/download/#unsupported-versions,14
+kubernetes,1.16,2020-08-04,2020-09-02,conflicting_sources,,Kubernetes upstream end of life,https://kubernetes.io/releases/patch-releases/,32
+kubernetes,1.17,2020-12-25,2021-01,revised_date,2021-01,Kubernetes upstream end of life,https://kubernetes.io/releases/patch-releases/,36
+kubernetes,1.22,2022-10-28,2022-10-28,confirmed_day,2022-10-28,Kubernetes upstream end of life,https://raw.githubusercontent.com/kubernetes/website/release-1.24/content/en/releases/patch-releases.md,36
+kubernetes,1.25,2023-10-27,2023-10-28,refined_day,2023-10-28,Kubernetes upstream end of life,https://raw.githubusercontent.com/kubernetes/website/release-1.26/data/releases/schedule.yaml,34
+kubernetes,1.27,2024-06-28,2024-07-16,conflicting_sources,,Kubernetes upstream end of life,https://kubernetes.io/releases/patch-releases/,34
+kubernetes,1.28,2024-10-28,2024-10,confirmed_month,2024-10,Kubernetes upstream end of life,https://kubernetes.io/releases/patch-releases/,32
+kubernetes,1.30,2025-06-28,2025-07-15,conflicting_sources,,Kubernetes upstream end of life,https://kubernetes.io/releases/patch-releases/,22
+kubernetes,1.31,2025-10-28,2025-11-11,conflicting_sources,,Kubernetes upstream end of life,https://kubernetes.io/releases/patch-releases/,14
+nodejs,11,2019-06-30,2019-06-01,refined_day,2019-06-01,upstream community support EOL,https://raw.githubusercontent.com/nodejs/Release/c3e8696312969c95643cb52f05f124c161db87b2/schedule.json,17
+python,3.10,2026-10-31,2026-10-01,refined_day,2026-10-01,end-of-life,https://devguide.python.org/versions/,17
+python,3.11,2027-10-31,2027-10,confirmed_month,2027-10,security,https://devguide.python.org/versions/,12
+python,3.12,2028-10-31,2028-10,confirmed_month,2028-10,security,https://devguide.python.org/versions/,10
+python,3.13,2029-10-31,2029-10,confirmed_month,2029-10,security,https://devguide.python.org/versions/,3
+ruby,2.5,2021-03-31,2021-04-05,revised_date,2021-04-05,upstream community support EOL,https://www.ruby-lang.org/en/downloads/branches/,10
+ruby,2.6,2022-03-31,2022-04-12,revised_date,2022-04-12,upstream community support EOL,https://www.ruby-lang.org/en/downloads/branches/,11
+ruby,3.1,2025-03-31,2025-03-26,refined_day,2025-03-26,upstream community support EOL,https://www.ruby-lang.org/en/downloads/branches/,7
+ruby,3.2,2026-03-31,2026-04-01,revised_date,2026-04-01,upstream community support EOL,https://www.ruby-lang.org/en/downloads/branches/,8
