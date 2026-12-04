@@ -1,0 +1,72 @@
+{
+  "base_sha256": "39d5aa84d295c9b029f4ef5ee5debabe96d7f2b726ea61cfd7461583dd7d0d6a",
+  "source_generated_at": "2026-12-04T00:13:58+00:00",
+  "source_snapshot_sha256": "774cb95da3d2da2e0294c75a6edfdea2ac7fe8dadc5a3f54bc9cf4a1972c2e48",
+  "database_sha256": "d77341afabbd8eb36353e7a2ed6d61541ca21fcefa579652296bd770952c5d9f",
+  "archive_sha256": "bde0be3fd4e60ce281c284b9f93d0d92b132999817e356db8529b74a9255e1ca",
+  "knowledge_database_sha256": "6e6f95de909e2ce9c24d3da00c40be92a79ca13518cff0b70ee5e0ae9e205ba3",
+  "resources": {
+    "total": 1083,
+    "retrieved": 1013,
+    "failed": 69,
+    "failed_with_publisher_alternative": 6
+  },
+  "reviewed_cycle_corrections": [
+    {
+      "slug": "kubernetes",
+      "cycle": "1.25",
+      "catalog_end": "2023-10-27",
+      "publisher_end": "2023-10-28",
+      "source_url": "https://raw.githubusercontent.com/kubernetes/website/release-1.26/data/releases/schedule.yaml",
+      "source_sha256": "d96eec95876c70be8b423095fa242921f2fa2115b6da24d3eb216674fa7a3207",
+      "retrieved_at": "2026-12-04T12:41:56.042756+00:00",
+      "phase": "Kubernetes upstream end of life",
+      "outcome": "applied"
+    },
+    {
+      "slug": "nodejs",
+      "cycle": "11",
+      "catalog_end": "2019-06-30",
+      "publisher_end": "2019-06-01",
+      "source_url": "https://raw.githubusercontent.com/nodejs/Release/c3e8696312969c95643cb52f05f124c161db87b2/schedule.json",
+      "source_sha256": "50fe35a4df02398f741fdffbc666aceca323fcdb7f46d05af93145bf610d0049",
+      "retrieved_at": "2026-12-04T12:27:12.655875+00:00",
+      "phase": "upstream community support EOL",
+      "outcome": "applied"
+    },
+    {
+      "slug": "ruby",
+      "cycle": "2.5",
+      "catalog_end": "2021-03-31",
+      "publisher_end": "2021-04-05",
+      "source_url": "https://www.ruby-lang.org/en/downloads/branches/",
+      "source_sha256": "b3c56bc91b628624a726c5e1ab23f35adf1170f9c7755a38c0a7c885c7d84e1b",
+      "retrieved_at": "2026-12-02T00:25:05.427176+00:00",
+      "phase": "upstream community support EOL",
+      "outcome": "applied"
+    },
+    {
+      "slug": "ruby",
+      "cycle": "2.6",
+      "catalog_end": "2022-03-31",
+      "publisher_end": "2022-04-12",
+      "source_url": "https://www.ruby-lang.org/en/downloads/branches/",
+      "source_sha256": "b3c56bc91b628624a726c5e1ab23f35adf1170f9c7755a38c0a7c885c7d84e1b",
+      "retrieved_at": "2026-12-02T00:25:05.427176+00:00",
+      "phase": "upstream community support EOL",
+      "outcome": "applied"
+    },
+    {
+      "slug": "ruby",
+      "cycle": "3.2",
+      "catalog_end": "2026-03-31",
+      "publisher_end": "2026-04-01",
+      "source_url": "https://www.ruby-lang.org/en/downloads/branches/",
+      "source_sha256": "b3c56bc91b628624a726c5e1ab23f35adf1170f9c7755a38c0a7c885c7d84e1b",
+      "retrieved_at": "2026-12-02T00:25:05.427176+00:00",
+      "phase": "upstream community support EOL",
+      "outcome": "applied"
+    }
+  ],
+  "builder_revision": "efcbe127bad48b6840ccaff503c21348d85b1727"
+}

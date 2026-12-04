@@ -370,6 +370,9 @@ CREATE TABLE feed_coverage(ecosystem TEXT PRIMARY KEY,records INTEGER,matched_re
                     cpe_targets[i["id"]].add(pid)
         from subversion import apply as apply_subversion
 
+        from july_cycle_review import apply as apply_july_cycle_review
+
+        july_review = apply_july_cycle_review(db, sources, resource, asof)
         subversion_review = apply_subversion(db, sources, resource, products, pids, insert)
         # Reviewed coordinates are admitted only after publisher evidence checks.
         for rule in reviewed_identities:
@@ -1008,6 +1011,8 @@ CREATE TABLE feed_coverage(ecosystem TEXT PRIMARY KEY,records INTEGER,matched_re
             "source_product_ids": pids,
             "scope": "upstream project lifecycle; explicit distro context required for downstream support; historical records are not current evidence",
         }
+        if july_review is not None:
+            summary["reviewed_cycle_corrections"] = july_review
         if subversion_review:
             summary["subversion_review"] = subversion_review
         observations = package_evidence.evidence_records(resources)

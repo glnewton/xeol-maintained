@@ -1,0 +1,713 @@
+{
+  "audit_date": "2026-12-04",
+  "baseline": {
+    "database": "data/base/xeol.db",
+    "database_sha256": "39d5aa84d295c9b029f4ef5ee5debabe96d7f2b726ea61cfd7461583dd7d0d6a",
+    "metadata_built": "2026-07-23T02:52:49Z",
+    "column": "cycles.eol",
+    "phase_metadata": "Phase and observation timestamp are absent in this snapshot column."
+  },
+  "aws_rds_mariadb": {
+    "july_product_id": -1428202217,
+    "cycles": {
+      "10.5": {
+        "july_eol": "2026-02-28",
+        "publisher_date": "2026-08-31",
+        "phase": "RDS end of standard support date",
+        "evidence": "MariaDB 10.5 | RDS end of standard support date | 31 August 2026",
+        "source": {
+          "name": "MariaDB.Concepts.VersionMgmt.html",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/MariaDB.Concepts.VersionMgmt.html",
+          "final_url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/MariaDB.Concepts.VersionMgmt.html",
+          "status": 200,
+          "retrieved_at": "2026-12-04T12:30:03.146890+00:00",
+          "bytes": 81939,
+          "sha256": "ac7ec3f16c138bb17728fd0755122211d2773daff70e4ff059a49b709ab93194",
+          "last_modified": "Fri, 04 Dec 2026 09:04:34 GMT"
+        },
+        "july_cycle_ids": [
+          18858,
+          24070,
+          64603,
+          100475,
+          100476,
+          108274,
+          138037,
+          138038,
+          138039,
+          210459
+        ]
+      },
+      "10.6": {
+        "july_eol": "2026-07-31",
+        "publisher_date": "2026-12-31",
+        "phase": "RDS end of standard support date",
+        "evidence": "MariaDB 10.6 | RDS end of standard support date | 31 December 2026",
+        "source": {
+          "name": "MariaDB.Concepts.VersionMgmt.html",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/MariaDB.Concepts.VersionMgmt.html",
+          "final_url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/MariaDB.Concepts.VersionMgmt.html",
+          "status": 200,
+          "retrieved_at": "2026-12-04T12:30:03.146890+00:00",
+          "bytes": 81939,
+          "sha256": "ac7ec3f16c138bb17728fd0755122211d2773daff70e4ff059a49b709ab93194",
+          "last_modified": "Fri, 04 Dec 2026 09:04:34 GMT"
+        },
+        "july_cycle_ids": [
+          18859,
+          64601,
+          120365,
+          145425,
+          145427,
+          156526,
+          175435,
+          210461,
+          210462,
+          210463
+        ]
+      }
+    },
+    "catalog_chronology": [
+      {
+        "url": "https://raw.githubusercontent.com/endoflife-date/endoflife.date/8523264c3d5f98d2b250a214ed0e4935539c318c/products/amazon-rds-mariadb.md",
+        "sha256": "67e01b09be1e9e3b80b9083ba1faab3786e1fcb0b111a596d962d5344c96bc50",
+        "commit": "8523264c3d5f98d2b250a214ed0e4935539c318c",
+        "committed_at": "2025-08-30T21:31:57Z",
+        "commit_url": "https://github.com/endoflife-date/endoflife.date/commit/8523264c3d5f98d2b250a214ed0e4935539c318c",
+        "parent": "36eceab1f8078b045de22997dc92014f564c71de",
+        "commit_metadata": {
+          "url": "https://api.github.com/repos/endoflife-date/endoflife.date/commits/8523264c3d5f98d2b250a214ed0e4935539c318c",
+          "sha256": "cbe8b495c96e90d7834a6fab5e228698bbf69b7ad7fae523ba75bf6c408df638"
+        },
+        "observed_dates": {
+          "10.6": "2026-07-31",
+          "10.5": "2026-02-28"
+        },
+        "aws_standard_column_configured": true
+      },
+      {
+        "url": "https://raw.githubusercontent.com/endoflife-date/endoflife.date/2af6620a7a007feae649636e77619bbb8fbefe15/products/amazon-rds-mariadb.md",
+        "sha256": "830aded186980cabc3cadbae5630de3081f903fca4fe11782904bc9a115c2557",
+        "commit": "2af6620a7a007feae649636e77619bbb8fbefe15",
+        "committed_at": "2025-11-14T23:50:48Z",
+        "commit_url": "https://github.com/endoflife-date/endoflife.date/commit/2af6620a7a007feae649636e77619bbb8fbefe15",
+        "parent": "2b1989ed284b35bf4d5276802d690a76768be82a",
+        "commit_metadata": {
+          "url": "https://api.github.com/repos/endoflife-date/endoflife.date/commits/2af6620a7a007feae649636e77619bbb8fbefe15",
+          "sha256": "c0cc213d59f080103e349cd931a62cf8b3fa665eaa271c1a4362011e68fa3e03"
+        },
+        "observed_dates": {
+          "10.6": "2026-07-31",
+          "10.5": "2026-05-31"
+        },
+        "aws_standard_column_configured": true
+      },
+      {
+        "url": "https://raw.githubusercontent.com/endoflife-date/endoflife.date/fe167c981523c14f658dc5066b1914c6d43d68fb/products/amazon-rds-mariadb.md",
+        "sha256": "4ac5a906147f8bf2ea29771181d167057f10a8644475bd0ce78e90999897f175",
+        "commit": "fe167c981523c14f658dc5066b1914c6d43d68fb",
+        "committed_at": "2025-12-14T00:36:15Z",
+        "commit_url": "https://github.com/endoflife-date/endoflife.date/commit/fe167c981523c14f658dc5066b1914c6d43d68fb",
+        "parent": "c6767b722187a69b85700c4035daca0bcdf2daf4",
+        "commit_metadata": {
+          "url": "https://api.github.com/repos/endoflife-date/endoflife.date/commits/fe167c981523c14f658dc5066b1914c6d43d68fb",
+          "sha256": "fc72669819bdaf2c8e18cc8c70b9b498dd2da9feb586785ed485efa1498cc8ee"
+        },
+        "observed_dates": {
+          "10.6": "2026-07-31",
+          "10.5": "2026-06-30"
+        },
+        "aws_standard_column_configured": true
+      },
+      {
+        "url": "https://raw.githubusercontent.com/endoflife-date/endoflife.date/0e75d23a007e9646ba88e3286dd49270b27913c3/products/amazon-rds-mariadb.md",
+        "sha256": "18584025cb0d018a53422fc60090e7716446b102a90f1948c1581dc62d32dfff",
+        "commit": "0e75d23a007e9646ba88e3286dd49270b27913c3",
+        "committed_at": "2026-02-25T00:09:25Z",
+        "commit_url": "https://github.com/endoflife-date/endoflife.date/commit/0e75d23a007e9646ba88e3286dd49270b27913c3",
+        "parent": "30d4302e1ebc43a48704d70e79de75186ede128a",
+        "commit_metadata": {
+          "url": "https://api.github.com/repos/endoflife-date/endoflife.date/commits/0e75d23a007e9646ba88e3286dd49270b27913c3",
+          "sha256": "57571e34fa223bc78d8540b536cff7e8af7b2070f2a62c61ce280ef0f3b2ffed"
+        },
+        "observed_dates": {
+          "10.6": "2026-08-31",
+          "10.5": "2026-08-31"
+        },
+        "aws_standard_column_configured": true
+      },
+      {
+        "url": "https://raw.githubusercontent.com/endoflife-date/endoflife.date/c061144b3be692acdd2f8ea8c71bc7be5fac5520/products/amazon-rds-mariadb.md",
+        "sha256": "1f8c135b492768214c2c27718b8e2123ea29a18adc5a70f5f687f37e88119d22",
+        "commit": "c061144b3be692acdd2f8ea8c71bc7be5fac5520",
+        "committed_at": "2026-06-13T00:06:17Z",
+        "commit_url": "https://github.com/endoflife-date/endoflife.date/commit/c061144b3be692acdd2f8ea8c71bc7be5fac5520",
+        "parent": "5d0a3ffcf300d2ef641397b5b099359f0edd4c0b",
+        "commit_metadata": {
+          "url": "https://api.github.com/repos/endoflife-date/endoflife.date/commits/c061144b3be692acdd2f8ea8c71bc7be5fac5520",
+          "sha256": "4c080560ee4f2bd79941a286322c932aad8634474949da5c53abfd5056e077e2"
+        },
+        "observed_dates": {
+          "10.6": "2026-11-30",
+          "10.5": "2026-08-31"
+        },
+        "aws_standard_column_configured": true
+      },
+      {
+        "url": "https://raw.githubusercontent.com/endoflife-date/endoflife.date/c86378a1f38e29616d2a75340cb05ba5069f100a/products/amazon-rds-mariadb.md",
+        "sha256": "c3f1402cbe074d78e0b9b21d00ddc1dfe85cc396b042f7a2bf2a8103387034ba",
+        "commit": "c86378a1f38e29616d2a75340cb05ba5069f100a",
+        "committed_at": "2026-08-16T00:06:40Z",
+        "commit_url": "https://github.com/endoflife-date/endoflife.date/commit/c86378a1f38e29616d2a75340cb05ba5069f100a",
+        "parent": "76edb1a1c2c3ab1482a87a453f4f51aa582f7b71",
+        "commit_metadata": {
+          "url": "https://api.github.com/repos/endoflife-date/endoflife.date/commits/c86378a1f38e29616d2a75340cb05ba5069f100a",
+          "sha256": "1af26d572edde4204c78e6e968d202d409c8d32a2100808266889573e6cb232f"
+        },
+        "observed_dates": {
+          "10.6": "2026-12-31",
+          "10.5": "2026-08-31"
+        },
+        "aws_standard_column_configured": true
+      }
+    ],
+    "source_lineage": "The versioned endoflife.date entries are a historical record of a downstream catalog. The extractor reads the AWS RDS end of standard support date. This is not a second publisher policy.",
+    "documented_old_aws_example": {
+      "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/extended-support-viewing-support-dates.html",
+      "sha256": "7554ac0718f9dc89562612719e0cd9e90fc29e23bd03448745b71b0ade168cb8",
+      "example_record": {
+        "Engine": "mariadb",
+        "MajorEngineVersion": "10.6",
+        "SupportedEngineLifecycles": [
+          {
+            "LifecycleSupportName": "open-source-rds-standard-support",
+            "LifecycleSupportStartDate": "2022-02-03T00:00:00+00:00",
+            "LifecycleSupportEndDate": "2026-07-31T23:59:59.999000+00:00"
+          }
+        ]
+      },
+      "scope": "Undated illustrative CLI response in the AWS User Guide. This records the previous 10.6 date under standard support. It is not a live API observation or an announcement."
+    },
+    "interpretation": "Two named RDS standard-support dates moved later across successive catalog observations. 10.5 had the current date before the July snapshot. 10.6 had moved to November before the snapshot and moved to December in the August catalog. July mirrors the values recorded together in the August 2025 catalog, but this does not date the Xeol source or demonstrate its identity.",
+    "change_announcement": "No dated AWS change announcement independently stating former and replacement dates was located. Dates on commits are catalog observation dates. The current official schedule establishes the endpoints but does not establish the reasons or effective dates of revisions."
+  },
+  "aws_eks": {
+    "july_product_id": -2114347313,
+    "row_count": 207,
+    "equal_rows": 207,
+    "live_calendar_rows": 5,
+    "cycle_comparisons": {
+      "1.25": {
+        "july_eol": "2024-05-01",
+        "publisher_date": "2024-05-01",
+        "phase": "End of standard support",
+        "evidence": "1.25 | End of standard support | May 1, 2024",
+        "source": {
+          "name": "kubernetes-versions-bfe85945a3.adoc",
+          "url": "https://raw.githubusercontent.com/awsdocs/amazon-eks-user-guide/bfe85945a3ff685e9bdd4ac56532e9f344f8f89f/latest/ug/clusters/kubernetes-versions.adoc",
+          "final_url": "https://raw.githubusercontent.com/awsdocs/amazon-eks-user-guide/bfe85945a3ff685e9bdd4ac56532e9f344f8f89f/latest/ug/clusters/kubernetes-versions.adoc",
+          "status": 200,
+          "retrieved_at": "2026-12-04T12:30:03.358822+00:00",
+          "bytes": 16676,
+          "sha256": "70ab0339bdf603710f42a8f9ac98c7308a90b29e937c753929ecb5976cae71c8",
+          "last_modified": null
+        },
+        "july_cycle_ids": [
+          22878,
+          24201,
+          33588,
+          34337,
+          34345,
+          70507,
+          70510,
+          70513,
+          70519,
+          108384,
+          108385,
+          108387,
+          108388,
+          108390,
+          121680,
+          121684,
+          190123,
+          190131,
+          190132,
+          190134,
+          190136,
+          217052,
+          217058,
+          217061,
+          217063
+        ]
+      },
+      "1.24": {
+        "july_eol": "2024-01-31",
+        "publisher_date": "2024-01-31",
+        "phase": "End of standard support",
+        "evidence": "1.24 | End of standard support | January 31, 2024",
+        "source": {
+          "name": "kubernetes-versions-925b4c8d22.adoc",
+          "url": "https://raw.githubusercontent.com/awsdocs/amazon-eks-user-guide/925b4c8d22766c2ca9290aebd343f514ce216de7/latest/ug/clusters/kubernetes-versions.adoc",
+          "final_url": "https://raw.githubusercontent.com/awsdocs/amazon-eks-user-guide/925b4c8d22766c2ca9290aebd343f514ce216de7/latest/ug/clusters/kubernetes-versions.adoc",
+          "status": 200,
+          "retrieved_at": "2026-12-04T12:30:03.329586+00:00",
+          "bytes": 17929,
+          "sha256": "31883951481ca42b5e64428435bdcaf2af060fcff32f88d85fc7e96887b49509",
+          "last_modified": null
+        },
+        "july_cycle_ids": [
+          22879,
+          24202,
+          24203,
+          24206,
+          33589,
+          34338,
+          34343,
+          34347,
+          70511,
+          70516,
+          70518,
+          107686,
+          119754,
+          119756,
+          121675,
+          121677,
+          121678,
+          121679,
+          121681,
+          121683,
+          145538,
+          145551,
+          190121,
+          190124,
+          190137,
+          217043,
+          217053,
+          217059
+        ]
+      },
+      "1.28": {
+        "july_eol": "2024-11-26",
+        "publisher_date": "2024-11-26",
+        "phase": "End of standard support",
+        "evidence": "1.28 | End of standard support | November 26, 2024",
+        "source": {
+          "name": "kubernetes-versions-bfe85945a3.adoc",
+          "url": "https://raw.githubusercontent.com/awsdocs/amazon-eks-user-guide/bfe85945a3ff685e9bdd4ac56532e9f344f8f89f/latest/ug/clusters/kubernetes-versions.adoc",
+          "final_url": "https://raw.githubusercontent.com/awsdocs/amazon-eks-user-guide/bfe85945a3ff685e9bdd4ac56532e9f344f8f89f/latest/ug/clusters/kubernetes-versions.adoc",
+          "status": 200,
+          "retrieved_at": "2026-12-04T12:30:03.358822+00:00",
+          "bytes": 16676,
+          "sha256": "70ab0339bdf603710f42a8f9ac98c7308a90b29e937c753929ecb5976cae71c8",
+          "last_modified": null
+        },
+        "july_cycle_ids": [
+          22880,
+          24196,
+          24197,
+          24204,
+          33585,
+          34339,
+          70506,
+          70509,
+          108383,
+          108395,
+          145543,
+          145546,
+          145548,
+          190125,
+          190130,
+          216352,
+          217046,
+          217055,
+          217056
+        ]
+      },
+      "1.23": {
+        "july_eol": "2023-10-11",
+        "publisher_date": "2023-10-11",
+        "phase": "End of standard support",
+        "evidence": "1.23 | End of standard support | October 11, 2023",
+        "source": {
+          "name": "kubernetes-versions-8d0fb5e9fb.md",
+          "url": "https://raw.githubusercontent.com/awsdocs/amazon-eks-user-guide/8d0fb5e9fbaa3ba2b4236763770dc9b8fb2e6132/doc_source/kubernetes-versions.md",
+          "final_url": "https://raw.githubusercontent.com/awsdocs/amazon-eks-user-guide/8d0fb5e9fbaa3ba2b4236763770dc9b8fb2e6132/doc_source/kubernetes-versions.md",
+          "retrieved_at": "2026-12-04T12:31:32.722287+00:00",
+          "sha256": "5a74b1aac37e24e7f8d3de852d679d55618731ff0ab63674a06e591595ca079a",
+          "status": 200,
+          "bytes": 13268,
+          "last_modified": null
+        },
+        "july_cycle_ids": [
+          22881,
+          24209,
+          34349,
+          69799,
+          119758,
+          145550,
+          145552,
+          190138
+        ]
+      },
+      "1.21": {
+        "july_eol": "2023-02-16",
+        "publisher_date": "2023-02-16",
+        "phase": "End of standard support",
+        "evidence": "1.21 | End of standard support | February 16, 2023",
+        "source": {
+          "name": "kubernetes-versions-b9f25ff34f.md",
+          "url": "https://raw.githubusercontent.com/awsdocs/amazon-eks-user-guide/b9f25ff34fcb296344dbf10b7276799998a00d02/doc_source/kubernetes-versions.md",
+          "final_url": "https://raw.githubusercontent.com/awsdocs/amazon-eks-user-guide/b9f25ff34fcb296344dbf10b7276799998a00d02/doc_source/kubernetes-versions.md",
+          "retrieved_at": "2026-12-04T12:32:29.334177+00:00",
+          "status": 200,
+          "bytes": 14401,
+          "sha256": "b9f3825c509e1cb9eead147097117e29312a7f30e2e2aaa7857cea7fbcdd92f2",
+          "last_modified": null,
+          "commit": "b9f25ff34fcb296344dbf10b7276799998a00d02",
+          "committed_at": "2024-07-15T21:48:43Z",
+          "commit_metadata": {
+            "url": "https://api.github.com/repos/awsdocs/amazon-eks-user-guide/commits/b9f25ff34fcb296344dbf10b7276799998a00d02",
+            "sha256": "e6988e0f8ce556d802c1f78e1879666084b89c15c2654a15f94e7e32b12967e1"
+          }
+        },
+        "july_cycle_ids": [
+          22882,
+          24207,
+          24214,
+          33590,
+          33593,
+          34348,
+          69800,
+          69802,
+          70521,
+          70522,
+          70523,
+          107687,
+          107689,
+          108401,
+          145556,
+          190139,
+          216353
+        ]
+      },
+      "1.20": {
+        "july_eol": "2022-11-01",
+        "publisher_date": "2022-11-01",
+        "phase": "Amazon EKS end of support",
+        "evidence": "1.20 | Amazon EKS end of support | November 1, 2022",
+        "source": {
+          "name": "kubernetes-versions-c2c98d0b0c.md",
+          "url": "https://raw.githubusercontent.com/awsdocs/amazon-eks-user-guide/c2c98d0b0c95cdbc91159cdee219759865a68991/doc_source/kubernetes-versions.md",
+          "final_url": "https://raw.githubusercontent.com/awsdocs/amazon-eks-user-guide/c2c98d0b0c95cdbc91159cdee219759865a68991/doc_source/kubernetes-versions.md",
+          "retrieved_at": "2026-12-04T12:31:32.485416+00:00",
+          "sha256": "8b1c7620745636466f50de92a16bbdaa0e76d453ec4ab76e2233ba09c623d145",
+          "status": 200,
+          "bytes": 39626,
+          "last_modified": null
+        },
+        "july_cycle_ids": [
+          22883,
+          24212,
+          33591,
+          33594,
+          33595,
+          69801,
+          121685,
+          144765,
+          145553,
+          216354,
+          216355,
+          217064,
+          217067,
+          217068
+        ]
+      },
+      "1.19": {
+        "july_eol": "2022-08-01",
+        "publisher_date": "2022-08-01",
+        "phase": "Amazon EKS end of support",
+        "evidence": "1.19 | Amazon EKS end of support | August 1, 2022",
+        "source": {
+          "name": "kubernetes-versions-0c0fc06d91.md",
+          "url": "https://raw.githubusercontent.com/awsdocs/amazon-eks-user-guide/0c0fc06d918c68e61238b1db79bb5af885a84577/doc_source/kubernetes-versions.md",
+          "final_url": "https://raw.githubusercontent.com/awsdocs/amazon-eks-user-guide/0c0fc06d918c68e61238b1db79bb5af885a84577/doc_source/kubernetes-versions.md",
+          "retrieved_at": "2026-12-04T12:31:32.434152+00:00",
+          "sha256": "d93a9497736f28f3b9350262021a0a6aa024f57b69db0906a911168641a886be",
+          "status": 200,
+          "bytes": 41730,
+          "last_modified": null
+        },
+        "july_cycle_ids": [
+          22884,
+          22885,
+          24213,
+          33592,
+          107688,
+          107690,
+          119759,
+          144766,
+          145554,
+          190140,
+          216356
+        ]
+      },
+      "1.31": {
+        "july_eol": "2025-11-26",
+        "publisher_date": "2025-11-26",
+        "phase": "End of standard support",
+        "evidence": "1.31 | End of standard support | November 26, 2025",
+        "source": {
+          "name": "kubernetes-versions.html",
+          "url": "https://docs.aws.amazon.com/eks/latest/userguide/kubernetes-versions.html",
+          "final_url": "https://docs.aws.amazon.com/eks/latest/userguide/kubernetes-versions.html",
+          "status": 200,
+          "retrieved_at": "2026-12-04T12:30:03.255617+00:00",
+          "bytes": 45480,
+          "sha256": "b95b364ea6e748122f41bcc94aacc9fb232784fc11ade462af9689b66c5e3f41",
+          "last_modified": "Fri, 04 Dec 2026 08:30:31 GMT"
+        },
+        "july_cycle_ids": [
+          24195,
+          34334,
+          108382,
+          217044
+        ]
+      },
+      "1.27": {
+        "july_eol": "2024-07-24",
+        "publisher_date": "2024-07-24",
+        "phase": "End of standard support",
+        "evidence": "1.27 | End of standard support | July 24, 2024",
+        "source": {
+          "name": "kubernetes-versions-bfe85945a3.adoc",
+          "url": "https://raw.githubusercontent.com/awsdocs/amazon-eks-user-guide/bfe85945a3ff685e9bdd4ac56532e9f344f8f89f/latest/ug/clusters/kubernetes-versions.adoc",
+          "final_url": "https://raw.githubusercontent.com/awsdocs/amazon-eks-user-guide/bfe85945a3ff685e9bdd4ac56532e9f344f8f89f/latest/ug/clusters/kubernetes-versions.adoc",
+          "status": 200,
+          "retrieved_at": "2026-12-04T12:30:03.358822+00:00",
+          "bytes": 16676,
+          "sha256": "70ab0339bdf603710f42a8f9ac98c7308a90b29e937c753929ecb5976cae71c8",
+          "last_modified": null
+        },
+        "july_cycle_ids": [
+          24198,
+          24205,
+          33586,
+          33587,
+          34335,
+          34336,
+          34340,
+          34346,
+          70504,
+          70512,
+          70514,
+          108386,
+          108397,
+          108399,
+          108400,
+          144763,
+          190119,
+          190126,
+          190129,
+          190133,
+          217047,
+          217050,
+          217051
+        ]
+      },
+      "1.29": {
+        "july_eol": "2025-03-23",
+        "publisher_date": "2025-03-23",
+        "phase": "End of standard support",
+        "evidence": "1.29 | End of standard support | March 23, 2025",
+        "source": {
+          "name": "kubernetes-versions-f61a77a4ac.adoc",
+          "url": "https://raw.githubusercontent.com/awsdocs/amazon-eks-user-guide/f61a77a4ac79c08540a720b5f50e7b64915585cb/latest/ug/versioning/kubernetes-versions.adoc",
+          "final_url": "https://raw.githubusercontent.com/awsdocs/amazon-eks-user-guide/f61a77a4ac79c08540a720b5f50e7b64915585cb/latest/ug/versioning/kubernetes-versions.adoc",
+          "status": 200,
+          "retrieved_at": "2026-12-04T12:30:03.363937+00:00",
+          "bytes": 17029,
+          "sha256": "a5e80881c936e1e8fe0f50775500d26c18886f4a68177bdfc6023aab59493812",
+          "last_modified": null
+        },
+        "july_cycle_ids": [
+          24199,
+          24200,
+          108392,
+          108394,
+          121673,
+          121682,
+          145539,
+          145540,
+          145544,
+          190128,
+          217045,
+          217049,
+          217054
+        ]
+      },
+      "1.26": {
+        "july_eol": "2024-06-11",
+        "publisher_date": "2024-06-11",
+        "phase": "End of standard support",
+        "evidence": "1.26 | End of standard support | June 11, 2024",
+        "source": {
+          "name": "kubernetes-versions-bfe85945a3.adoc",
+          "url": "https://raw.githubusercontent.com/awsdocs/amazon-eks-user-guide/bfe85945a3ff685e9bdd4ac56532e9f344f8f89f/latest/ug/clusters/kubernetes-versions.adoc",
+          "final_url": "https://raw.githubusercontent.com/awsdocs/amazon-eks-user-guide/bfe85945a3ff685e9bdd4ac56532e9f344f8f89f/latest/ug/clusters/kubernetes-versions.adoc",
+          "status": 200,
+          "retrieved_at": "2026-12-04T12:30:03.358822+00:00",
+          "bytes": 16676,
+          "sha256": "70ab0339bdf603710f42a8f9ac98c7308a90b29e937c753929ecb5976cae71c8",
+          "last_modified": null
+        },
+        "july_cycle_ids": [
+          24208,
+          34341,
+          34342,
+          34344,
+          70505,
+          70515,
+          70517,
+          107685,
+          108389,
+          108393,
+          108398,
+          119755,
+          121674,
+          145541,
+          145545,
+          145547,
+          145549,
+          190122,
+          190127,
+          217042,
+          217048,
+          217057,
+          217060,
+          217062
+        ]
+      },
+      "1.22": {
+        "july_eol": "2023-06-04",
+        "publisher_date": "2023-06-04",
+        "phase": "End of standard support",
+        "evidence": "1.22 | End of standard support | June 4, 2023",
+        "source": {
+          "name": "kubernetes-versions-b9f25ff34f.md",
+          "url": "https://raw.githubusercontent.com/awsdocs/amazon-eks-user-guide/b9f25ff34fcb296344dbf10b7276799998a00d02/doc_source/kubernetes-versions.md",
+          "final_url": "https://raw.githubusercontent.com/awsdocs/amazon-eks-user-guide/b9f25ff34fcb296344dbf10b7276799998a00d02/doc_source/kubernetes-versions.md",
+          "retrieved_at": "2026-12-04T12:32:29.334177+00:00",
+          "status": 200,
+          "bytes": 14401,
+          "sha256": "b9f3825c509e1cb9eead147097117e29312a7f30e2e2aaa7857cea7fbcdd92f2",
+          "last_modified": null,
+          "commit": "b9f25ff34fcb296344dbf10b7276799998a00d02",
+          "committed_at": "2024-07-15T21:48:43Z",
+          "commit_metadata": {
+            "url": "https://api.github.com/repos/awsdocs/amazon-eks-user-guide/commits/b9f25ff34fcb296344dbf10b7276799998a00d02",
+            "sha256": "e6988e0f8ce556d802c1f78e1879666084b89c15c2654a15f94e7e32b12967e1"
+          }
+        },
+        "july_cycle_ids": [
+          24210,
+          24211,
+          70520,
+          119757,
+          144764,
+          145555,
+          145557,
+          188032,
+          190135,
+          217065,
+          217066,
+          217069
+        ]
+      },
+      "1.30": {
+        "july_eol": "2025-07-23",
+        "publisher_date": "2025-07-23",
+        "phase": "End of standard support",
+        "evidence": "1.30 | End of standard support | July 23, 2025",
+        "source": {
+          "name": "kubernetes-versions-f61a77a4ac.adoc",
+          "url": "https://raw.githubusercontent.com/awsdocs/amazon-eks-user-guide/f61a77a4ac79c08540a720b5f50e7b64915585cb/latest/ug/versioning/kubernetes-versions.adoc",
+          "final_url": "https://raw.githubusercontent.com/awsdocs/amazon-eks-user-guide/f61a77a4ac79c08540a720b5f50e7b64915585cb/latest/ug/versioning/kubernetes-versions.adoc",
+          "status": 200,
+          "retrieved_at": "2026-12-04T12:30:03.363937+00:00",
+          "bytes": 17029,
+          "sha256": "a5e80881c936e1e8fe0f50775500d26c18886f4a68177bdfc6023aab59493812",
+          "last_modified": null
+        },
+        "july_cycle_ids": [
+          70503,
+          70508,
+          108391,
+          108396,
+          121676,
+          145542,
+          190120,
+          217041
+        ]
+      },
+      "1.32": {
+        "july_eol": "2026-03-23",
+        "publisher_date": "2026-03-23",
+        "phase": "End of standard support",
+        "evidence": "1.32 | End of standard support | March 23, 2026",
+        "source": {
+          "name": "kubernetes-versions.html",
+          "url": "https://docs.aws.amazon.com/eks/latest/userguide/kubernetes-versions.html",
+          "final_url": "https://docs.aws.amazon.com/eks/latest/userguide/kubernetes-versions.html",
+          "status": 200,
+          "retrieved_at": "2026-12-04T12:30:03.255617+00:00",
+          "bytes": 45480,
+          "sha256": "b95b364ea6e748122f41bcc94aacc9fb232784fc11ade462af9689b66c5e3f41",
+          "last_modified": "Fri, 04 Dec 2026 08:30:31 GMT"
+        },
+        "july_cycle_ids": [
+          217040
+        ]
+      }
+    },
+    "vintage_exception": {
+      "cycle": "1.21",
+      "earlier_document": {
+        "name": "kubernetes-versions-9ea4b60009.md",
+        "url": "https://raw.githubusercontent.com/awsdocs/amazon-eks-user-guide/9ea4b600097eb8626434540756e8adf64b3996aa/doc_source/kubernetes-versions.md",
+        "final_url": "https://raw.githubusercontent.com/awsdocs/amazon-eks-user-guide/9ea4b600097eb8626434540756e8adf64b3996aa/doc_source/kubernetes-versions.md",
+        "retrieved_at": "2026-12-04T12:31:32.540629+00:00",
+        "sha256": "82515a4dbb5cd6992f9732905ca1bf174c2d40d8a2a1e137c31920a9c98e73fd",
+        "status": 200,
+        "bytes": 51002,
+        "last_modified": null,
+        "commit": "9ea4b600097eb8626434540756e8adf64b3996aa",
+        "committed_at": "2023-02-28T22:10:26Z",
+        "commit_metadata": {
+          "url": "https://api.github.com/repos/awsdocs/amazon-eks-user-guide/commits/9ea4b600097eb8626434540756e8adf64b3996aa",
+          "sha256": "5aaa16ce9a2820ea581b30c10ffb2b5ec28c3541105c7c4d6283487ee6ffe6f3"
+        }
+      },
+      "earlier_end_of_support": "2023-02-15",
+      "later_document": {
+        "name": "kubernetes-versions-b9f25ff34f.md",
+        "url": "https://raw.githubusercontent.com/awsdocs/amazon-eks-user-guide/b9f25ff34fcb296344dbf10b7276799998a00d02/doc_source/kubernetes-versions.md",
+        "final_url": "https://raw.githubusercontent.com/awsdocs/amazon-eks-user-guide/b9f25ff34fcb296344dbf10b7276799998a00d02/doc_source/kubernetes-versions.md",
+        "retrieved_at": "2026-12-04T12:32:29.334177+00:00",
+        "status": 200,
+        "bytes": 14401,
+        "sha256": "b9f3825c509e1cb9eead147097117e29312a7f30e2e2aaa7857cea7fbcdd92f2",
+        "last_modified": null,
+        "commit": "b9f25ff34fcb296344dbf10b7276799998a00d02",
+        "committed_at": "2024-07-15T21:48:43Z",
+        "commit_metadata": {
+          "url": "https://api.github.com/repos/awsdocs/amazon-eks-user-guide/commits/b9f25ff34fcb296344dbf10b7276799998a00d02",
+          "sha256": "e6988e0f8ce556d802c1f78e1879666084b89c15c2654a15f94e7e32b12967e1"
+        }
+      },
+      "later_end_of_standard_support": "2023-02-16",
+      "later_end_of_extended_support": "2024-07-15",
+      "interpretation": "The later version explicitly distinguishes standard and extended support. Use February 16 for comparison with the July date. The older February 15 observation remains visible. Neither document describes a one-day policy extension."
+    },
+    "older_phase_labels": "For 1.19 and 1.20 retain the exact AWS label Amazon EKS end of support. No extended-support date is substituted for a July end date."
+  }
+}

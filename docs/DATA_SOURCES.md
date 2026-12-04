@@ -4,7 +4,7 @@ The historical snapshot database is one input to the build. Maintained Xeol also
 
 ## Complete source inventory
 
-The [December 4 build record](sources/2026-12-04/README.md) links the current public scanner database to its main and mapping source inventories. This update uses the December 4 lifecycle catalog, Apache and NIST Subversion evidence, fresh AWS calendars and retained December 2 inputs. The [December 2 record](sources/2026-12-02/README.md) preserves the previous release.
+The [December 4 build record](sources/2026-12-04-r2/README.md) links the current public scanner database to its main and mapping source inventories. This update uses the December 4 lifecycle catalog, Apache and NIST Subversion evidence, fresh AWS calendars, retained December 2 inputs and a local input of five reviewed publisher corrections. The [December 2 record](sources/2026-12-02/README.md) preserves the previous release.
 
 The [November 17 source inventory](sources/2026-11-17/README.md) records the earlier release:
 

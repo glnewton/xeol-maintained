@@ -137,6 +137,9 @@ class Database:
             raise ValueError(
                 "Use knowledge.db for resource queries; xeol.db is the compact scanner export"
             )
+        self.has_cycle_provenance = self.db.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='row_provenance'"
+        ).fetchone() is not None
         self.blocked = collections.defaultdict(list)
         for raw, reason in self.db.execute(
             "select original_row,reason from quarantine where table_name='purls'"
@@ -166,6 +169,26 @@ class Database:
                 "select * from identity_map where identity=?" + compare, (identity,)
             )
         ]
+
+    def apply_reviewed_date_source(self, result, cycle):
+        if not self.has_cycle_provenance:
+            return
+        row = self.db.execute(
+            "SELECT as_of, reason FROM row_provenance WHERE table_name='cycles' "
+            "AND row_id=? AND source='reviews/scanner-corrections.csv'",
+            (cycle["id"],),
+        ).fetchone()
+        if row:
+            review = json.loads(row["reason"])
+            result.update(
+                source="reviewed publisher date",
+                source_url=review["source_url"],
+                source_as_of=row["as_of"],
+                source_sha256=review["source_sha256"],
+                support_phase=review["phase"],
+                catalog_eol_date=review["catalog_end"],
+                freshness=self.age(row["as_of"]),
+            )
 
     def resource_age(self, name):
         row = self.db.execute(
@@ -460,6 +483,10 @@ class Database:
                     result["status"] = status
                     if reason:
                         result["reason"] = reason
+                    self.apply_reviewed_date_source(result, cycle)
+                    if not result["freshness"]["usable"]:
+                        result["status"] = "unknown"
+                        result["reason"] = result["freshness"]["reason"]
                     ev = self.db.execute(
                         "select payload from lifecycle_evidence where product_id=? and cycle=?",
                         (pid, cycle["release_cycle"]),
@@ -470,6 +497,8 @@ class Database:
                             k: facts.get(k)
                             for k in ["eoasFrom", "eolFrom", "eoesFrom", "isMaintained"]
                         }
+                        if "catalog_eol_date" in result:
+                            result["catalog_support_phases"] = result.pop("support_phases")
         return result
 
     def product(self, product, version):
@@ -524,6 +553,7 @@ class Database:
                     source_url=publisher["url"],
                     support_phase=publisher["reason"],
                 )
+        self.apply_reviewed_date_source(result, cycle)
         result["freshness"] = self.age(result["source_as_of"])
         if not result["freshness"]["usable"]:
             result["reason"] = result["freshness"].get("reason")

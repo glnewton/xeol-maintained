@@ -344,6 +344,9 @@ def run(root, source=None, release=None, require_scanner=True, stock_xeol=None):
     products = json.loads((source / "products-full.json").read_bytes())["result"]
     if live_collection:
         package_evidence.collect(c, products)
+        from july_cycle_review import register_snapshot
+
+        register_snapshot(root, c)
     summary = build(base, source, release)
     mapping_snapshot = source / "mapping-evidence"
     if live_collection:

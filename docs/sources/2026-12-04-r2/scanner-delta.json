@@ -1,0 +1,110 @@
+{
+  "unchanged_july_cycle_rows": 221664,
+  "matched_scanner_schema": true,
+  "prior_and_current_row_differences": {
+    "products": [
+      0,
+      0
+    ],
+    "cycles": [
+      5,
+      5
+    ],
+    "purls": [
+      0,
+      0
+    ],
+    "cpes": [
+      0,
+      0
+    ],
+    "vulns": [
+      0,
+      0
+    ]
+  },
+  "updates": [
+    [
+      226076,
+      "kubernetes",
+      "1.25",
+      "2023-10-27",
+      "2023-10-28"
+    ],
+    [
+      227379,
+      "nodejs",
+      "11",
+      "2019-06-30",
+      "2019-06-01"
+    ],
+    [
+      229150,
+      "ruby",
+      "2.5",
+      "2021-03-31",
+      "2021-04-05"
+    ],
+    [
+      229149,
+      "ruby",
+      "2.6",
+      "2022-03-31",
+      "2022-04-12"
+    ],
+    [
+      229145,
+      "ruby",
+      "3.2",
+      "2026-03-31",
+      "2026-04-01"
+    ]
+  ],
+  "project_and_package_queries": [
+    {
+      "slug": "kubernetes",
+      "version": "1.25.0",
+      "project_eol": "2023-10-28",
+      "package": "pkg:github/kubernetes/kubernetes",
+      "package_eol": "2023-10-28",
+      "source_url": "https://raw.githubusercontent.com/kubernetes/website/release-1.26/data/releases/schedule.yaml",
+      "publisher_sha256": "d96eec95876c70be8b423095fa242921f2fa2115b6da24d3eb216674fa7a3207"
+    },
+    {
+      "slug": "nodejs",
+      "version": "11.0",
+      "project_eol": "2019-06-01",
+      "package": "pkg:generic/node",
+      "package_eol": "2019-06-01",
+      "source_url": "https://raw.githubusercontent.com/nodejs/Release/c3e8696312969c95643cb52f05f124c161db87b2/schedule.json",
+      "publisher_sha256": "50fe35a4df02398f741fdffbc666aceca323fcdb7f46d05af93145bf610d0049"
+    },
+    {
+      "slug": "ruby",
+      "version": "2.5.0",
+      "project_eol": "2021-04-05",
+      "package": "pkg:generic/ruby",
+      "package_eol": "2021-04-05",
+      "source_url": "https://www.ruby-lang.org/en/downloads/branches/",
+      "publisher_sha256": "b3c56bc91b628624a726c5e1ab23f35adf1170f9c7755a38c0a7c885c7d84e1b"
+    },
+    {
+      "slug": "ruby",
+      "version": "2.6.0",
+      "project_eol": "2022-04-12",
+      "package": "pkg:generic/ruby",
+      "package_eol": "2022-04-12",
+      "source_url": "https://www.ruby-lang.org/en/downloads/branches/",
+      "publisher_sha256": "b3c56bc91b628624a726c5e1ab23f35adf1170f9c7755a38c0a7c885c7d84e1b"
+    },
+    {
+      "slug": "ruby",
+      "version": "3.2.0",
+      "project_eol": "2026-04-01",
+      "package": "pkg:generic/ruby",
+      "package_eol": "2026-04-01",
+      "source_url": "https://www.ruby-lang.org/en/downloads/branches/",
+      "publisher_sha256": "b3c56bc91b628624a726c5e1ab23f35adf1170f9c7755a38c0a7c885c7d84e1b"
+    }
+  ]
+}
