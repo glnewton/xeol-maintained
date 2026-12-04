@@ -1,0 +1,401 @@
+[
+  {
+    "name": "amazon-eks.html",
+    "url": "https://docs.aws.amazon.com/eks/latest/userguide/kubernetes-versions.html",
+    "required": false,
+    "retrieved_at": "2026-12-02T22:57:26.331529+00:00",
+    "attempts": [
+      {
+        "number": 1,
+        "status": 200
+      }
+    ],
+    "status": 200,
+    "final_url": "https://docs.aws.amazon.com/eks/latest/userguide/kubernetes-versions.html",
+    "content_type": "text/html",
+    "last_modified": "Wed, 02 Dec 2026 16:37:00 GMT",
+    "bytes": 45480,
+    "sha256": "b95b364ea6e748122f41bcc94aacc9fb232784fc11ade462af9689b66c5e3f41",
+    "file": "amazon-eks.html",
+    "policies": [
+      "amazon-eks"
+    ]
+  },
+  {
+    "name": "amazon-rds-postgresql.html",
+    "url": "https://docs.aws.amazon.com/AmazonRDS/latest/PostgreSQLReleaseNotes/postgresql-release-calendar.html",
+    "required": false,
+    "retrieved_at": "2026-12-02T22:57:26.331749+00:00",
+    "attempts": [
+      {
+        "number": 1,
+        "status": 200
+      }
+    ],
+    "status": 200,
+    "final_url": "https://docs.aws.amazon.com/AmazonRDS/latest/PostgreSQLReleaseNotes/postgresql-release-calendar.html",
+    "content_type": "text/html",
+    "last_modified": "Wed, 02 Dec 2026 16:37:37 GMT",
+    "bytes": 57643,
+    "sha256": "ef3d13942261286847200c58ecf7db504808c5f4cd721837320216b62dbb1c23",
+    "file": "amazon-rds-postgresql.html",
+    "policies": [
+      "amazon-rds-postgresql"
+    ]
+  },
+  {
+    "name": "apple.html",
+    "url": "https://support.apple.com/en-us/102772",
+    "required": false,
+    "retrieved_at": "2026-12-02T22:57:26.332727+00:00",
+    "attempts": [
+      {
+        "number": 1,
+        "status": 200
+      }
+    ],
+    "status": 200,
+    "final_url": "https://support.apple.com/en-us/102772",
+    "content_type": "text/html;charset=utf-8",
+    "last_modified": "Tue, 17 Nov 2026 02:30:00 GMT",
+    "bytes": 190321,
+    "sha256": "b8fd908e0a320aabd21aeee0852f57dc2d3ba43b0591fbfe712a889d1d0fb122",
+    "file": "apple.html",
+    "policies": [
+      "apple-watch",
+      "ipad",
+      "iphone"
+    ]
+  },
+  {
+    "name": "cisco-17.9.html",
+    "url": "https://www.cisco.com/c/en/us/products/collateral/ios-nx-os-software/ios-xe-17/ios-xe-17-9-x-eol.html",
+    "required": false,
+    "retrieved_at": "2026-12-02T22:57:26.333591+00:00",
+    "attempts": [
+      {
+        "number": 1,
+        "status": 200
+      }
+    ],
+    "status": 200,
+    "final_url": "https://www.cisco.com/c/en/us/products/collateral/ios-nx-os-software/ios-xe-17/ios-xe-17-9-x-eol.html",
+    "content_type": "text/html;charset=utf-8",
+    "last_modified": null,
+    "bytes": 69646,
+    "sha256": "de3152414f8d817057b9b3c1bc37254fafd0f74be89fe36d26f3d193f67d13b8",
+    "file": "cisco-17.9.html",
+    "policies": [
+      "cisco-ios-xe"
+    ]
+  },
+  {
+    "name": "nvd-apache-subversion.json",
+    "url": "https://services.nvd.nist.gov/rest/json/cpes/2.0?cpeMatchString=cpe%3A2.3%3Aa%3Aapache%3Asubversion&resultsPerPage=2000",
+    "required": false,
+    "retrieved_at": "2026-12-02T22:57:26.334131+00:00",
+    "attempts": [
+      {
+        "number": 1,
+        "status": 200
+      }
+    ],
+    "status": 200,
+    "final_url": "https://services.nvd.nist.gov/rest/json/cpes/2.0?cpeMatchString=cpe%3A2.3%3Aa%3Aapache%3Asubversion&resultsPerPage=2000",
+    "content_type": "application/json",
+    "last_modified": null,
+    "bytes": 66430,
+    "sha256": "aedb67cf8c6a8a79bf5a80b34943273cc94e09bea766a3a0e40da97aa91b0644",
+    "file": "nvd-apache-subversion.json",
+    "policies": [
+      "apache-subversion"
+    ]
+  },
+  {
+    "name": "nvd-cockroachdb.json",
+    "url": "https://services.nvd.nist.gov/rest/json/cpes/2.0?cpeMatchString=cpe%3A2.3%3Aa%3Acockroachlabs%3Acockroachdb&resultsPerPage=2000",
+    "required": false,
+    "retrieved_at": "2026-12-02T22:57:26.334688+00:00",
+    "attempts": [
+      {
+        "number": 1,
+        "status": 200
+      }
+    ],
+    "status": 200,
+    "final_url": "https://services.nvd.nist.gov/rest/json/cpes/2.0?cpeMatchString=cpe%3A2.3%3Aa%3Acockroachlabs%3Acockroachdb&resultsPerPage=2000",
+    "content_type": "application/json",
+    "last_modified": null,
+    "bytes": 139,
+    "sha256": "75b144301b05ed6199af1f459a8405f1a5e120ed8867ddac6598a4cf351e5f7a",
+    "file": "nvd-cockroachdb.json",
+    "policies": [
+      "cockroachdb"
+    ]
+  },
+  {
+    "name": "nvd-ghc.json",
+    "url": "https://services.nvd.nist.gov/rest/json/cpes/2.0?cpeMatchString=cpe%3A2.3%3Aa%3Ahaskell%3Aghc&resultsPerPage=2000",
+    "required": false,
+    "retrieved_at": "2026-12-02T22:57:26.571871+00:00",
+    "attempts": [
+      {
+        "number": 1,
+        "status": 200
+      }
+    ],
+    "status": 200,
+    "final_url": "https://services.nvd.nist.gov/rest/json/cpes/2.0?cpeMatchString=cpe%3A2.3%3Aa%3Ahaskell%3Aghc&resultsPerPage=2000",
+    "content_type": "application/json",
+    "last_modified": null,
+    "bytes": 139,
+    "sha256": "51301e30aa1ff98a65ef983108904ea98450e16d59e705c56b6762185610b176",
+    "file": "nvd-ghc.json",
+    "policies": [
+      "ghc"
+    ]
+  },
+  {
+    "name": "repology-cockroachdb.json",
+    "url": "https://repology.org/api/v1/project/cockroachdb",
+    "required": false,
+    "retrieved_at": "2026-12-02T22:57:26.682808+00:00",
+    "attempts": [
+      {
+        "number": 1,
+        "status": 200
+      }
+    ],
+    "status": 200,
+    "final_url": "https://repology.org/api/v1/project/cockroachdb",
+    "content_type": "application/json",
+    "last_modified": null,
+    "bytes": 2533,
+    "sha256": "0c473a7fe72838156bb8c606bc03f03896998cfafcb517c1d03cac026d0d7972",
+    "file": "repology-cockroachdb.json",
+    "policies": [
+      "cockroachdb"
+    ]
+  },
+  {
+    "name": "repology-filemaker-pro.json",
+    "url": "https://repology.org/api/v1/project/filemaker-pro",
+    "required": false,
+    "retrieved_at": "2026-12-02T22:57:26.821889+00:00",
+    "attempts": [
+      {
+        "number": 1,
+        "status": 200
+      }
+    ],
+    "status": 200,
+    "final_url": "https://repology.org/api/v1/project/filemaker-pro",
+    "content_type": "application/json",
+    "last_modified": null,
+    "bytes": 217,
+    "sha256": "711f4538327ccbc889284ce2062bc00d8fd2a96c65e3d7b27a8e1ea4b1808d07",
+    "file": "repology-filemaker-pro.json",
+    "policies": [
+      "filemaker"
+    ]
+  },
+  {
+    "name": "repology-ghc.json",
+    "url": "https://repology.org/api/v1/project/ghc",
+    "required": false,
+    "retrieved_at": "2026-12-02T22:57:26.926210+00:00",
+    "attempts": [
+      {
+        "number": 1,
+        "status": 200
+      }
+    ],
+    "status": 200,
+    "final_url": "https://repology.org/api/v1/project/ghc",
+    "content_type": "application/json",
+    "last_modified": null,
+    "bytes": 302868,
+    "sha256": "aa3efb7e9ba4260ebc029b02f1870f869f0f204dd2a268e5b426d2d448cebc08",
+    "file": "repology-ghc.json",
+    "policies": [
+      "ghc"
+    ]
+  },
+  {
+    "name": "repology-graalvm.json",
+    "url": "https://repology.org/api/v1/project/graalvm",
+    "required": false,
+    "retrieved_at": "2026-12-02T22:57:26.942420+00:00",
+    "attempts": [
+      {
+        "number": 1,
+        "status": 200
+      }
+    ],
+    "status": 200,
+    "final_url": "https://repology.org/api/v1/project/graalvm",
+    "content_type": "application/json",
+    "last_modified": null,
+    "bytes": 8682,
+    "sha256": "72626f9d6c04a28f4c6ea01b1c1b6f94539ca1261306f17309de7d582bcb99f1",
+    "file": "repology-graalvm.json",
+    "policies": [
+      "oracle-graalvm"
+    ]
+  },
+  {
+    "name": "repology-haskell%3Aghc.json",
+    "url": "https://repology.org/api/v1/project/haskell%3Aghc",
+    "required": false,
+    "retrieved_at": "2026-12-02T22:57:27.404728+00:00",
+    "attempts": [
+      {
+        "number": 1,
+        "status": 200
+      }
+    ],
+    "status": 200,
+    "final_url": "https://repology.org/api/v1/project/haskell%3Aghc",
+    "content_type": "application/json",
+    "last_modified": null,
+    "bytes": 2939,
+    "sha256": "8479fa3ccfcf8fd6a7bff137ae1e427de8a9b215874f87f25cf0c9558e8d98ed",
+    "file": "repology-haskell%3Aghc.json",
+    "policies": [
+      "ghc"
+    ]
+  },
+  {
+    "name": "repology-mandrel.json",
+    "url": "https://repology.org/api/v1/project/mandrel",
+    "required": false,
+    "retrieved_at": "2026-12-02T22:57:28.439108+00:00",
+    "attempts": [
+      {
+        "number": 1,
+        "status": 200
+      }
+    ],
+    "status": 200,
+    "final_url": "https://repology.org/api/v1/project/mandrel",
+    "content_type": "application/json",
+    "last_modified": null,
+    "bytes": 638,
+    "sha256": "188a531f0799902fed0563fac2033acc2351c94a7c5cfaf811bcea0804c037b1",
+    "file": "repology-mandrel.json",
+    "policies": [
+      "mandrel"
+    ]
+  },
+  {
+    "name": "repology-rtpengine.json",
+    "url": "https://repology.org/api/v1/project/rtpengine",
+    "required": false,
+    "retrieved_at": "2026-12-02T22:57:30.502698+00:00",
+    "attempts": [
+      {
+        "number": 1,
+        "status": 200
+      }
+    ],
+    "status": 200,
+    "final_url": "https://repology.org/api/v1/project/rtpengine",
+    "content_type": "application/json",
+    "last_modified": null,
+    "bytes": 28381,
+    "sha256": "b39f29d76d9fdde1789c472f8466597f6c9b852b4dcabc53a5c12aae200bb7c1",
+    "file": "repology-rtpengine.json",
+    "policies": [
+      "rtpengine"
+    ]
+  },
+  {
+    "name": "repology-sonarqube.json",
+    "url": "https://repology.org/api/v1/project/sonarqube",
+    "required": false,
+    "retrieved_at": "2026-12-02T22:57:31.916207+00:00",
+    "attempts": [
+      {
+        "number": 1,
+        "status": 200
+      }
+    ],
+    "status": 200,
+    "final_url": "https://repology.org/api/v1/project/sonarqube",
+    "content_type": "application/json",
+    "last_modified": null,
+    "bytes": 3407,
+    "sha256": "6ad319cb152b5410cd479f81950bb4f0ddc81fa8b27bc5735e89a973213ece60",
+    "file": "repology-sonarqube.json",
+    "policies": [
+      "sonarqube-server"
+    ]
+  },
+  {
+    "name": "repology-subversion.json",
+    "url": "https://repology.org/api/v1/project/subversion",
+    "required": false,
+    "retrieved_at": "2026-12-02T22:57:32.916395+00:00",
+    "attempts": [
+      {
+        "number": 1,
+        "status": 200
+      }
+    ],
+    "status": 200,
+    "final_url": "https://repology.org/api/v1/project/subversion",
+    "content_type": "application/json",
+    "last_modified": null,
+    "bytes": 151874,
+    "sha256": "e28755040d2d3d393de48641ae9464bc8447084995e6a958a13e7211699e9bdd",
+    "file": "repology-subversion.json",
+    "policies": [
+      "apache-subversion"
+    ]
+  },
+  {
+    "name": "repology-varnish.json",
+    "url": "https://repology.org/api/v1/project/varnish",
+    "required": false,
+    "retrieved_at": "2026-12-02T22:57:33.209550+00:00",
+    "attempts": [
+      {
+        "number": 1,
+        "status": 200
+      }
+    ],
+    "status": 200,
+    "final_url": "https://repology.org/api/v1/project/varnish",
+    "content_type": "application/json",
+    "last_modified": null,
+    "bytes": 58935,
+    "sha256": "f6ba2f4055c42f155bb80162a04c383876429fe61180d43ee1db3583f47485d3",
+    "file": "repology-varnish.json",
+    "policies": [
+      "varnish",
+      "vinyl-cache"
+    ]
+  },
+  {
+    "name": "repology-youtrack.json",
+    "url": "https://repology.org/api/v1/project/youtrack",
+    "required": false,
+    "retrieved_at": "2026-12-02T22:57:33.513864+00:00",
+    "attempts": [
+      {
+        "number": 1,
+        "status": 200
+      }
+    ],
+    "status": 200,
+    "final_url": "https://repology.org/api/v1/project/youtrack",
+    "content_type": "application/json",
+    "last_modified": null,
+    "bytes": 3093,
+    "sha256": "d1dccbaa4a85ba354cbe35388cde07dc6b77835a432e8f5b005e9a8747feddf3",
+    "file": "repology-youtrack.json",
+    "policies": [
+      "youtrack"
+    ]
+  }
+]

@@ -2,6 +2,7 @@
 
 import argparse, collections, csv, datetime, hashlib, json, lzma, os, pathlib, re, shutil, sqlite3, tarfile, tempfile, zipfile
 from core import parse_purl, name_key, sha, now
+import package_evidence
 from adapters import (
     microsoft,
     broadcom,
@@ -919,6 +920,25 @@ CREATE TABLE feed_coverage(ecosystem TEXT PRIMARY KEY,records INTEGER,matched_re
             "source_product_ids": pids,
             "scope": "upstream project lifecycle; explicit distro context required for downstream support; historical records are not current evidence",
         }
+        observations = package_evidence.evidence_records(resources)
+        if observations:
+            planned = set(package_evidence.requests_for(products))
+            attempted = {
+                (r["name"], r["url"])
+                for r in observations
+                if r["name"].partition("/")[0] in package_evidence.PROVIDERS
+            }
+            if planned != attempted:
+                raise ValueError(
+                    "incomplete or unexpected package evidence request inventory"
+                )
+            evidence_db = temp / "package-evidence.db"
+            summary["package_evidence"] = package_evidence.write_database(
+                sources, evidence_db, observations
+            )
+            summary["package_evidence_sha256"] = sha(evidence_db)
+            package_evidence.archive_inputs(sources, temp, observations)
+            summary["package_evidence_inputs_sha256"] = sha(temp / "package-evidence-inputs.tar.gz")
         (temp / "summary.json").write_text(json.dumps(summary, indent=2))
         write_csv(temp / "backlog.csv", backlog)
         write_csv(temp / "review-actions.csv", reviewed)

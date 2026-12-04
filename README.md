@@ -25,11 +25,17 @@ The [December 2 build record](docs/sources/2026-12-02/README.md) connects the ex
 
 ## Data sources
 
-The build combines the pinned July 2026 database foundation with additional sources: endoflife.date lifecycle policies; Microsoft, Adobe, Broadcom, Red Hat and .NET publisher data; Debian package/security/support records; Canonical OVAL; eight OSV advisory feeds; and package-registry, repository and release-tag evidence.
+The July 2026 database provides the historical foundation. Current inputs include endoflife.date lifecycle policies, publisher support schedules, Debian and Canonical distribution records, eight OSV advisory feeds, package registries and repository evidence. deps.dev provides package version histories. OpenSSF Scorecard provides security checks for specific repository commits.
 
-The [source catalog](docs/DATA_SOURCES.md) explains every configured source family. The [complete November 17 inventory](docs/sources/2026-11-17/README.md) lists the foundation and all **676 additional requests**, including URLs, retrieval results, hashes and retained paths. It records 663 downloaded resources and 13 failed requests.
+The December 2 scanner build records 679 source requests. The package evidence supplement records 401 requests for 165 packages and 182 repositories, including GitHub lookups and retries. Query the supplement directly after cloning the repository. [Source catalog](docs/DATA_SOURCES.md) · [Scanner build inventory](docs/sources/2026-12-02/README.md) · [Package evidence and offline rebuild](docs/PACKAGE_EVIDENCE.md)
 
-The repository includes the December 2 lifecycle API response, source manifests and scanner database. Exact reproduction also requires the full raw source snapshot and the foundation archive. See [source availability and retention](docs/DATA_SOURCES.md#source-availability-and-retention).
+The repository includes the December 2 lifecycle API response, the scanner database, and the complete inputs and output for the package evidence supplement. Reproducing the full scanner build also requires its raw source snapshot and foundation archive. [Source availability and retention](docs/DATA_SOURCES.md#source-availability-and-retention)
+
+## Mapping evidence for unresolved policies
+
+The refresh collects AWS service support calendars, Repology distribution packages, NIST CPE Dictionary records, Cisco release milestones and Apple hardware-service classifications. The standalone SQLite output supports policy-by-policy review. [Source inventory, build and query guide](docs/MAPPING_EVIDENCE.md)
+
+This product uses the NVD API but is not endorsed or certified by the NVD.
 
 ## Quick start
 
@@ -61,6 +67,7 @@ The default pipeline verifies the historical base, collects current public resou
 | Output | Use |
 | --- | --- |
 | `knowledge.db` / `knowledge.db.gz` | Full evidence database for Python queries and analysis |
+| `package-evidence.db` | Offline deps.dev version and Scorecard repository lookups |
 | `xeol-db.tar.gz` | Original Xeol v1 SQLite schema and metadata for stock Xeol import or update |
 | Source manifests and `release-evidence.tar.gz` | Input identity, provenance and reproduction |
 | Validation, coverage and work queues | Release checks, measured scope and remaining work |

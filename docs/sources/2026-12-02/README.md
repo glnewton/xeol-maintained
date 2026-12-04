@@ -2,6 +2,8 @@
 
 The release was built with `c9b70b05441b8f5e027a36a28b0430c938c2f1cd` and validated against the official Xeol v0.10.8 binary. The lifecycle snapshot was generated at `2026-12-02T00:18:32Z`.
 
+A later collection on December 2 added deps.dev version histories and OpenSSF Scorecard reports for this same catalog. Its 401 additional requests, raw inputs and standalone SQLite output are published together. [Package evidence supplement](../../PACKAGE_EVIDENCE.md)
+
 ## Inputs
 
 1. The July 23 historical Xeol archive supplies the original schema and historical records. The builder verifies the archive and extracted SQLite hashes. [Download the exact foundation](https://hellonico.github.io/xeol-open-db/xeol-db_v1_2026-07-23_025249.tar.gz) · [Pinned hashes](../../../historical-target.json)

@@ -48,7 +48,7 @@ Collection writes a new snapshot under `data/sources/<UTC timestamp>/`. Original
 
 The [source catalog](DATA_SOURCES.md) lists configured endpoints and selection rules. The [complete November 17 inventory](sources/2026-11-17/README.md) records all actual requests, including failed attempts, exact URLs, hashes and local/archive paths. It covers the additional inputs as well as the separate historical foundation.
 
-[`src/collect.py`](../src/collect.py) collects the lifecycle catalog, linked policies and reviewed identity proofs. The orchestrator adds publisher exports, distributor resources, all eight OSV feeds and selected registry observations. **Running `collect.py` alone does not produce the complete input set required by a full build.**
+[`src/collect.py`](../src/collect.py) collects the lifecycle catalog, linked policies and reviewed identity proofs. The orchestrator adds publisher exports, distributor resources, eight OSV feeds, selected registry observations, deps.dev version histories and OpenSSF Scorecard reports. The package evidence collector retains each HTTP attempt in the source inventory. [Package evidence ETL and offline replay](PACKAGE_EVIDENCE.md)
 
 The collector uses six workers, a maximum of two requests per host, 35-second request timeouts and bounded response sizes. Transient errors receive bounded retries; long `Retry-After` responses are retained as deferred failures. These limits protect collection from unbounded downloads and stalled endpoints.
 
@@ -89,6 +89,8 @@ The builder checks database integrity and product relationships, writes coverage
 | Output | Contents | Consumer |
 | --- | --- | --- |
 | `knowledge.db` | Lifecycle, identity, vendor, distributor, advisory, registry and OVAL evidence | Python query tool and research |
+| `package-evidence.db` | Version-specific deps.dev records and commit-specific Scorecard reports, also imported into `knowledge.db` | Offline package and repository queries |
+| `package-evidence-inputs.tar.gz`, `package-evidence-sources.json` | Raw API responses and inventory for the package evidence database | Independent offline rebuild |
 | `knowledge.db.gz` | Compressed full database | Storage and data distribution |
 | `1/xeol.db` | Original Xeol v1 SQLite schema | Stock and maintained Xeol scanners |
 | `1/metadata.json` | Scanner schema version, timestamp and database checksum | Scanner database loader |

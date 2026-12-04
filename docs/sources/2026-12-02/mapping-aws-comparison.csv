@@ -1,0 +1,35 @@
+policy,cycle,phase,publisher_value,catalog_value,assessment,source
+amazon-eks,1.37,standard,"December 1, 2027",2027-12-01,day_matches,https://docs.aws.amazon.com/eks/latest/userguide/kubernetes-versions.html
+amazon-eks,1.37,extended,"December 1, 2028",2028-12-01,day_matches,https://docs.aws.amazon.com/eks/latest/userguide/kubernetes-versions.html
+amazon-eks,1.36,standard,"August 2, 2027",2027-08-02,day_matches,https://docs.aws.amazon.com/eks/latest/userguide/kubernetes-versions.html
+amazon-eks,1.36,extended,"August 2, 2028",2028-08-02,day_matches,https://docs.aws.amazon.com/eks/latest/userguide/kubernetes-versions.html
+amazon-eks,1.35,standard,"March 27, 2027",2027-03-27,day_matches,https://docs.aws.amazon.com/eks/latest/userguide/kubernetes-versions.html
+amazon-eks,1.35,extended,"March 27, 2028",2028-03-27,day_matches,https://docs.aws.amazon.com/eks/latest/userguide/kubernetes-versions.html
+amazon-eks,1.34,standard,"December 2, 2026",2026-12-02,day_matches,https://docs.aws.amazon.com/eks/latest/userguide/kubernetes-versions.html
+amazon-eks,1.34,extended,"December 2, 2027",2027-12-02,day_matches,https://docs.aws.amazon.com/eks/latest/userguide/kubernetes-versions.html
+amazon-eks,1.33,standard,"July 29, 2026",2026-07-29,day_matches,https://docs.aws.amazon.com/eks/latest/userguide/kubernetes-versions.html
+amazon-eks,1.33,extended,"July 29, 2027",2027-07-29,day_matches,https://docs.aws.amazon.com/eks/latest/userguide/kubernetes-versions.html
+amazon-eks,1.32,standard,"March 23, 2026",2026-03-23,day_matches,https://docs.aws.amazon.com/eks/latest/userguide/kubernetes-versions.html
+amazon-eks,1.32,extended,"March 23, 2027",2027-03-23,day_matches,https://docs.aws.amazon.com/eks/latest/userguide/kubernetes-versions.html
+amazon-eks,1.31,standard,"November 26, 2025",2025-11-26,day_matches,https://docs.aws.amazon.com/eks/latest/userguide/kubernetes-versions.html
+amazon-eks,1.31,extended,"November 26, 2026",2026-11-26,day_matches,https://docs.aws.amazon.com/eks/latest/userguide/kubernetes-versions.html
+amazon-rds-postgresql,18,standard,28 February 2031,2031-02-28,day_matches,https://docs.aws.amazon.com/AmazonRDS/latest/PostgreSQLReleaseNotes/postgresql-release-calendar.html
+amazon-rds-postgresql,18,extended,28 February 2034,2034-02-28,day_matches,https://docs.aws.amazon.com/AmazonRDS/latest/PostgreSQLReleaseNotes/postgresql-release-calendar.html
+amazon-rds-postgresql,17,standard,28 February 2030,2030-02-28,day_matches,https://docs.aws.amazon.com/AmazonRDS/latest/PostgreSQLReleaseNotes/postgresql-release-calendar.html
+amazon-rds-postgresql,17,extended,28 February 2033,2033-02-28,day_matches,https://docs.aws.amazon.com/AmazonRDS/latest/PostgreSQLReleaseNotes/postgresql-release-calendar.html
+amazon-rds-postgresql,16,standard,28 February 2029,2029-02-28,day_matches,https://docs.aws.amazon.com/AmazonRDS/latest/PostgreSQLReleaseNotes/postgresql-release-calendar.html
+amazon-rds-postgresql,16,extended,29 February 2032,2032-02-29,day_matches,https://docs.aws.amazon.com/AmazonRDS/latest/PostgreSQLReleaseNotes/postgresql-release-calendar.html
+amazon-rds-postgresql,15,standard,29 February 2028,2028-02-29,day_matches,https://docs.aws.amazon.com/AmazonRDS/latest/PostgreSQLReleaseNotes/postgresql-release-calendar.html
+amazon-rds-postgresql,15,extended,28 February 2031,2031-02-28,day_matches,https://docs.aws.amazon.com/AmazonRDS/latest/PostgreSQLReleaseNotes/postgresql-release-calendar.html
+amazon-rds-postgresql,14,standard,28 February 2027,2027-02-28,day_matches,https://docs.aws.amazon.com/AmazonRDS/latest/PostgreSQLReleaseNotes/postgresql-release-calendar.html
+amazon-rds-postgresql,14,extended,28 February 2030,2030-02-28,day_matches,https://docs.aws.amazon.com/AmazonRDS/latest/PostgreSQLReleaseNotes/postgresql-release-calendar.html
+amazon-rds-postgresql,13,standard,28 February 2026,2026-02-28,day_matches,https://docs.aws.amazon.com/AmazonRDS/latest/PostgreSQLReleaseNotes/postgresql-release-calendar.html
+amazon-rds-postgresql,13,extended,28 February 2029,2029-02-28,day_matches,https://docs.aws.amazon.com/AmazonRDS/latest/PostgreSQLReleaseNotes/postgresql-release-calendar.html
+amazon-rds-postgresql,12,standard,28 February 2025,2025-02-28,day_matches,https://docs.aws.amazon.com/AmazonRDS/latest/PostgreSQLReleaseNotes/postgresql-release-calendar.html
+amazon-rds-postgresql,12,extended,29 February 2028,2028-02-29,day_matches,https://docs.aws.amazon.com/AmazonRDS/latest/PostgreSQLReleaseNotes/postgresql-release-calendar.html
+amazon-rds-postgresql,11,standard,29 February 2024,2024-02-29,day_matches,https://docs.aws.amazon.com/AmazonRDS/latest/PostgreSQLReleaseNotes/postgresql-release-calendar.html
+amazon-rds-postgresql,11,extended,31 March 2027,2027-03-31,day_matches,https://docs.aws.amazon.com/AmazonRDS/latest/PostgreSQLReleaseNotes/postgresql-release-calendar.html
+amazon-rds-postgresql,10,standard,April 2023,2023-04-30,month_matches_day_unverified,https://docs.aws.amazon.com/AmazonRDS/latest/PostgreSQLReleaseNotes/postgresql-release-calendar.html
+amazon-rds-postgresql,10,extended,N/A,,publisher_not_applicable_catalog_undated,https://docs.aws.amazon.com/AmazonRDS/latest/PostgreSQLReleaseNotes/postgresql-release-calendar.html
+amazon-rds-postgresql,9.6,standard,30 April 2022,2022-04-30,day_matches,https://docs.aws.amazon.com/AmazonRDS/latest/PostgreSQLReleaseNotes/postgresql-release-calendar.html
+amazon-rds-postgresql,9.6,extended,N/A,,publisher_not_applicable_catalog_undated,https://docs.aws.amazon.com/AmazonRDS/latest/PostgreSQLReleaseNotes/postgresql-release-calendar.html

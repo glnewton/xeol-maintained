@@ -22,7 +22,7 @@ Each new full build writes its own complete `sources-manifest.json` and `osv-man
 
 | Location | Contents |
 | --- | --- |
-| Git repository | Scanner database and archive, December 2 lifecycle API response, source manifests, collector code and reviewed identity rules |
+| Git repository | Scanner database and archive, December 2 lifecycle API response, complete deps.dev and Scorecard input archive and evidence database, source manifests, collector code and reviewed identity rules |
 | `data/base/` | The original foundation archive, extracted database and scanner metadata |
 | `data/sources/<snapshot>/` | Original downloaded response files, `manifest.json`, `osv-manifest.json` and `registry-identities.json` |
 | `releases/<release>/release-evidence.tar.gz` | The foundation archive, complete raw source snapshot, exact builder source, runtime context and optional scanner/audit artifacts |
@@ -41,6 +41,15 @@ A complete set of upstream payloads and per-row source provenance for that histo
 The September 2, 2026 database remains unrecovered. Its reported timestamp and fingerprint were found through a [MetroStar/epyon CI run](https://github.com/MetroStar/epyon/actions/runs/38499328815). That fingerprint does not supply database bytes and is not an input to the maintained build. [XEOL-001](KNOWN_ISSUES.md#xeol-001-september-database-unrecovered) records the recovery criteria.
 
 ## Current inputs
+
+### Package versions and repository security checks
+
+| Source | Selection and use |
+| --- | --- |
+| Google Open Source Insights (deps.dev) | Query the v3 `GetPackage` endpoint for supported, unqualified registry PURLs. Retain individual versions, publication times, the upstream default flag and deprecation evidence. [API contract](https://docs.deps.dev/api/v3/#getpackage) |
+| OpenSSF Scorecard | Query public results for explicit GitHub repository PURLs and retain the scanned commit, scan date, tool version, overall score and individual checks. A 404 can trigger a case-sensitive retry using GitHub’s repository metadata. [Scorecard REST API](https://api.scorecard.dev/) · [GitHub repository API](https://docs.github.com/en/rest/repos/repos#get-a-repository) |
+
+The December 2 supplement publishes every raw response, its manifest and the resulting SQLite evidence database. The guide includes offline replay commands, measured coverage and the next sources under consideration. [Package evidence](PACKAGE_EVIDENCE.md)
 
 ### Project lifecycle and release policies
 
@@ -183,3 +192,7 @@ For a date dispute, record both sources, their precision and their applicable sc
 ## Terms and redistribution
 
 See [NOTICE.txt](../NOTICE.txt) and [DATA_TERMS.md](DATA_TERMS.md). Source documents and feeds retain their publishers' terms. The source-specific redistribution review remains open; record applicable terms, attribution and conditions before public bulk distribution. Public access and checksums do not grant a redistribution license.
+
+## Mapping queue sources
+
+AWS EKS and RDS, Repology, NIST, Cisco and Apple supply scoped evidence for queued policies. The mapping collector records its requests in the snapshot’s separate `mapping-evidence/manifest.json`. [Selection rules and endpoints](MAPPING_EVIDENCE.md)

@@ -5,10 +5,9 @@ from core import parse_purl
 from collect import Collector
 
 
-def jobs(source):
-    data = json.loads((pathlib.Path(source) / "products-full.json").read_text())
+def selected_identities(products):
     identities = {
-        i["id"] for p in data["result"] for i in p["identifiers"] if i["type"] == "purl"
+        i["id"] for p in products for i in p["identifiers"] if i["type"] == "purl"
     }
     identities.update(
         [
@@ -20,9 +19,14 @@ def jobs(source):
     from identity_rules import load
 
     identities.update(r["purl"] for r in load())
+    return identities
+
+
+def jobs(source):
+    data = json.loads((pathlib.Path(source) / "products-full.json").read_text())
     result = []
     details = {}
-    for raw in sorted(identities):
+    for raw in sorted(selected_identities(data["result"])):
         p = parse_purl(raw)
         kind, name = p["type"], p["path"]
         url = None

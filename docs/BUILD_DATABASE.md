@@ -128,6 +128,9 @@ outputs = {
     'knowledge.db.gz': 'knowledge_compressed_sha256',
     'xeol-db.tar.gz': 'archive_sha256',
 }
+if 'package_evidence_sha256' in summary:
+    outputs['package-evidence.db'] = 'package_evidence_sha256'
+    outputs['package-evidence-inputs.tar.gz'] = 'package_evidence_inputs_sha256'
 for filename, field in outputs.items():
     with (release / filename).open('rb') as stream:
         actual = hashlib.file_digest(stream, 'sha256').hexdigest()
@@ -185,6 +188,10 @@ Git tracks the reviewed scanner output under `database/`. Working `data/`, `rele
 Retain all three snapshot metadata files: `manifest.json`, `osv-manifest.json` and `registry-identities.json`. The source/evidence bundle must contain every file used by the build; a list of URLs or an exported database alone cannot reproduce the recorded release.
 
 ## Optional build modes
+
+### Build the package evidence database independently
+
+The deps.dev and Scorecard inputs and their finished SQLite database are included in the repository. The package evidence guide covers both byte-for-byte replay with the recorded runtime and fresh API collection. [Package evidence build commands](PACKAGE_EVIDENCE.md#rebuild-just-these-sources)
 
 ### Data-only validation
 

@@ -2,6 +2,7 @@
 
 import argparse, collections, datetime, json, pathlib, re, sqlite3, urllib.parse
 from core import parse_purl, parse_cpe, choose_cycle, name_key
+from package_evidence import lookup as package_evidence_lookup
 from freshness import evaluate as freshness
 from osv_ranges import assess
 from vendor_policy import evaluate as evaluate_vendor
@@ -231,6 +232,7 @@ class Database:
             "scope": scope,
             "status": "unknown",
         }
+        result.update(package_evidence_lookup(self.db, p, self.now))
         if advisories and p["type"] in [
             "pypi",
             "npm",
