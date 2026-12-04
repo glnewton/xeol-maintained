@@ -21,6 +21,8 @@ jobs:
       - name: Verify published database and input checksums
         working-directory: database
         run: sha256sum --check SHA256SUMS
+      - name: Rebuild published mapping evidence offline and compare its schema and rows
+        run: python scripts/check-mapping-replay.py
       - name: Run focused unit tests without a dataset
         run: python -m unittest discover -s tests -v
       - name: Check Python syntax

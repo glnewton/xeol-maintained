@@ -71,8 +71,7 @@ class AppleModels(HTMLParser):
 def targets(catalog, slugs):
     selected = {}
     for slug, url in AWS.items():
-        if slug in slugs:
-            selected[slug + ".html"] = (url, [slug])
+        selected[slug + ".html"] = (url, [slug])
     for name, url, policies in (
         ("apple.html", APPLE, ["iphone", "ipad", "apple-watch"]),
         ("cisco-17.9.html", CISCO, ["cisco-ios-xe"]),
@@ -450,6 +449,7 @@ def materialize(snapshot, release):
         json.dumps(data, ensure_ascii=False, indent=2) + "\n"
     )
     database(data, release / "mapping-evidence.db")
+    return data
 
 
 if __name__ == "__main__":
