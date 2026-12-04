@@ -1,0 +1,9 @@
+policy,repology_source,suite,source_package,source_version,debian_index
+apache-subversion,repology-subversion.json,bookworm,subversion,1.14.2-4+deb12u1,debian/bookworm-packages.xz
+apache-subversion,repology-subversion.json,trixie,subversion,1.14.5-3,debian/trixie-packages.xz
+ghc,repology-ghc.json,bookworm,ghc,9.0.2-4,debian/bookworm-packages.xz
+ghc,repology-ghc.json,trixie,ghc,9.6.6-4,debian/trixie-packages.xz
+rtpengine,repology-rtpengine.json,bookworm,rtpengine,10.5.3.5-1,debian/bookworm-packages.xz
+rtpengine,repology-rtpengine.json,trixie,rtpengine,12.5.1.31-1,debian/trixie-packages.xz
+varnish,repology-varnish.json,bookworm,varnish,7.1.1-2+deb12u1,debian/bookworm-security-packages.xz
+vinyl-cache,repology-varnish.json,bookworm,varnish,7.1.1-2+deb12u1,debian/bookworm-security-packages.xz

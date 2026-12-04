@@ -6,14 +6,14 @@ The project is independently maintained and licensed under Apache-2.0. It is not
 
 ## Download the built database
 
-The December 2, 2026 Xeol v1 database is committed at `database/xeol.db`. Download or clone the repository and use the packaged archive with stock Xeol v0.10.8:
+The December 4, 2026 Xeol v1 database is committed at `database/xeol.db`. Download or clone the repository and use the packaged archive with stock Xeol v0.10.8:
 
 ```bash
 xeol db import ./database/xeol-db.tar.gz
 xeol db status
 ```
 
-The [December 2 build record](docs/sources/2026-12-02/README.md) connects the exact input inventory, transformation code, output checksums and validation results.
+The [December 4 build record](docs/sources/2026-12-04/README.md) connects the exact input inventory, transformation code, output checksums and validation results.
 
 ## Features
 
@@ -27,9 +27,9 @@ The [December 2 build record](docs/sources/2026-12-02/README.md) connects the ex
 
 The July 2026 database provides the historical foundation. Current inputs include endoflife.date lifecycle policies, publisher support schedules, Debian and Canonical distribution records, eight OSV advisory feeds, package registries and repository evidence. deps.dev provides package version histories. OpenSSF Scorecard provides security checks for specific repository commits.
 
-The December 2 scanner build records 679 source requests. The package evidence supplement records 401 requests for 165 packages and 182 repositories, including GitHub lookups and retries. Query the supplement directly after cloning the repository. [Source catalog](docs/DATA_SOURCES.md) · [Scanner build inventory](docs/sources/2026-12-02/README.md) · [Package evidence and offline rebuild](docs/PACKAGE_EVIDENCE.md)
+The December 4 build records 1,082 requests in the main source manifest and 18 in the mapping manifest. The main manifest includes 401 package evidence requests for 165 packages and 182 repositories, including GitHub lookups and retries. Query the supplement directly after cloning the repository. [Source catalog](docs/DATA_SOURCES.md) · [Scanner build inventory](docs/sources/2026-12-04/README.md) · [Package evidence and offline rebuild](docs/PACKAGE_EVIDENCE.md)
 
-The repository includes the December 2 lifecycle API response, the scanner database, and the complete inputs and output for the package evidence supplement. Reproducing the full scanner build also requires its raw source snapshot and foundation archive. [Source availability and retention](docs/DATA_SOURCES.md#source-availability-and-retention)
+The repository includes the December 4 lifecycle API response, the scanner database, and the complete inputs and output for the package evidence supplement. Reproducing the full scanner build also requires its raw source snapshot and foundation archive. [Source availability and retention](docs/DATA_SOURCES.md#source-availability-and-retention)
 
 ## Mapping evidence for unresolved policies
 

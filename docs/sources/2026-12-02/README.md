@@ -7,7 +7,7 @@ A later collection on December 2 added deps.dev version histories and OpenSSF Sc
 ## Inputs
 
 1. The July 23 historical Xeol archive supplies the original schema and historical records. The builder verifies the archive and extracted SQLite hashes. [Download the exact foundation](https://hellonico.github.io/xeol-open-db/xeol-db_v1_2026-07-23_025249.tar.gz) · [Pinned hashes](../../../historical-target.json)
-2. The endoflife.date v1 API supplies 490 project policies, release cycles and identifiers. The exact response used in the build is committed to the repository. [December 2 API response](https://github.com/glnewton/xeol-maintained/blob/main/database/inputs/products-full.json) · [MIT notice](../../../licenses/endoflife-date-MIT.txt)
+2. The endoflife.date v1 API supplies 490 project policies, release cycles and identifiers. The exact response used in the build is committed to the repository. [December 2 API response](https://github.com/glnewton/xeol-maintained/blob/0f70d624a334add20a8c7101226c57b61ba1012c/database/inputs/products-full.json) · [MIT notice](../../../licenses/endoflife-date-MIT.txt)
 3. The remaining inputs include publisher lifecycle exports and policy pages, Debian package indexes and support rules, Canonical OVAL, eight OSV feeds, registry data and reviewed publisher or repository proofs. The complete manifest records **679 requests, 658 retained responses and 21 failures**, with original URLs, redirects when available, timestamps, retained filenames and hashes. The CSV includes the historical foundation as an additional row. [Complete CSV](sources.csv) · [Original manifest](sources-manifest.json) · [OSV feeds](osv-manifest.json) · [Registry identities](registry-identities.json) · [Source exceptions](source-exceptions.json)
 
 ## Transformation and validation
@@ -23,6 +23,8 @@ This build passed 34 release gates, 52 scoped query cases and nine stock CLI che
 
 ## Use the committed output
 
+Check out commit `0f70d62` for these historical commands and hashes.
+
 The repository contains the finished SQLite database and the archive used by stock Xeol. From the repository root:
 
 ```bash
@@ -31,7 +33,7 @@ xeol db import ./database/xeol-db.tar.gz
 xeol db status
 ```
 
-The expected database SHA-256 is `38cef2ee40e7fbc9d7afab287e777ee3be437a8ec39c76d2195cf13dfe68d441`. The expected archive SHA-256 is `2819dc413b6241e59cc76c5a5fbc692862e2ebba0190bfc24f352bf7b2363fbf`. [SQLite file](https://github.com/glnewton/xeol-maintained/blob/main/database/xeol.db) · [Download import archive](https://raw.githubusercontent.com/glnewton/xeol-maintained/main/database/xeol-db.tar.gz) · [Checksum manifest](https://github.com/glnewton/xeol-maintained/blob/main/database/SHA256SUMS)
+The expected database SHA-256 is `38cef2ee40e7fbc9d7afab287e777ee3be437a8ec39c76d2195cf13dfe68d441`. The expected archive SHA-256 is `2819dc413b6241e59cc76c5a5fbc692862e2ebba0190bfc24f352bf7b2363fbf`. [SQLite file](https://github.com/glnewton/xeol-maintained/blob/0f70d624a334add20a8c7101226c57b61ba1012c/database/xeol.db) · [Download import archive](https://raw.githubusercontent.com/glnewton/xeol-maintained/0f70d624a334add20a8c7101226c57b61ba1012c/database/xeol-db.tar.gz) · [Checksum manifest](https://github.com/glnewton/xeol-maintained/blob/0f70d624a334add20a8c7101226c57b61ba1012c/database/SHA256SUMS)
 
 ## Build or reproduce
 

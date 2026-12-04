@@ -1,6 +1,6 @@
 # Prebuilt Xeol database
 
-Use the validated December 2, 2026 database with stock Xeol v0.10.8. From the repository root:
+Use the validated December 4, 2026 database with stock Xeol v0.10.8. From the repository root:
 
 ```bash
 (cd database && sha256sum -c SHA256SUMS)
@@ -19,7 +19,7 @@ xeol db status
 | [Package evidence request manifest](inputs/package-evidence-sources.json) | URLs, retrieval times, response hashes and failures, including case-sensitive retries |
 | [SHA256SUMS](SHA256SUMS) | SHA-256 checksums of the files above |
 
-The [December 2 build record](../docs/sources/2026-12-02/README.md) links the pinned historical input, full list of source requests, ETL code and validation results. The [data terms](../docs/DATA_TERMS.md) and [notices](../NOTICE.txt) record attribution.
+The [December 4 build record](../docs/sources/2026-12-04/README.md) links the pinned historical input, full list of source requests, ETL code and validation results. The [data terms](../docs/DATA_TERMS.md) and [notices](../NOTICE.txt) record attribution.
 
 Use the package evidence guide to query a package or repository immediately or replay the published transformation. [Queries and rebuild commands](../docs/PACKAGE_EVIDENCE.md)
 
