@@ -35,3 +35,13 @@ The December 4 commits on `main` (Subversion support review, AWS calendar compar
 - **Fixed:** `subversion.apply` leaked `StopIteration` when the product left the catalog.
 - **Fixed:** the Subversion validation raised `KeyError` when the summary lacked its review; it now records a failed check with a reason.
 - **Not yet applied to the published database:** the December 4 database was built before the scanner-spelling and deduplication fixes. It still has 192 duplicate `(purl, product)` rows and 6 unmatchable `pkg:npm/@scope/...` rows; the next refresh from this branch removes the duplicates and adds the `%40` spellings. The 16 stale legacy Terraform cycles remain: no PURL or CPE reaches them, so they never produce findings.
+
+## PR CI: vendored semver advisory
+
+The new `checks.yml` vendor-audit step failed on its first run. OSV returned GHSA-3qgw-g8j9-rcg4 (CVE-2026-140095, published 2026-11-30): a super-quadratic ReDoS in semver `<= 3.1.2`'s `_LAST_NUMBER` regex, reached via `Version.bump_build()`. The NuGet comparator calls only `parse` and comparison, so the ETL was not exposed.
+
+- The retained copy was re-vendored from the semver 3.1.3 sdist. The sdist hash matches PyPI. Only `version.py` and `__about__.py` differ.
+- 3.1.3 rejects version strings over 50 characters, and the range evaluator records those as `unknown`.
+- 3.1.3 also deprecates comparing a Version with a str for equality. The retained NuGet corpus passes with `-W error::DeprecationWarning`.
+- `scripts/audit-python-vendor.py` now names each advisory and its package.
+- `checks.yml` keeps the OSV response as an artifact when the job fails, and runs unit tests even after the audit fails.

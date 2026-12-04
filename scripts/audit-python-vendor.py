@@ -90,7 +90,11 @@ def audit():
         result = json.load(response)
     if len(result.get("results", [])) != len(query["queries"]):
         raise ValueError("OSV returned incomplete audit results")
-    findings = [v for r in result["results"] for v in r.get("vulns", [])]
+    findings = [
+        dict(package=q["package"]["name"], version=q["version"], **v)
+        for q, r in zip(query["queries"], result["results"], strict=True)
+        for v in r.get("vulns", [])
+    ]
     evidence = {
         "checked_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
         "vendor_manifest_sha256": digest(vendor / "VENDOR.json"),
@@ -107,7 +111,9 @@ def audit():
         json.dumps(
             {
                 "packages": len(query["queries"]),
-                "findings": len(findings),
+                "findings": [
+                    f"{f['package']} {f['version']}: {f.get('id', '?')}" for f in findings
+                ],
                 "local_unlisted_allowlisted": inventory["local_unlisted_allowlisted"],
             }
         )

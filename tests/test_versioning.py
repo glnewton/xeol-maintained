@@ -119,3 +119,22 @@ class NativeOrderingTests(unittest.TestCase):
                     version, {"type": kind, "events": [{"introduced": "0"}]}, ecosystem
                 )[0]
             )
+
+    def test_retained_semver_rejects_oversized_versions_without_backtracking(self):
+        # GHSA-3qgw-g8j9-rcg4: semver <= 3.1.2 backtracked super-quadratically
+        # on long non-digit build metadata. 3.1.3 bounds input length.
+        from _vendor import semver
+        from osv_ranges import assess
+
+        with self.assertRaises(ValueError):
+            semver.Version.parse("1.0.0+" + "a" * 32000)
+        self.assertEqual(
+            str(semver.Version.parse("1.0.0+b9.x").bump_build()), "1.0.0+b10.x"
+        )
+        affected = {
+            "ranges": [
+                {"type": "ECOSYSTEM", "events": [{"introduced": "0"}, {"fixed": "2"}]}
+            ]
+        }
+        self.assertEqual(assess("1.0.0-" + "a" * 60, affected, "NuGet")[0], "unknown")
+        self.assertEqual(assess("1.0.0", affected, "NuGet")[0], "affected")

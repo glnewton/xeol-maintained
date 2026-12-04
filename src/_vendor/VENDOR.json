@@ -102,17 +102,17 @@
     }
   },
   "semver": {
-    "version": "3.1.1",
-    "source_url": "https://files.pythonhosted.org/packages/0e/50/2932d6434608c7d954d0d4f4b71b697260e3b40c802425fc84c1eed12440/semver-3.1.1.tar.gz",
-    "source_sha256": "149b26cabada6f63212f97e94505d21578cb1d280cf714827f328d5e70765fea",
+    "version": "3.1.3",
+    "source_url": "https://files.pythonhosted.org/packages/15/53/9a5ad827127982b7d8e4a5b9d95fcc50c9eb5dec06a4990a9455c77236c8/semver-3.1.3.tar.gz",
+    "source_sha256": "87c113ec65f76e40fa471cce41041382cecf8516240d97e0d8b29d866a0557d1",
     "files": {
       "semver/LICENSE.txt": {
         "upstream_sha256": "cc10179de9ced8655d7765bd3a8ac46438a61e663de7cf1c48d502d2baf9f3d5",
         "retained_sha256": "cc10179de9ced8655d7765bd3a8ac46438a61e663de7cf1c48d502d2baf9f3d5"
       },
       "semver/__about__.py": {
-        "upstream_sha256": "18f91f77b817b5b4e1cfbcde47f58d7c892e8e798f60f51d47b11f6ed1d3d665",
-        "retained_sha256": "18f91f77b817b5b4e1cfbcde47f58d7c892e8e798f60f51d47b11f6ed1d3d665"
+        "upstream_sha256": "d485a5d435a2151547a54a14f4e2ffd547199fda15cba17c5c680957b9f696a2",
+        "retained_sha256": "d485a5d435a2151547a54a14f4e2ffd547199fda15cba17c5c680957b9f696a2"
       },
       "semver/__init__.py": {
         "upstream_sha256": "451063ea4bae61a098e41f602f1c04d21ee6781c2ead811b7d0667bfbb7590a3",
@@ -135,8 +135,8 @@
         "retained_sha256": "1f0be99ea70df791b7388354e1c2e0a2e4470ad5a146cb8a8217e13d6b4639ec"
       },
       "semver/version.py": {
-        "upstream_sha256": "a885e6eeb467e4770bc17d80c93da5210806aa33d340033b4ed197a27d028500",
-        "retained_sha256": "a885e6eeb467e4770bc17d80c93da5210806aa33d340033b4ed197a27d028500"
+        "upstream_sha256": "f4948b0bfaa5014feedcfbc0b6bc500a3e90688e51b6b879c7dceaa6fd1f147e",
+        "retained_sha256": "f4948b0bfaa5014feedcfbc0b6bc500a3e90688e51b6b879c7dceaa6fd1f147e"
       }
     }
   },
