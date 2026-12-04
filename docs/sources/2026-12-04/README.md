@@ -16,6 +16,8 @@ In the maintained Python query and SBOM path, the upstream CPE for Subversion 1.
 
 Builder revision `82a00fa` passed 43 release gates and 52 scoped query cases. The official v0.10.8 binary passed all 12 checks, including rejection of an invalid update checksum and preservation of the installed SQLite and metadata files. [Build summary and checksums](build-summary.json) · [Release gates](validation.json) · [Stock client results](stock-xeol-v0.10.8.json)
 
+The original scanner files are available at [the December 4 first build](https://github.com/glnewton/xeol-maintained/tree/518fce9532dad3b003b35d55b9cdd1be308ecb27/database). The [second build](../2026-12-04-r2/README.md) applies five reviewed historical support dates.
+
 ## Use the committed output
 
 ```bash

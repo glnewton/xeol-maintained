@@ -1,0 +1,26 @@
+{
+  "version": "Application:         xeol\nVersion:             0.10.8\nBuildDate:           2025-03-05T16:02:30Z\nGitCommit:           ff0412908debe70980a59dd89faf86c9d403b6c8\nGitDescription:      v0.10.8\nPlatform:            linux/amd64\nGoVersion:           go1.22.6\nCompiler:            gc\nSyft Version:        v1.10.0\nSupported DB Schema: 1",
+  "binary_sha256": "2bf88a96c7971a9d1b87f6c3187db57f76edb3efab940d9e0262a15ca292b72a",
+  "database_sha256": "d77341afabbd8eb36353e7a2ed6d61541ca21fcefa579652296bd770952c5d9f",
+  "checks": {
+    "version": 0,
+    "import": 0,
+    "import_status": 0,
+    "scan_and_eol_exit": 1,
+    "list": 0,
+    "check_before_update": 100,
+    "update": 0,
+    "update_status": 0,
+    "check_after_update": 0,
+    "check_bad_update_available": 100,
+    "reject_bad_update_checksum": 1,
+    "status_after_rejected_update": 0
+  },
+  "sbom_findings": [
+    "pkg:pypi/django@2.2.0"
+  ],
+  "cache_hashes_preserved_after_rejected_update": {
+    "xeol.db": "d77341afabbd8eb36353e7a2ed6d61541ca21fcefa579652296bd770952c5d9f",
+    "metadata.json": "e7a62187a84ab4bd61dc5165f4bac97bf7b842b2cbcfa4e5e6222b2a157eee97"
+  }
+}

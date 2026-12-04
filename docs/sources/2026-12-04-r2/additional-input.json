@@ -1,0 +1,9 @@
+{
+  "name": "reviews/scanner-corrections.csv",
+  "url": "docs/evidence/2026-12-04-july/scanner-corrections.csv",
+  "file": "reviews/scanner-corrections.csv",
+  "kind": "reviewed-local-input",
+  "status": "derived",
+  "bytes": 1235,
+  "sha256": "8f8e9017a39b9e83209d10f66632fd1c9bfb92841b7a21c5e0d1215be86f66b3"
+}
