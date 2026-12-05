@@ -1,6 +1,6 @@
 """Fetch current resources, validate a July-base candidate, and advance a local release pointer."""
 
-import argparse, datetime, hashlib, json, pathlib, re, tarfile, urllib.parse, urllib.request
+import argparse, datetime, hashlib, json, pathlib, re, subprocess, sys, tarfile, tempfile, urllib.parse, urllib.request
 from core import sha
 from collect import Collector, collect
 from build import build
@@ -13,6 +13,23 @@ import subversion
 import package_evidence
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
+MICROSOFT_DOWNLOAD = re.compile(
+    r"https://download\.microsoft\.com/[^\s\"'<>()\[\]{}]+?\.xlsx"
+)
+# OSV bulk archives are large; give each request a longer wall-clock budget.
+OSV_DEADLINE = 1800
+STOCK_CHECK = "validation/stock-xeol-v0.10.8.json"
+
+
+def microsoft_download(text):
+    """The exact download.microsoft.com spreadsheet link from the export page."""
+    match = MICROSOFT_DOWNLOAD.search(text)
+    if not match:
+        raise ValueError("Microsoft export download link changed")
+    parts = urllib.parse.urlsplit(match[0])
+    if parts.scheme != "https" or parts.hostname != "download.microsoft.com" or parts.port or parts.username:
+        raise ValueError("Microsoft export download link is not on download.microsoft.com")
+    return match[0]
 
 
 def extras(c):
@@ -65,10 +82,7 @@ def extras(c):
         ]
     )
     text = (c.path / "microsoft/export.body").read_text()
-    url = re.search(r'https://download.microsoft.com/[^" ]+xlsx', text)
-    if not url:
-        raise ValueError("Microsoft export download link changed")
-    requests = [("microsoft/lifecycle.xlsx", url[0])]
+    requests = [("microsoft/lifecycle.xlsx", microsoft_download(text))]
     for suite in ["bookworm", "trixie"]:
         requests.extend(
             [
@@ -148,10 +162,11 @@ def osv(c):
             "https://storage.googleapis.com/osv-vulnerabilities/" + n + "/all.zip",
             True,
             400 * 1024 * 1024,
+            OSV_DEADLINE,
         )
         for n in names
     ]
-    # Collector's ordinary bounded reads are acceptable here; save OSV coverage separately.
+    # Collector streams each archive to disk under its size cap; save OSV coverage separately.
     c.parallel(jobs)
     rows = []
     for n in names:
@@ -181,17 +196,114 @@ def baseline(root):
     ):
         raise ValueError("base archive changed")
     with tarfile.open(path.parent / "baseline.tar.gz") as archive:
-        for name in ["xeol.db", "metadata.json"]:
+        # xeol.db is published last: its presence means the extraction finished.
+        for name in ["metadata.json", "xeol.db"]:
             item = next(
                 x
                 for x in archive.getmembers()
-                if pathlib.PurePosixPath(x.name).name == name
+                if pathlib.PurePosixPath(x.name).name == name and x.isfile()
             )
-            (path.parent / name).write_bytes(archive.extractfile(item).read())
+            atomic_write(path.parent / name, archive.extractfile(item).read())
     return path
 
 
-def run(root, source=None, release=None, require_scanner=True):
+def atomic_write(path, data):
+    """Write bytes to a unique temp file in the same directory, fsync, then rename."""
+    path = pathlib.Path(path)
+    fd, temporary = tempfile.mkstemp(dir=path.parent, prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "wb") as output:
+            os.fchmod(output.fileno(), 0o644)
+            output.write(data)
+            output.flush()
+            os.fsync(output.fileno())
+        os.replace(temporary, path)
+    except BaseException:
+        pathlib.Path(temporary).unlink(missing_ok=True)
+        raise
+    directory = os.open(path.parent, os.O_RDONLY)
+    try:
+        os.fsync(directory)
+    finally:
+        os.close(directory)
+
+
+def timestamp(value, label):
+    try:
+        moment = datetime.datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+    except ValueError:
+        moment = None
+    if moment is None or moment.tzinfo is None:
+        raise ValueError(label + " source_generated_at is not a time-zone-aware timestamp: " + repr(value))
+    return moment
+
+
+def advance_pointer(root, pointer):
+    """Atomically replace latest.json, refusing to move it to older sources."""
+    current = root / "latest.json"
+    if current.exists():
+        previous = json.loads(current.read_text()).get("source_generated_at")
+        if timestamp(pointer["source_generated_at"], "new") < timestamp(previous, "current latest.json"):
+            raise RuntimeError(
+                "refusing to move latest.json backwards: new source_generated_at "
+                + pointer["source_generated_at"]
+                + " is older than the current pointer's "
+                + previous
+            )
+    atomic_write(current, json.dumps(pointer, indent=2).encode())
+
+
+def preflight(root, stock_xeol=None):
+    """Cheap checks that would otherwise fail only after a long collection."""
+    if stock_xeol is not None and not pathlib.Path(stock_xeol).is_file():
+        raise ValueError("--stock-xeol binary not found: " + str(stock_xeol))
+    if (root / ".git").exists():
+        from release_evidence import git
+
+        if git(root, "status", "--porcelain", "--untracked-files=normal"):
+            raise ValueError(
+                "Commit code changes before creating a release evidence bundle"
+            )
+    if (root / "data/base/xeol.db").exists():
+        archive = root / "data/base/baseline.tar.gz"
+        expected = json.loads((root / "historical-target.json").read_text())[
+            "actual_foundation"
+        ]["archive_sha256"]
+        if not archive.is_file() or sha(archive) != expected:
+            raise ValueError(
+                "retained original base archive data/base/baseline.tar.gz is missing or has changed"
+            )
+
+
+def stock_check(release, binary):
+    """Run the stock Xeol v0.10.8 compatibility check and retain its report."""
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-I",
+            str(ROOT / "scripts/check-xeol-compat.py"),
+            "--binary",
+            str(pathlib.Path(binary).resolve()),
+            "--release",
+            str(release),
+        ],
+        capture_output=True,
+        text=True,
+        timeout=1800,
+    )
+    if result.returncode != 0:
+        raise RuntimeError(
+            "stock Xeol compatibility check failed; latest pointer was not changed: "
+            + result.stderr.strip()[-2000:]
+        )
+    json.loads(result.stdout)
+    output = release / STOCK_CHECK
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(result.stdout)
+    return output
+
+
+def run(root, source=None, release=None, require_scanner=True, stock_xeol=None):
     root = pathlib.Path(root).resolve()
     stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H%M%SZ")
     release = pathlib.Path(release).resolve() if release else root / "releases" / stamp
@@ -204,6 +316,7 @@ def run(root, source=None, release=None, require_scanner=True):
         raise ValueError(
             "Build bin/xeol first, or explicitly select --data-only validation"
         )
+    preflight(root, stock_xeol)
     base = baseline(root)
     live_collection = source is None
     if source:
@@ -290,6 +403,9 @@ def run(root, source=None, release=None, require_scanner=True):
     from backlog import analyze
 
     analyze(base, source, release)
+    stock_report = None
+    if stock_xeol is not None and validation["passed"]:
+        stock_report = stock_check(release, stock_xeol)
     from release_evidence import retain
 
     evidence = retain(root, source, release, scanner if scanner.exists() else None)
@@ -307,10 +423,10 @@ def run(root, source=None, release=None, require_scanner=True):
         "validation_level": validation["validation_level"],
         "release_evidence_sha256": evidence["sha256"],
     }
+    if stock_report is not None:
+        pointer["stock_xeol_check_sha256"] = sha(stock_report)
     root.mkdir(exist_ok=True)
-    temp = root / "latest.json.tmp"
-    temp.write_text(json.dumps(pointer, indent=2))
-    temp.replace(root / "latest.json")
+    advance_pointer(root, pointer)
     return pointer
 
 
@@ -324,5 +440,14 @@ if __name__ == "__main__":
         action="store_true",
         help="Explicitly allow skipping scanner validation",
     )
+    a.add_argument(
+        "--stock-xeol",
+        type=pathlib.Path,
+        help="Official Xeol v0.10.8 binary; run scripts/check-xeol-compat.py before the pointer moves",
+    )
     v = a.parse_args()
-    print(json.dumps(run(v.root, v.sources, v.out, not v.data_only), indent=2))
+    print(
+        json.dumps(
+            run(v.root, v.sources, v.out, not v.data_only, v.stock_xeol), indent=2
+        )
+    )

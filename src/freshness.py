@@ -23,7 +23,8 @@ def evaluate(as_of, now=None, max_days=5):
             result.update(status="future", reason="source timestamp is in the future")
         elif age > max_days * 86400:
             result.update(
-                status="stale", reason="source exceeds five-day freshness limit"
+                status="stale",
+                reason="source exceeds " + format(max_days, "g") + "-day freshness limit",
             )
         else:
             result.update(status="current", usable=True)

@@ -81,6 +81,21 @@ class VendorPolicyTests(unittest.TestCase):
         self.assertEqual(self.assess([row], phase="service")["status"], "eol")
         self.assertEqual(self.assess([row], phase="product-eol")["status"], "supported")
 
+    def test_month_precision_preceding_phase_is_unknown_within_that_month(self):
+        rows = [
+            self.row(mainstream_end="October 2020", extended_end="2025-10-14")
+        ]
+        result = self.assess(rows, phase="extended", today="2020-10-20")
+        self.assertEqual(result["phase_status"], "unknown_within_preceding_month")
+        self.assertEqual(
+            self.assess(rows, phase="extended", today="2020-09-30")["phase_status"],
+            "not_started",
+        )
+        self.assertEqual(
+            self.assess(rows, phase="extended", today="2020-11-01")["status"],
+            "supported",
+        )
+
     def test_month_precision_missing_dates_and_stale_evidence(self):
         row = self.row(
             vendor="Red Hat",

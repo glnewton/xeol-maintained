@@ -22,6 +22,13 @@ def selected_identities(products):
     return identities
 
 
+def segments(parts):
+    """Percent-encode each URL path segment so names cannot add segments or queries."""
+    if any(part in ("", ".", "..") for part in parts):
+        raise ValueError("unsafe registry path segment")
+    return "/".join(urllib.parse.quote(part, safe="") for part in parts)
+
+
 def jobs(source):
     data = json.loads((pathlib.Path(source) / "products-full.json").read_text())
     result = []
@@ -30,38 +37,49 @@ def jobs(source):
         p = parse_purl(raw)
         kind, name = p["type"], p["path"]
         url = None
-        if kind == "npm":
-            url = "https://registry.npmjs.org/" + urllib.parse.quote(name, safe="")
-        elif kind == "pypi":
-            url = "https://pypi.org/pypi/" + urllib.parse.quote(name, safe="") + "/json"
-        elif kind == "maven" and "/" in name:
-            group, artifact = name.rsplit("/", 1)
-            url = (
-                "https://repo.maven.apache.org/maven2/"
-                + group.replace(".", "/")
-                + "/"
-                + artifact
-                + "/maven-metadata.xml"
-            )
-        elif kind == "nuget":
-            url = (
-                "https://api.nuget.org/v3-flatcontainer/" + name.lower() + "/index.json"
-            )
-        elif kind == "composer":
-            url = "https://repo.packagist.org/p2/" + name + ".json"
-        elif kind == "cargo":
-            url = "https://crates.io/api/v1/crates/" + name
-        elif kind == "gem":
-            url = "https://rubygems.org/api/v1/gems/" + name + ".json"
-        elif kind == "golang":
-            escaped = "".join("!" + c.lower() if c.isupper() else c for c in name)
-            url = "https://proxy.golang.org/" + escaped + "/@v/list"
+        try:
+            url = registry_url(kind, name)
+        except ValueError:
+            continue
         if not url:
             continue
         file = "registry/" + kind + "/" + urllib.parse.quote(name, safe="") + ".body"
         details[file] = {"identity": p["identity"], "type": kind, "name": name}
         result.append((file, url, False, 30 * 1024 * 1024))
     return result, details
+
+
+def registry_url(kind, name):
+    url = None
+    if kind == "npm":
+        url = "https://registry.npmjs.org/" + urllib.parse.quote(name, safe="")
+    elif kind == "pypi":
+        url = "https://pypi.org/pypi/" + urllib.parse.quote(name, safe="") + "/json"
+    elif kind == "maven" and "/" in name:
+        group, artifact = name.rsplit("/", 1)
+        url = (
+            "https://repo.maven.apache.org/maven2/"
+            + segments(group.split("."))
+            + "/"
+            + segments([artifact])
+            + "/maven-metadata.xml"
+        )
+    elif kind == "nuget":
+        url = (
+            "https://api.nuget.org/v3-flatcontainer/"
+            + segments([name.lower()])
+            + "/index.json"
+        )
+    elif kind == "composer":
+        url = "https://repo.packagist.org/p2/" + segments(name.split("/")) + ".json"
+    elif kind == "cargo":
+        url = "https://crates.io/api/v1/crates/" + segments([name])
+    elif kind == "gem":
+        url = "https://rubygems.org/api/v1/gems/" + segments([name]) + ".json"
+    elif kind == "golang":
+        escaped = "".join("!" + c.lower() if c.isupper() else c for c in name)
+        url = "https://proxy.golang.org/" + escaped + "/@v/list"
+    return url
 
 
 def collect(source):

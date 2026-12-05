@@ -1,7 +1,25 @@
 """Distinguish absent sources from unresolved artifact identity using current resources."""
 
-import collections, csv, json, pathlib, sqlite3
+import collections, contextlib, csv, json, pathlib, sqlite3
 from core import name_key
+
+FIELDS = [
+    "legacy_id",
+    "name",
+    "historical_purls",
+    "historical_cycle_rows",
+    "work",
+    "current_project_candidates",
+    "official_vendor_candidates",
+    "historical_reference",
+]
+
+
+def connect_ro(path):
+    path = pathlib.Path(path)
+    if not path.is_file():
+        raise FileNotFoundError("required database is missing: " + str(path))
+    return sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)
 
 
 def analyze(base, source, release):
@@ -11,12 +29,16 @@ def analyze(base, source, release):
     for p in d["result"]:
         for name in [p["name"], p["label"]] + p.get("aliases", []):
             names[name_key(name)].add(p["name"])
-    db = sqlite3.connect(release / "knowledge.db")
-    db.row_factory = sqlite3.Row
+    with contextlib.closing(
+        connect_ro(release / "knowledge.db")
+    ) as db, contextlib.closing(connect_ro(base)) as b:
+        return _analyze(db, b, names, release)
+
+
+def _analyze(db, b, names, release):
     vendor = collections.defaultdict(set)
     for v, p in db.execute("select distinct vendor,product from vendor_lifecycle"):
         vendor[name_key(p)].add((v, p))
-    b = sqlite3.connect(base)
     purls = collections.Counter(
         {
             r[0]: r[1]
@@ -77,7 +99,7 @@ def analyze(base, source, release):
         )
     )
     with (release / "resource-backlog.csv").open("w") as f:
-        w = csv.DictWriter(f, fieldnames=list(rows[0]))
+        w = csv.DictWriter(f, fieldnames=FIELDS)
         w.writeheader()
         w.writerows(rows)
     result = {
@@ -87,8 +109,6 @@ def analyze(base, source, release):
         "note": "A matching product label locates a resource; it does not approve an artifact-to-policy mapping.",
     }
     (release / "resource-backlog-summary.json").write_text(json.dumps(result, indent=2))
-    db.close()
-    b.close()
     return result
 
 

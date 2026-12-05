@@ -5,6 +5,7 @@ import html
 import json
 import pathlib
 import sqlite3
+import urllib.parse
 
 from core import sha
 from restore import OUTPUTS
@@ -19,6 +20,54 @@ def reproducibility_checked(release, proof):
         and entry.get("second") == entry.get("first")
         for name, entry in proof.items()
     )
+
+
+# validation.json is bound to a release only through these summary hashes.
+VALIDATION_BINDINGS = {
+    "1/xeol.db": "database_sha256",
+    "knowledge.db": "knowledge_database_sha256",
+    "xeol-db.tar.gz": "archive_sha256",
+}
+
+
+def safe_href(target):
+    """Allow relative links and absolute http(s) only; anything else is text."""
+    if not isinstance(target, str) or not target:
+        return None
+    if any(ord(c) < 32 or c.isspace() for c in target):
+        return None
+    parsed = urllib.parse.urlsplit(target)
+    if parsed.scheme:
+        return target if parsed.scheme.lower() in ("https", "http") and parsed.netloc else None
+    if target.startswith("//") or ":" in target.split("/", 1)[0]:
+        return None
+    return target
+
+
+def link(label, target):
+    label = html.escape(str(label))
+    href = safe_href(target)
+    if href is None:
+        return label
+    return '<a href="' + html.escape(href, quote=True) + '">' + label + "</a>"
+
+
+def validation_bound(release, summary, validation):
+    """validation.json counts only if it passed and the release hashes it
+    recorded are still the release outputs (and the summary agrees)."""
+    if validation.get("passed") is not True:
+        return False
+    recorded = validation.get("release_hashes")
+    if not isinstance(recorded, dict):
+        return False
+    for name, key in VALIDATION_BINDINGS.items():
+        path = release / name
+        if not path.is_file():
+            return False
+        digest = sha(path)
+        if recorded.get(name) != digest or summary.get(key) != digest:
+            return False
+    return True
 
 
 def report(root=ROOT):
@@ -52,8 +101,10 @@ def report(root=ROOT):
             len(json.loads(r[0]).get("signals", []))
             for r in database.execute("select payload from registry_resources")
         )
+        feeds = database.execute("select count(*) from feed_coverage").fetchone()[0]
     finally:
         database.close()
+    validation_ok = validation_bound(release, summary, validation)
     metrics = {
         "release": rel,
         "built_at": summary["packaged_at"],
@@ -66,7 +117,7 @@ def report(root=ROOT):
         "source_exceptions_with_publisher_alternative": summary["resources"].get(
             "failed_with_publisher_alternative", 0
         ),
-        "advisory_bulk_feeds": 8,
+        "advisory_bulk_feeds": feeds,
         "current_project_policies": summary["current_products"],
         "vendor_lifecycle_rows": summary["counts"]["vendor_lifecycle"],
         "vendor_rows_by_publisher": vendors,
@@ -80,7 +131,8 @@ def report(root=ROOT):
         "registry_identities": summary["counts"]["registry_resources"],
         "registry_deprecation_yank_signals": signals,
         "historical_mapping_rows_withheld": summary["counts"]["quarantine"],
-        "all_validation_checks_pass": validation["passed"],
+        "all_validation_checks_pass": validation_ok,
+        "validation_level": validation.get("validation_level", "unknown"),
         "byte_reproducible": reproducible,
         "policy_coverage": coverage,
         "remote_schedule": "Full data refresh is manual-only; durable data/evidence storage remains unconfigured.",
@@ -108,9 +160,6 @@ def report(root=ROOT):
     )
     (root / "completion-metrics.json").write_text(json.dumps(metrics, indent=2) + "\n")
     escape = html.escape
-
-    def link(label, path):
-        return '<a href="' + escape(path, quote=True) + '">' + escape(label) + "</a>"
 
     def table(headers, rows):
         return (
@@ -170,8 +219,10 @@ def report(root=ROOT):
         + str(sum(v is True for v in validation["checks"].values()))
         + "/"
         + str(len(validation["checks"]))
+        + ". Bound to these release outputs and passed: "
+        + str(validation_ok)
         + ". Validation level: "
-        + escape(validation["validation_level"])
+        + escape(str(validation.get("validation_level", "unknown")))
         + ". Four-output byte reproducibility verified for this release: "
         + str(reproducible)
         + ". "
@@ -214,13 +265,13 @@ def report(root=ROOT):
     for record in sorted(sources, key=lambda r: r["name"]):
         body += (
             "<tr><td>"
-            + escape(record["name"])
+            + escape(str(record["name"]))
             + "</td><td>"
             + escape(str(record.get("status", record.get("error", "unknown"))))
             + "</td><td>"
-            + escape(record.get("retrieved_at", ""))
+            + escape(str(record.get("retrieved_at") or ""))
             + "</td><td>"
-            + link(record["url"], record["url"])
+            + link(record.get("url") or "", record.get("url"))
             + "</td></tr>"
         )
     body += '</tbody></table><script>document.querySelector("#filter").addEventListener("input",e=>{for(const r of document.querySelectorAll("#sources tbody tr"))r.hidden=!r.textContent.toLowerCase().includes(e.target.value.toLowerCase())})</script>'

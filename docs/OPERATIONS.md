@@ -63,6 +63,8 @@ For a data-only investigation, omit `--scanner` and `--require-scanner` from `ve
 
 The validator checks historical row preservation, reversible quarantine, provenance, SQLite integrity, source-cycle agreement, scope and checksums. It also compares the scanner export's schema with the baseline and verifies the archive layout, timestamps and undated non-EOL encoding. Scanner validation includes SBOM/PURL fixtures, reviewed artifact/version cases and policy/error/upload rejection checks. See `validation.json` and the retained diagnostics for each release's results.
 
+`verify.py` opens `knowledge.db`, the `--base` database and every attached sidecar (including `package-evidence.db` and `mapping-evidence.db`) through read-only `file:…?mode=ro` URIs, so it never creates or changes them. `knowledge.db` is required; there is no fallback to the compact `1/xeol.db`. A missing required file makes `required_inputs_present` false, with the missing paths under `failure_reasons`, instead of raising. Checks that compare rows also fail on empty input: the base PURL list, the compared endoflife.date cycles and the reviewed artifact identities must each be non-empty. Sidecar tables must equal their imported copies as multisets: column lists, row counts and per-row multiplicity in both directions. `validation.json` records `release_hashes` for `1/xeol.db`, `knowledge.db` and `xeol-db.tar.gz`; `report.py` reports `all_validation_checks_pass` only when those hashes and `summary.json` still match the release files.
+
 ## Promote or roll back a reviewed local release
 
 The normal refresh writes the pointer automatically. For the staged candidate above, review the release and then run the following in the same shell, where `XEOL_CANDIDATE_DIR` still identifies that candidate. The command requires passing full validation and matching database, archive and evidence hashes before replacing the pointer:
@@ -147,10 +149,27 @@ XEOL_RELEASE="$(python -c 'import json; print(json.load(open("latest.json"))["re
 XEOL_RESTORE_DIR="/tmp/xeol-restored-$(date -u +%Y-%m-%dT%H%M%SZ)"
 python src/restore.py \
   --evidence "$XEOL_RELEASE/release-evidence.tar.gz" \
+  --pointer latest.json \
   --out "$XEOL_RESTORE_DIR" --compare-to "$XEOL_RELEASE"
 ```
 
-The command verifies retained code/input hashes and the July foundation, rejects archive links/path escapes/duplicates, rebuilds and runs validation, then compares both databases and compressed artifacts. The destination must not exist. Use the recorded Python/SQLite runtime for a byte comparison. `restore-proof.json` records results; the restored code runs without a Git checkout or upstream scanner sources when the compatible retained binary is available. HTTP proxies are blocked during rebuilding; this is not OS-level network isolation. The archive and its expected checksum must come from a trusted source: self-contained hashes are not publisher authentication.
+`restore.py` requires a trust anchor from outside the bundle, because hashes inside `build-context.json` only prove that the bundle agrees with itself:
+
+| Option | Meaning |
+| --- | --- |
+| `--pointer PATH` | A trusted `latest.json`; its `release_evidence_sha256` is the expected archive hash |
+| `--expected-evidence-sha256 HEX` | The archive's SHA-256, obtained from a trusted channel |
+| `--insecure-unverified` | Local experiment only: skip the anchor. `restore-proof.json` records `trust.mode = "insecure-unverified"` |
+
+Without one of these the command refuses to run. When both anchors are given they must agree. The archive hash is checked before anything is extracted.
+
+The command then reads `build-context.json` from the verified archive and extracts only files it lists: `input_files`, plus `build-context.json` and `RESTORE.txt`, and from `source-code.tar.gz` exactly the `code_files`. Any other file, link, path escape or duplicate stops the restore. It verifies every listed hash and the July foundation, rebuilds and runs validation, then compares both databases and compressed artifacts. When present in the restored release or the reference, `package-evidence.db`, `package-evidence-inputs.tar.gz`, `mapping-evidence.db` and `mapping-evidence.json` are compared too, against the reference `summary.json` hashes.
+
+The rebuild runs as `python -I` (no user site, `PYTHON*` variables or working directory on `sys.path`) with a minimal environment: `PATH`, `LANG`, `LC_ALL`, `TZ`, `TMPDIR` and `SOURCE_DATE_EPOCH` are passed through, `HOME` is set to `/dev/null`, and HTTP proxies point at a closed port. A small launcher puts only the verified `src/` tree on `sys.path`. Because `-I` ignores `PYTHONHASHSEED`, byte equality does not depend on it.
+
+The destination must not exist. Use the recorded Python/SQLite runtime for a byte comparison. `restore-proof.json` records results and the trust anchor used; the restored code runs without a Git checkout or upstream scanner sources when the compatible retained binary is available. Blocking proxies is not OS-level network isolation, and the retained `bin/xeol` runs only after the archive hash matched the anchor. The anchor itself must come from a trusted source: a matching hash is not publisher authentication.
+
+When the release retains `bin/xeol`, the evidence bundle must also retain `artifacts/scanner-audit-context.json` and its two reports; `release_evidence.py` stops if they are missing. A retained `artifacts/python-dependency-audit.json` must match `src/_vendor/VENDOR.json`, have no findings, and have a time-zone-aware `checked_at` no more than 7 days before the source snapshot's `source_generated_at`. Using the snapshot time keeps restore replays deterministic. `build-context.json` records each audit's status under `audits`.
 
 Archived builders also run their recorded freshness checks. Expired source snapshots can therefore fail validation during historical replay. Their standalone build/package stages can still reconstruct bytes for independent hash comparison; this does not establish current support. Preserve the original validation alongside the reconstructed outputs.
 
@@ -217,8 +236,31 @@ Stock Xeol returns exit code 100 from `db check` when it finds a newer build. It
 
 ## GitHub Actions and hosting
 
-`.github/workflows/checks.yml` runs source-only checks on pushes and pull requests. To start a data refresh, select **Actions → Refresh maintained Xeol resources → Run workflow** in the repository. See [repository access and hosting](SHARING.md#github-hosting) for collaboration requirements.
+Three workflows split work by cost and trust. Every action is pinned to a full commit SHA; Dependabot (`.github/dependabot.yml`) proposes monthly grouped updates. Workflows default to no token permissions and grant `contents: read` per job; checkouts do not persist credentials.
 
-The refresh job installs Python 3.12 and Go 1.27.4, builds the scanner, runs Python tests, and performs a network refresh with a 60-minute job timeout. It uploads selected outputs as a 90-day Actions artifact; it does not publish GitHub Releases, a database listing, or a signed update endpoint.
+| Workflow | Trigger | What it does | Typical cost |
+| --- | --- | --- | --- |
+| [`checks.yml`](../.github/workflows/checks.yml) | Pull requests, pushes to `main`, manual | Python syntax, documentation links, `database/SHA256SUMS`, vendored-parser audit, unit tests | About 1 runner-minute |
+| [`scanner.yml`](../.github/workflows/scanner.yml) | Changes to `scanner.patch` or the scanner scripts, weekly, manual | Builds and tests the patched scanner, runs `govulncheck` on source and binary | Go module and build caches keyed on the patch and build script |
+| [`refresh.yml`](../.github/workflows/refresh.yml) | Manual only | Tests, scanner build and audit, network collection, build, validation including the stock Xeol v0.10.8 check, coverage delta, artifact upload; optional publish | Up to 90 minutes; one run at a time |
 
-**Retention update:** full refresh now creates `release-evidence.tar.gz` containing the verified base archive, complete raw snapshot, exact source archive, runtime/input hashes and optional scanner. The workflow retains it with backlog CSVs and diagnostics. `build-context.json` records the source revision and runtime; a dirty Git checkout is rejected for this release handoff. Configure durable storage beyond Actions retention before relying on it as a permanent public release pipeline. [XEOL-011](KNOWN_ISSUES.md#xeol-011-release-operation-and-evidence-retention) remains open. Inspect a successful manual run and establish storage/retention before adding a `schedule` trigger. After enabling one, verify actual execution and promotion; a cron declaration alone is not an operating service.
+Superseded runs of `checks.yml` and `scanner.yml` on the same pull request are cancelled. Refreshes queue instead of cancelling because they share upstream rate limits.
+
+### Refresh credentials
+
+The build job receives the read-only workflow token as `GITHUB_TOKEN`. The collector sends it only to `api.github.com`, which raises the REST limit from 60 to 1,000 requests per hour; one refresh makes about 80 GitHub API requests. Set the optional repository secret `XEOL_CISCO_EOX_TOKEN` to collect Cisco EoX records. AWS service API evidence is not collected in CI because it requires cloud credentials; the public AWS calendar pages are collected instead.
+
+### Publishing
+
+Running the refresh with **Publish** selected adds a `publish` job after a passing build. That job alone has `contents: write`, `id-token: write` and `attestations: write`, and runs in the `release` environment. Configure required reviewers on that environment (**Settings → Environments → release**) so a person approves each publication after reviewing the validated build. The job:
+
+1. downloads the validated build artifact;
+2. writes `SHA256SUMS` for the scanner archive, knowledge database, evidence bundles, sidecar databases and manifests;
+3. creates a [build provenance attestation](https://docs.github.com/en/actions/security-for-github-actions/using-artifact-attestations) for every asset;
+4. creates GitHub Release `db-<source timestamp>` targeting the built commit, and refuses to overwrite an existing release.
+
+Verify a download with `sha256sum --check SHA256SUMS` and `gh attestation verify xeol-db.tar.gz --repo glnewton/xeol-maintained`. Enable immutable releases in the repository settings so published assets cannot be replaced. The stock Xeol update listing described above can point at the release asset URL.
+
+### Retention
+
+The validated build artifact is kept for 30 days and failure diagnostics for 7 days. Published releases are the durable record; `release-evidence.tar.gz` holds the verified base archive, complete raw snapshot, exact source archive and runtime and input hashes, and `build-context.json` records the source revision. A dirty Git checkout is rejected for this handoff. Inspect a successful manual run before adding a `schedule` trigger to `refresh.yml`, and after enabling one verify actual execution and promotion. [XEOL-011](KNOWN_ISSUES.md#xeol-011-release-operation-and-evidence-retention) tracks the remaining operating decisions.

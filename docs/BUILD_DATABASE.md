@@ -228,7 +228,7 @@ The default refresh automatically selects a passing local release. To inspect a 
 
 ### Run the hosted workflow
 
-In GitHub, open **Actions → Refresh maintained Xeol resources → Run workflow**. The workflow builds and audits the scanner, runs the data pipeline and retains its artifacts for 90 days. It is manual-only and does not publish a permanent database download service. Review the [hosting and retention requirements](OPERATIONS.md#github-actions-and-hosting) before relying on hosted builds.
+In GitHub, open **Actions → Refresh maintained Xeol resources → Run workflow**. The workflow builds and audits the scanner, runs the data pipeline including the stock Xeol v0.10.8 check, and retains its artifacts for 30 days. Select **Publish** to create an attested GitHub Release from the validated build after the `release` environment approves it. See [GitHub Actions and hosting](OPERATIONS.md#github-actions-and-hosting).
 
 ## Troubleshooting
 

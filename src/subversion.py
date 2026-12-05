@@ -24,8 +24,25 @@ PHASES = {"Full support", "Security-only support and critical bugfixes", ENDED}
 
 
 def collect(collector):
-    collector.parallel([(name, url, True) for name, url in URLS.items()])
+    # The Apache table is required. NVD is often rate limited or down; without
+    # it the CPE mapping is withheld rather than failing the whole refresh.
+    collector.parallel(
+        [(name, url, name == POLICY) for name, url in URLS.items()]
+    )
     collector.save()
+
+
+def retained(sources, resources, name):
+    record = resources.get(name, {})
+    if record.get("url") != URLS[name]:
+        raise ValueError("unexpected Subversion source URL: " + name)
+    if record.get("status") != 200 or record.get("error"):
+        if record.get("file") or record.get("sha256"):
+            raise ValueError("failed Subversion request claims a retained file: " + name)
+        return False
+    if record.get("file") != name or sha(sources / name) != record.get("sha256"):
+        raise ValueError("Subversion source path or hash mismatch: " + name)
+    return True
 
 
 def support_phases(body, cycles):
@@ -91,24 +108,24 @@ def apply(db, sources, resources, products, product_ids, insert):
     """Keep earlier snapshots reproducible and require both proofs for new ones."""
     if not resources.keys() & URLS.keys():
         return None
-    for name, url in URLS.items():
-        record = resources.get(name, {})
-        if (
-            record.get("status") != 200
-            or record.get("error")
-            or record.get("url") != url
-            or record.get("file") != name
-            or sha(sources / name) != record.get("sha256")
-        ):
-            raise ValueError("missing or invalid Subversion source: " + name)
+    if not retained(sources, resources, POLICY):
+        raise ValueError("missing or invalid Subversion source: " + POLICY)
+    # An absent record means a partial snapshot; an attempted, failed request
+    # only withholds the CPE mapping.
+    if DICTIONARY not in resources:
+        raise ValueError("missing or invalid Subversion source: " + DICTIONARY)
+    dictionary = retained(sources, resources, DICTIONARY)
     slug = "apache-subversion"
-    product = next(p for p in products if p["name"] == slug)
+    product = next((p for p in products if p["name"] == slug), None)
+    if product is None:
+        raise ValueError("Subversion is no longer in the lifecycle catalog")
     if (
         product["links"].get("releasePolicy")
         != "https://subversion.apache.org/roadmap.html"
     ):
         raise ValueError("Subversion catalog policy authority changed")
-    verify_dictionary(json.loads((sources / DICTIONARY).read_bytes()))
+    if dictionary:
+        verify_dictionary(json.loads((sources / DICTIONARY).read_bytes()))
     pid = product_ids[slug]
     rows = db.execute(
         "SELECT id, release_cycle, eol, eol_bool FROM cycles WHERE product_id=? ORDER BY id",
@@ -144,7 +161,9 @@ def apply(db, sources, resources, products, product_ids, insert):
             continue
         if normalized == CPE:
             owners.add(owner)
-    if owners - {pid}:
+    if not dictionary:
+        mapping = "withheld: NVD dictionary unavailable"
+    elif owners - {pid}:
         mapping = "withheld: competing product owner"
     elif db.execute(
         "SELECT 1 FROM cpes WHERE cpe=? AND product_id=?", (CPE, pid)

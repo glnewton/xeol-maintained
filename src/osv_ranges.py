@@ -153,11 +153,43 @@ def evaluate_range(version, record, ecosystem=None, git_context=None):
         return None, str(error)
 
 
+def listed_equivalent(version, listed, ecosystem):
+    """True when a listed version is equal under the ecosystem's ordering (1.0 == 1.0.0)."""
+    if not isinstance(listed, list) or not listed or len(listed) > 100000:
+        return False
+    try:
+        parser, _ = parser_for({"type": "ECOSYSTEM"}, ecosystem)
+    except ValueError:
+        return False
+
+    def parse(raw):
+        if not isinstance(raw, str) or not raw or len(raw) > 512:
+            raise ValueError("invalid version")
+        if ecosystem in ("Go", "Packagist"):
+            raw = raw.removeprefix("v")
+        return parser(raw)
+
+    try:
+        installed = parse(version)
+    except (TypeError, ValueError, InvalidNuGetVersion, AttributeError):
+        return False
+    for raw in listed:
+        try:
+            if parse(raw) == installed:
+                return True
+        except (TypeError, ValueError, InvalidNuGetVersion, AttributeError):
+            continue
+    return False
+
+
 def assess(version, affected, ecosystem=None, git_context=None):
     if not version:
         return "unknown", "installed version is required"
-    if version in affected.get("versions", []):
+    listed = affected.get("versions", [])
+    if version in listed:
         return "explicit", "version is explicitly listed"
+    if listed_equivalent(version, listed, ecosystem):
+        return "explicit", "version equals a listed version under native ordering"
     outcomes = [
         evaluate_range(version, r, ecosystem, git_context)
         for r in affected.get("ranges", [])

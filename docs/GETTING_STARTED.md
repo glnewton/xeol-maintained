@@ -70,7 +70,17 @@ python src/query.py --db "$XEOL_RELEASE/knowledge.db" \
   sbom examples/inventory.cdx.json --strict-unknown
 ```
 
-The last command intentionally returns exit code 2 when an example component cannot be classified. The Python interface accepts the supported CycloneDX and SPDX inventories. Use `python src/query.py --help` for the available query types and options.
+The last command intentionally returns exit code 2 when an example component cannot be classified. Use `python src/query.py --help` for the available query types and options.
+
+The `sbom` command requires a recognised format marker, which also selects the inventory:
+
+| Format | Marker | Inventory |
+| --- | --- | --- |
+| CycloneDX JSON | `bomFormat: "CycloneDX"` | `metadata.component` and `components`, including nested `components` |
+| SPDX 2.x JSON | `spdxVersion` beginning `SPDX-` | `packages` |
+| Syft JSON | `artifacts` with `schema` or `descriptor` | `artifacts` |
+
+Other collections in the document are ignored, so an empty `artifacts` list does not hide CycloneDX `components`. A document with conflicting markers, no marker (including SPDX 3.0 JSON-LD) or no components is rejected with exit code 3: an empty inventory cannot show that nothing is EOL. The input limits are 256 MiB per file, 64 levels of component nesting and 100,000 components. A component with a malformed field, such as a non-array `cpes`, is reported as `unknown` with `invalid_identifier` coverage; other components are still assessed.
 
 Distributor evaluation requires exact package and suite context, for example:
 
@@ -96,11 +106,11 @@ Inspect coverage, reasons, source times and scope alongside the state. An absent
 | Exit code | Meaning |
 | --- | --- |
 | 0 | Successful query under the selected policy flags |
-| 1 | EOL found when `--fail-on-eol` is enabled |
+| 1 | EOL found when `--fail-on-eol` is enabled, or an affected OVAL definition with `--fail-on-affected` |
 | 2 | Unknown found when `--strict-unknown` is enabled; takes precedence over EOL |
-| 3 | Invalid input, missing files or an execution error |
+| 3 | Invalid input or an execution error: invalid arguments, a missing or unreadable file, malformed JSON, an unrecognised or empty SBOM, an SBOM over an input limit, or any unexpected failure |
 
-By default, valid queries exit 0 even when the result is EOL or unknown. Both policy flags work before or after the subcommand.
+By default, valid queries exit 0 even when the result is EOL or unknown. Both policy flags work before or after the subcommand. Exit code 3 always reports `{"status": "error", "error": ...}` on standard error and never means a finding. A malformed component inside a valid SBOM is an `unknown` result, not exit code 3.
 
 Lifecycle and advisory queries apply a five-day freshness policy. Older snapshots can return `unknown` even when their original validation passed. Vendor and registry observations retain their evidence with freshness information; stale distributor evidence cannot establish current support. Source freshness is evaluated per evidence type.
 

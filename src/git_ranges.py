@@ -128,20 +128,40 @@ def evaluate(record, context):
             and boundaries["last_affected"]
         ):
             raise ValueError("invalid Git introduction/closing events")
-        included = any(
-            value == "0" or graph.ancestor(value, installed)
+        reached = [
+            value
             for value in boundaries["introduced"]
-        )
+            if value == "0" or graph.ancestor(value, installed)
+        ]
         limited = not boundaries["limit"] or any(
             value == "*" or installed != value and graph.ancestor(installed, value)
             for value in boundaries["limit"]
         )
-        fixed = any(graph.ancestor(value, installed) for value in boundaries["fixed"])
+        fixes = [
+            value for value in boundaries["fixed"] if graph.ancestor(value, installed)
+        ]
         below_last = not boundaries["last_affected"] or any(
             graph.ancestor(installed, value) for value in boundaries["last_affected"]
         )
+        # Two readings of a GIT range exist. Globally, any fix reachable from the
+        # installed commit closes the range. Per introduction, only a fix that
+        # descends from that introduction closes it, so a later re-introduction
+        # is affected again. They differ only for re-introductions and fixes on
+        # unrelated branches; report unknown rather than pick one.
+        globally = bool(reached) and not fixes
+        paired = any(
+            not any(
+                start == "0" or graph.ancestor(start, fix) for fix in fixes
+            )
+            for start in reached
+        )
+        if globally != paired:
+            raise ValueError(
+                "ambiguous GIT range: a fix and a later introduction both reach "
+                "the installed commit"
+            )
         return (
-            included and limited and not fixed and below_last,
+            globally and limited and below_last,
             "evaluated OSV GIT ancestry with caller-declared version-to-commit association",
         )
     except (ValueError, OSError, subprocess.SubprocessError, TypeError) as error:

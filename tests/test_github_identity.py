@@ -16,22 +16,22 @@ class GitHubCompatibilityTests(unittest.TestCase):
     ):
         github = {"icinga/icinga2": {1}, "kong/kong": {2}, "publisher/project": {3}}
         exact = {
-            "icinga/icinga2": {1},
-            "kong/kong": {2},
-            "github.com/Publisher/Project": {4},
-            "Publisher/Project": {5},
+            ("github", "icinga/icinga2"): {1},
+            ("golang", "github.com/Publisher/Project"): {4},
         }
-        self.assertEqual(
-            source_coordinate_candidates("Icinga/icinga2", exact, github), {1}
-        )
-        self.assertEqual(source_coordinate_candidates("Kong/kong", exact, github), {2})
-        self.assertEqual(
-            source_coordinate_candidates("github.com/publisher/project", exact, github),
-            set(),
-        )
-        self.assertEqual(
-            source_coordinate_candidates("Publisher/Project", exact, github), {3, 5}
-        )
+
+        def component(name):
+            return {"name": name, "permalink": "pkg.xeol.io/component/c_x"}
+
+        def candidates(name):
+            return source_coordinate_candidates(component(name), exact, github)[0]
+
+        self.assertEqual(candidates("Icinga/icinga2"), {1})
+        self.assertEqual(candidates("Kong/kong"), {2})
+        self.assertEqual(candidates("Publisher/Project"), {3})
+        # A Go module path is matched only as a Go coordinate, with exact case.
+        self.assertEqual(candidates("github.com/publisher/project"), set())
+        self.assertEqual(candidates("github.com/Publisher/Project"), {4})
 
     def test_older_case_spelling_is_supported_and_conflicting_owners_remain_unknown(
         self,

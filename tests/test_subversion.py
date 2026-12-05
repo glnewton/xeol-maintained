@@ -161,6 +161,26 @@ class SubversionTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "invalid Subversion source"):
             self.apply()
 
+    def test_failed_nvd_request_withholds_only_the_cpe_mapping(self):
+        self.records[DICTIONARY] = dict(
+            url=URLS[DICTIONARY],
+            status=503,
+            error="HTTP Error 503: Service Unavailable",
+            retrieved_at=STAMP,
+        )
+        review = self.apply()
+        self.assertEqual(review["mapping"], "withheld: NVD dictionary unavailable")
+        self.assertIsNone(
+            self.db.execute("select 1 from cpes where cpe=?", (CPE,)).fetchone()
+        )
+        # Release-line phases still come from the Apache table.
+        self.assertEqual(
+            self.db.execute("select eol_bool from cycles where id=1").fetchone()[0], 0
+        )
+        self.records[DICTIONARY]["sha256"] = "0" * 64
+        with self.assertRaisesRegex(ValueError, "claims a retained file"):
+            self.apply()
+
     def test_rejects_changed_publisher_scope_and_deprecated_dictionary_anchor(self):
         with self.assertRaisesRegex(ValueError, "overlapping"):
             support_phases(POLICY_TABLE.replace("1.13.x", "1.14.x"), ["1.14", "1.12"])

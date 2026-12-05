@@ -60,7 +60,7 @@ The build's required-source checks, reviewed identity rules and validation gates
 
 ## 3. Validate and transform the inputs
 
-[`src/build.py`](../src/build.py) verifies the foundation hash and the hashes of retained source files before creating the candidate. It rejects missing required sources, incompatible lifecycle schemas, duplicate release cycles and invalid dates. When source policies claim the same unreviewed PURL, the builder records the conflict and withholds the identifier. A conflict involving a reviewed mapping stops the build for review.
+[`src/build.py`](../src/build.py) verifies the foundation hash and the hashes of retained source files before creating the candidate. It rejects missing required sources, incompatible lifecycle schemas, duplicate release cycles and invalid `releaseDate` and `eolFrom` values; other lifecycle dates are stored as published and evaluated at query time, where a malformed date yields unknown. When source policies claim the same unreviewed PURL, the builder records the conflict and withholds the identifier. The scanner `purls` table holds each current identity twice when spellings differ: the canonical key, and the spelling stock Xeol looks up (Syft's PURL text before `@version`, e.g. `pkg:npm/%40scope/name`, Go module paths with literal slashes, publisher letter case). Identities with qualifiers or subpaths cannot be matched by stock Xeol and remain query-only evidence. Duplicate `(purl, product)` rows are removed. Legacy products link to current projects only through their own CPE rows or a coordinate in the ecosystem their registry permalink establishes; `owner/repository` component names keep the case-insensitive GitHub bridge. A conflict involving a reviewed mapping stops the build for review.
 
 Transformation preserves the meaning and scope of each source:
 
@@ -132,7 +132,7 @@ Backlogs and evidence may be written for a failed candidate. Their presence does
 
 ## 8. Select the validated local release
 
-After validation passes and evidence retention succeeds, `refresh.py` writes a temporary pointer and atomically replaces local `latest.json`. The pointer identifies the release path, validation level and database, archive and evidence hashes.
+After validation passes, the optional stock Xeol check (`--stock-xeol PATH`) passes and evidence retention succeeds, `refresh.py` writes a uniquely named, fsynced temporary file and atomically replaces local `latest.json`. It refuses to move the pointer to a source snapshot older than the current one. The pointer identifies the release path, validation level and database, archive and evidence hashes.
 
 Any error before this step leaves the previous pointer selected. A failed candidate or source snapshot may remain for diagnosis. The lower-level build, package and validation commands do not modify `latest.json`.
 

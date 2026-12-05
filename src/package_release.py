@@ -56,11 +56,27 @@ def package(release):
         raise ValueError("knowledge database already packaged")
     summary = json.loads((release / "summary.json").read_text())
     evidence = release / "package-evidence.db"
-    if (
-        "package_evidence_sha256" in summary
-        and sha(evidence) != summary["package_evidence_sha256"]
-    ):
-        raise ValueError("package evidence database differs from build summary")
+    evidence_inputs = release / "package-evidence-inputs.tar.gz"
+    if "package_evidence_sha256" in summary:
+        if not evidence.is_file() or sha(evidence) != summary["package_evidence_sha256"]:
+            raise ValueError("package evidence database differs from build summary")
+        if "package_evidence_inputs_sha256" in summary and (
+            not evidence_inputs.is_file()
+            or sha(evidence_inputs) != summary["package_evidence_inputs_sha256"]
+        ):
+            raise ValueError("package evidence inputs differ from build summary")
+    elif evidence.exists():
+        raise ValueError("package evidence database is not bound by the build summary")
+    mapping_db = release / "mapping-evidence.db"
+    mapping_facts = release / "mapping-evidence.json"
+    mapping_hashes = None
+    if mapping_db.exists():
+        if not mapping_facts.is_file():
+            raise ValueError("mapping evidence database has no mapping-evidence.json")
+        mapping_hashes = {
+            "mapping_evidence_sha256": sha(mapping_db),
+            "mapping_input_sha256": sha(mapping_facts),
+        }
     meta = json.loads((release / "1/metadata.json").read_text())
     historical_built = meta["built"]
     source_time = datetime.datetime.fromisoformat(summary["source_generated_at"])
@@ -81,14 +97,23 @@ def package(release):
                 from package_evidence import import_database
 
                 import_database(db, evidence)
-            mapping_db = release / "mapping-evidence.db"
-            if mapping_db.exists():
+            if mapping_hashes is not None:
                 import mapping_evidence
 
                 mapping_evidence.import_database(db, mapping_db)
-                summary["mapping_evidence_sha256"] = sha(mapping_db)
-                summary["mapping_input_sha256"] = sha(release / "mapping-evidence.json")
         export.replace(scan)
+    # Importing must not alter the sidecars; bind the exact bytes in the summary.
+    if "package_evidence_sha256" in summary and sha(evidence) != summary[
+        "package_evidence_sha256"
+    ]:
+        raise ValueError("package evidence database changed while packaging")
+    if mapping_hashes is not None:
+        if {
+            "mapping_evidence_sha256": sha(mapping_db),
+            "mapping_input_sha256": sha(mapping_facts),
+        } != mapping_hashes:
+            raise ValueError("mapping evidence changed while packaging")
+        summary.update(mapping_hashes)
     meta["checksum"] = "sha256:" + sha(scan)
     (release / "1/metadata.json").write_text(json.dumps(meta, indent=2))
     with (release / "xeol-db.tar.gz").open("wb") as raw, gzip.GzipFile(

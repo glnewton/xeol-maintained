@@ -1,3 +1,4 @@
+import contextlib
 import hashlib
 import pathlib
 import sqlite3
@@ -117,3 +118,86 @@ class CoverageReportTests(unittest.TestCase):
             self.assertFalse(reproducibility_checked(release, partial))
             (release / OUTPUTS[0]).write_bytes(b"another release")
             self.assertFalse(reproducibility_checked(release, proof))
+
+    def test_unparseable_purl_is_reported_not_fatal(self):
+        database = sqlite3.connect(":memory:")
+        database.executescript(
+            """
+          create table current_products(slug,product_id);
+          create table cycles(product_id);
+          create table purls(product_id,purl);
+          create table cpes(product_id,cpe);
+          insert into current_products values('one',1);
+          insert into cycles values(1);
+          insert into purls values(1,'pkg:pypi/one'),(1,'not a purl');
+        """
+        )
+        result = measure(database)
+        database.close()
+        policy = result["policies"][0]
+        self.assertEqual(policy["purl_types"], ["pypi"])
+        self.assertEqual(policy["unparsed_purls"][0]["purl"], "not a purl")
+
+    def test_empty_policy_set_is_a_clear_error(self):
+        from policy_coverage import write
+
+        database = sqlite3.connect(":memory:")
+        database.executescript(
+            """
+          create table current_products(slug,product_id);
+          create table cycles(product_id);
+          create table purls(product_id,purl);
+          create table cpes(product_id,cpe);
+        """
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            with self.assertRaisesRegex(ValueError, "no current policies"):
+                write(database, directory)
+        database.close()
+
+    def test_backlog_reads_read_only_and_handles_empty_input(self):
+        import json
+        from backlog import analyze
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            release, source = root / "release", root / "source"
+            release.mkdir()
+            source.mkdir()
+            (source / "products-full.json").write_text('{"result": []}')
+            base = root / "base.db"
+            with self.assertRaises(FileNotFoundError):
+                analyze(base, source, release)
+            self.assertFalse(base.exists())
+            self.assertFalse((release / "knowledge.db").exists())
+            with contextlib.closing(sqlite3.connect(release / "knowledge.db")) as db, db:
+                db.executescript(
+                    """
+                    create table vendor_lifecycle(vendor, product);
+                    create table identity_bridges(legacy_id);
+                    create table vendor_bridges(legacy_id);
+                    """
+                )
+            db.close()
+            with contextlib.closing(sqlite3.connect(base)) as db, db:
+                db.executescript(
+                    """
+                    create table products(id, name, permalink);
+                    create table purls(product_id, purl);
+                    create table cycles(product_id, release_cycle, eol, eol_bool);
+                    """
+                )
+            db.close()
+            before = hashlib.sha256(base.read_bytes()).hexdigest()
+            result = analyze(base, source, release)
+            self.assertEqual(result["rows"], 0)
+            self.assertTrue(
+                (release / "resource-backlog.csv").read_text().startswith("legacy_id,")
+            )
+            self.assertEqual(hashlib.sha256(base.read_bytes()).hexdigest(), before)
+            self.assertEqual(
+                json.loads((release / "resource-backlog-summary.json").read_text())[
+                    "rows"
+                ],
+                0,
+            )

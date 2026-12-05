@@ -49,6 +49,14 @@ def measure(db):
             owners[identity].add(pid)
         except ValueError as error:
             rejected[pid].append({"cpe": raw, "reason": str(error)})
+    purl_types = collections.defaultdict(set)
+    rejected_purls = collections.defaultdict(list)
+    for pid, raws in purls.items():
+        for raw in raws:
+            try:
+                purl_types[pid].add(parse_purl(raw)["type"])
+            except (ValueError, TypeError, AttributeError) as error:
+                rejected_purls[pid].append({"purl": raw, "reason": str(error)})
     rows = []
     for slug, pid in db.execute(
         "select slug,product_id from current_products order by slug"
@@ -60,7 +68,7 @@ def measure(db):
             {
                 "slug": slug,
                 "scanner_purls": sorted(purls[pid]),
-                "purl_types": sorted({parse_purl(p)["type"] for p in purls[pid]}),
+                "purl_types": sorted(purl_types[pid]),
                 "usable_cpes": usable,
                 "cycle_rows": cycles.get(pid, 0),
                 "project_query_available": bool(cycles.get(pid)),
@@ -79,6 +87,7 @@ def measure(db):
                     )
                 ),
                 "unassessed_cpes": rejected[pid],
+                "unparsed_purls": rejected_purls[pid],
                 "ambiguous_cpes": sorted(c for c in cpes[pid] if len(owners[c]) > 1),
             }
         )
@@ -199,6 +208,8 @@ def write(db, release, products=None):
     release = pathlib.Path(release)
     result = measure(db)
     (release / "policy-coverage.json").write_text(json.dumps(result, indent=2) + "\n")
+    if not result["policies"]:
+        raise ValueError("no current policies to measure; refusing to write empty coverage")
     with (release / "policy-coverage.csv").open("w") as stream:
         writer = csv.DictWriter(stream, fieldnames=list(result["policies"][0]))
         writer.writeheader()

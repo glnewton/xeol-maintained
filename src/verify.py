@@ -8,6 +8,78 @@ from query import Database
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 
 
+def ro_uri(path):
+    """A read-only SQLite URI; opening it never creates or modifies the file."""
+    return pathlib.Path(path).resolve().as_uri() + "?mode=ro"
+
+
+def connect_ro(path):
+    path = pathlib.Path(path)
+    if not path.is_file():
+        raise FileNotFoundError("required database is missing: " + str(path))
+    return sqlite3.connect(ro_uri(path), uri=True)
+
+
+def attach_ro(db, path, schema):
+    """ATTACH read-only. The connection must have been opened with uri=True."""
+    path = pathlib.Path(path)
+    if not path.is_file():
+        raise FileNotFoundError("required database is missing: " + str(path))
+    db.execute(f"ATTACH DATABASE ? AS {schema}", (ro_uri(path),))
+
+
+def _quote(name):
+    return '"' + name.replace('"', '""') + '"'
+
+
+def same_rows(db, left, right, table):
+    """Multiset equality: identical columns, row counts and per-row multiplicity.
+
+    Plain EXCEPT compares sets, so duplicated rows on one side would pass.
+    Grouping by every column with count(*) compares multiplicities exactly.
+    """
+    columns = [
+        [r[1] for r in db.execute(f"PRAGMA {schema}.table_info({_quote(table)})")]
+        for schema in (left, right)
+    ]
+    if not columns[0] or columns[0] != columns[1]:
+        return False
+    listed = ",".join(_quote(c) for c in columns[0])
+    counts = [
+        db.execute(f"SELECT count(*) FROM {s}.{_quote(table)}").fetchone()[0]
+        for s in (left, right)
+    ]
+    if counts[0] != counts[1]:
+        return False
+    grouped = lambda s: (
+        f"SELECT {listed}, count(*) FROM {s}.{_quote(table)} GROUP BY {listed}"
+    )
+    return not any(
+        db.execute(
+            f"SELECT 1 FROM ({grouped(a)} EXCEPT {grouped(b)}) LIMIT 1"
+        ).fetchone()
+        for a, b in [(left, right), (right, left)]
+    )
+
+
+REQUIRED_RELEASE_FILES = (
+    "knowledge.db",
+    "1/xeol.db",
+    "1/metadata.json",
+    "summary.json",
+    "xeol-db.tar.gz",
+)
+REQUIRED_SOURCE_FILES = ("manifest.json", "products-full.json")
+
+
+def missing_inputs(release, base, sources):
+    missing = [str(release / n) for n in REQUIRED_RELEASE_FILES if not (release / n).is_file()]
+    if not base.is_file():
+        missing.append(str(base))
+    missing += [str(sources / n) for n in REQUIRED_SOURCE_FILES if not (sources / n).is_file()]
+    return missing
+
+
 def export_checks(release, base):
     export = release / "1/xeol.db"
     metadata_path = release / "1/metadata.json"
@@ -17,17 +89,9 @@ def export_checks(release, base):
     expected_built = datetime.datetime.fromisoformat(summary["source_generated_at"])
     checks = {"inner_checksum": metadata["checksum"] == "sha256:" + sha(export)}
     with (
-        contextlib.closing(
-            sqlite3.connect(base.resolve().as_uri() + "?mode=ro", uri=True)
-        ) as original,
-        contextlib.closing(
-            sqlite3.connect(export.resolve().as_uri() + "?mode=ro", uri=True)
-        ) as scanner,
-        contextlib.closing(
-            sqlite3.connect(
-                (release / "knowledge.db").resolve().as_uri() + "?mode=ro", uri=True
-            )
-        ) as knowledge,
+        contextlib.closing(connect_ro(base)) as original,
+        contextlib.closing(connect_ro(export)) as scanner,
+        contextlib.closing(connect_ro(release / "knowledge.db")) as knowledge,
     ):
         original_id = original.execute("SELECT * FROM id").fetchall()
         checks["xeol_v1_schema_matches_foundation"] = sqlite_schema(
@@ -72,196 +136,8 @@ def export_checks(release, base):
     return checks
 
 
-def validate(release, base, sources, scanner=None, require_scanner=False):
-    release, base, sources = map(pathlib.Path, (release, base, sources))
-    checks = {}
-    if require_scanner:
-        checks["scanner_required"] = scanner is not None
-    dbpath = release / "1/xeol.db"
-    db = sqlite3.connect(
-        release / "knowledge.db" if (release / "knowledge.db").exists() else dbpath
-    )
-    db.execute("attach database ? as baseline", (str(base),))
-    for t in ["products", "cycles", "vulns"]:
-        checks["all_base_" + t + "_rows_retained"] = (
-            db.execute(
-                "select count(*) from (select * from baseline."
-                + t
-                + " except select * from main."
-                + t
-                + ")"
-            ).fetchone()[0]
-            == 0
-        )
-    archived = [
-        json.loads(r[0]) for r in db.execute("select original_row from quarantine")
-    ]
-    active = {r[0] for r in db.execute("select purl from purls")}
-    all_ids = active | {r["purl"] for r in archived}
-    checks["all_historical_purl_strings_preserved"] = all(
-        r[0] in all_ids for r in db.execute("select purl from baseline.purls")
-    )
-    checks["quarantined_rows_reversible"] = all(
-        db.execute(
-            "select purl,product_id from baseline.purls where id=?", (r["id"],)
-        ).fetchone()
-        == (r["purl"], r["product_id"])
-        for r in archived
-    )
-    checks["active_rows_have_provenance"] = all(
-        db.execute(
-            "select count(*) from "
-            + t
-            + " x left join row_provenance r on r.table_name=? and r.row_id=x.id where r.row_id is null",
-            (t,),
-        ).fetchone()[0]
-        == 0
-        for t in ["products", "cycles", "purls", "cpes", "vulns"]
-    )
-    checks["integrity"] = db.execute("pragma integrity_check").fetchone()[0] == "ok"
-    checks["logical_relationships"] = all(
-        db.execute(
-            "select count(*) from "
-            + t
-            + " x left join products p on p.id=x.product_id where p.id is null"
-        ).fetchone()[0]
-        == 0
-        for t in ["cycles", "purls", "cpes", "vulns"]
-    )
-    checks["all_eight_advisory_feeds"] = (
-        db.execute("select count(*) from feed_coverage").fetchone()[0] == 8
-    )
-    checks["vendor_export_not_empty"] = (
-        db.execute("select count(*) from vendor_lifecycle").fetchone()[0] > 4000
-    )
-    checks["ubuntu_criteria_have_package_links"] = (
-        db.execute("select count(*) from ubuntu_oval_packages").fetchone()[0] > 1000
-    )
-    graph_coverage = db.execute(
-        "select suite,missing_references,unsupported_kinds from ubuntu_oval_graph_coverage"
-    ).fetchall()
-    checks["ubuntu_oval_graph_references_complete"] = {
-        r[0] for r in graph_coverage
-    } == {"jammy", "noble"} and all(not json.loads(r[1]) for r in graph_coverage)
-    checks["ubuntu_oval_node_kinds_supported"] = all(
-        not json.loads(r[2]) for r in graph_coverage
-    )
-    checks["debian_binary_source_index"] = (
-        db.execute("select count(*) from distro_packages").fetchone()[0] > 100000
-    )
-    checks["published_current_cycles_match_evidence"] = True
-    # Authoritative .NET metadata is an explicit override; all other current cycles mirror the retained API record.
-    for raw, eol, flag in db.execute(
-        "select e.payload,c.eol,c.eol_bool from lifecycle_evidence e join cycles c on e.product_id=c.product_id and e.cycle=c.release_cycle join row_provenance p on p.table_name='cycles' and p.row_id=c.id where p.source='endoflife.date'"
-    ):
-        r = json.loads(raw)
-        expected = (r.get("eolFrom"), None if r.get("eolFrom") else r.get("isEol"))
-        if (eol, flag) != expected:
-            checks["published_current_cycles_match_evidence"] = False
-    db.close()
-    checks.update(export_checks(release, base))
-    if (sources / "mapping-evidence").is_dir():
-        from mapping_evidence import TABLES, transform
-
-        facts = release / "mapping-evidence.json"
-        checks["mapping_inputs_replay"] = json.loads(facts.read_bytes()) == transform(
-            sources / "mapping-evidence"
-        )
-        summary = json.loads((release / "summary.json").read_bytes())
-        sidecar = release / "mapping-evidence.db"
-        checks["mapping_output_hashes"] = (
-            sha(sidecar) == summary["mapping_evidence_sha256"]
-            and sha(facts) == summary["mapping_input_sha256"]
-        )
-        with contextlib.closing(sqlite3.connect(release / "knowledge.db")) as evidence:
-            evidence.execute("ATTACH DATABASE ? AS standalone", (str(sidecar),))
-            checks["mapping_tables_match"] = all(
-                not evidence.execute(
-                    f"SELECT * FROM {a}.{table} EXCEPT SELECT * FROM {b}.{table} LIMIT 1"
-                ).fetchone()
-                for table in TABLES
-                for a, b in [("main", "standalone"), ("standalone", "main")]
-            )
-    q = Database(
-        release / "knowledge.db" if (release / "knowledge.db").exists() else dbpath
-    )
-    from identity_rules import verified
-
-    source_records = {
-        r["name"]: r for r in json.loads((sources / "manifest.json").read_text())
-    }
-    from package_evidence import TABLES as evidence_tables, evidence_records
-
-    if evidence_records(source_records.values()):
-        sidecar = release / "package-evidence.db"
-        raw_inputs = release / "package-evidence-inputs.tar.gz"
-        summary = json.loads((release / "summary.json").read_text())
-        checks["package_evidence_checksum"] = (
-            sidecar.is_file()
-            and sha(sidecar) == summary["package_evidence_sha256"]
-            and raw_inputs.is_file()
-            and sha(raw_inputs) == summary["package_evidence_inputs_sha256"]
-        )
-        if checks["package_evidence_checksum"]:
-            q.db.execute(
-                "ATTACH DATABASE ? AS evidence",
-                (sidecar.resolve().as_uri() + "?mode=ro",),
-            )
-            checks["package_evidence_matches_knowledge"] = all(
-                q.db.execute(f"SELECT count(*) FROM main.{table}").fetchone()[0]
-                == q.db.execute(f"SELECT count(*) FROM evidence.{table}").fetchone()[0]
-                and not q.db.execute(
-                    f"SELECT * FROM main.{table} EXCEPT SELECT * FROM evidence.{table} LIMIT 1"
-                ).fetchone()
-                for table in evidence_tables
-            )
-            q.db.execute("DETACH DATABASE evidence")
-            checks["package_evidence_has_source_records"] = not q.db.execute(
-                "SELECT 1 FROM package_evidence_requests q LEFT JOIN resources r ON r.name=q.source "
-                "WHERE r.name IS NULL OR q.url IS NOT r.url OR q.sha256 IS NOT r.sha256 LIMIT 1"
-            ).fetchone()
-    if "subversion/release-notes.html" in source_records:
-        summary = json.loads((release / "summary.json").read_bytes())
-        review = summary["subversion_review"]
-        if not review["mapping"].startswith("withheld"):
-            for version in review["nvd_anchors"]:
-                cycle = version.rsplit(".", 1)[0]
-                result = q.cpe(f"{review['cpe']}:{version}:*:*:*:*:*:*:*")
-                project = q.product("apache-subversion", version)
-                phase = review["release_line_phases"][cycle]
-                expected = "eol" if phase == "No longer supported" else "supported"
-                checks["subversion_cpe_" + version] = (
-                    result.get("coverage") == "current_cpe_mapping"
-                    and result["status"] == project["status"] == expected
-                )
-        checks["subversion_debian_scope"] = all(
-            q.package(
-                f"pkg:deb/debian/subversion@{version}?arch=source", distro=suite
-            ).get("source")
-            != "Apache Subversion"
-            for version, suite in [
-                ("1.14.2-4+deb12u1", "debian:bookworm"),
-                ("1.14.5-3", "debian:trixie"),
-            ]
-        )
-    reviewed = verified(
-        sources,
-        json.loads((sources / "products-full.json").read_text())["result"],
-        source_records,
-    )
-    checks["reviewed_artifact_identities_have_publisher_evidence"] = all(
-        dbrow is not None
-        and dbrow[0] in ["reviewed-publisher-identity", "endoflife.date"]
-        and dbrow[1] == rule["slug"]
-        for rule in reviewed
-        for dbrow in [
-            q.db.execute(
-                "select i.source,c.slug from identity_map i join current_products c on c.product_id=i.product_id where i.identity=? and i.scope='upstream'",
-                (rule["purl"],),
-            ).fetchone()
-        ]
-    )
-    results = {}
+def run_query_cases(q, reviewed, results):
+    """Scoped query regressions against the packaged knowledge database."""
 
     def trixie_source_support(package):
         record = q.db.execute(
@@ -521,8 +397,267 @@ def validate(release, base, sources, scanner=None, require_scanner=False):
             results[name] = bool(fn())
         except Exception as e:
             results[name] = {"error": str(e)}
-    checks["scoped_query_cases"] = all(v is True for v in results.values())
-    q.close()
+
+
+def finish(release, checks, results, reasons, scanner):
+    passed = bool(checks) and all(v is True for v in checks.values())
+    result = {
+        "passed": passed,
+        "checks": checks,
+        "failure_reasons": reasons,
+        "scoped_query_cases": results,
+        # Binds this result to the exact outputs it judged (report.py checks it).
+        "release_hashes": {
+            name: sha(release / name)
+            for name in ("1/xeol.db", "knowledge.db", "xeol-db.tar.gz")
+            if (release / name).is_file()
+        },
+        "checked_at": __import__("core").now(),
+        "validation_level": "data-and-scanner" if scanner else "data-only",
+        "scanner_validation": {
+            "status": (
+                "passed" if scanner and passed else ("failed" if scanner else "skipped")
+            ),
+            "reason": (
+                None
+                if scanner
+                else "No scanner executable was supplied; no CLI checks ran."
+            ),
+        },
+    }
+    if release.is_dir():
+        (release / "validation.json").write_text(json.dumps(result, indent=2))
+    return result
+
+
+def validate(release, base, sources, scanner=None, require_scanner=False):
+    release, base, sources = map(pathlib.Path, (release, base, sources))
+    checks, reasons, results = {}, {}, {}
+    if require_scanner:
+        checks["scanner_required"] = scanner is not None
+    missing = missing_inputs(release, base, sources)
+    checks["required_inputs_present"] = not missing
+    if missing:
+        # knowledge.db is required: the compact xeol.db can never satisfy the
+        # evidence checks, and opening an absent path must not create it.
+        reasons["required_inputs_present"] = "missing: " + ", ".join(missing)
+        return finish(release, checks, results, reasons, scanner)
+    knowledge_path = release / "knowledge.db"
+    with contextlib.closing(connect_ro(knowledge_path)) as db:
+        attach_ro(db, base, "baseline")
+        for t in ["products", "cycles", "vulns"]:
+            base_rows = db.execute(f"select count(*) from baseline.{t}").fetchone()[0]
+            checks["all_base_" + t + "_rows_retained"] = (
+                base_rows > 0
+                and db.execute(
+                    "select count(*) from (select * from baseline."
+                    + t
+                    + " except select * from main."
+                    + t
+                    + ")"
+                ).fetchone()[0]
+                == 0
+            )
+            if base_rows == 0:
+                reasons["all_base_" + t + "_rows_retained"] = "base table is empty"
+        archived = [
+            json.loads(r[0]) for r in db.execute("select original_row from quarantine")
+        ]
+        active = {r[0] for r in db.execute("select purl from purls")}
+        all_ids = active | {r["purl"] for r in archived}
+        historical = [r[0] for r in db.execute("select purl from baseline.purls")]
+        checks["all_historical_purl_strings_preserved"] = bool(historical) and all(
+            purl in all_ids for purl in historical
+        )
+        if not historical:
+            reasons["all_historical_purl_strings_preserved"] = "base has no PURL rows"
+        checks["quarantined_rows_reversible"] = all(
+            db.execute(
+                "select purl,product_id from baseline.purls where id=?", (r["id"],)
+            ).fetchone()
+            == (r["purl"], r["product_id"])
+            for r in archived
+        )
+        checks["active_rows_have_provenance"] = all(
+            db.execute(
+                "select count(*) from "
+                + t
+                + " x left join row_provenance r on r.table_name=? and r.row_id=x.id where r.row_id is null",
+                (t,),
+            ).fetchone()[0]
+            == 0
+            for t in ["products", "cycles", "purls", "cpes", "vulns"]
+        )
+        checks["integrity"] = db.execute("pragma integrity_check").fetchone()[0] == "ok"
+        checks["logical_relationships"] = all(
+            db.execute(
+                "select count(*) from "
+                + t
+                + " x left join products p on p.id=x.product_id where p.id is null"
+            ).fetchone()[0]
+            == 0
+            for t in ["cycles", "purls", "cpes", "vulns"]
+        )
+        checks["all_eight_advisory_feeds"] = (
+            db.execute("select count(*) from feed_coverage").fetchone()[0] == 8
+        )
+        checks["vendor_export_not_empty"] = (
+            db.execute("select count(*) from vendor_lifecycle").fetchone()[0] > 4000
+        )
+        checks["ubuntu_criteria_have_package_links"] = (
+            db.execute("select count(*) from ubuntu_oval_packages").fetchone()[0]
+            > 1000
+        )
+        graph_coverage = db.execute(
+            "select suite,missing_references,unsupported_kinds from ubuntu_oval_graph_coverage"
+        ).fetchall()
+        checks["ubuntu_oval_graph_references_complete"] = {
+            r[0] for r in graph_coverage
+        } == {"jammy", "noble"} and all(not json.loads(r[1]) for r in graph_coverage)
+        checks["ubuntu_oval_node_kinds_supported"] = all(
+            not json.loads(r[2]) for r in graph_coverage
+        )
+        checks["debian_binary_source_index"] = (
+            db.execute("select count(*) from distro_packages").fetchone()[0] > 100000
+        )
+        # Authoritative .NET metadata is an explicit override; all other current cycles mirror the retained API record.
+        compared = mismatched = 0
+        for raw, eol, flag in db.execute(
+            "select e.payload,c.eol,c.eol_bool from lifecycle_evidence e join cycles c on e.product_id=c.product_id and e.cycle=c.release_cycle join row_provenance p on p.table_name='cycles' and p.row_id=c.id where p.source='endoflife.date'"
+        ):
+            compared += 1
+            r = json.loads(raw)
+            expected = (r.get("eolFrom"), None if r.get("eolFrom") else r.get("isEol"))
+            if (eol, flag) != expected:
+                mismatched += 1
+        checks["published_current_cycles_match_evidence"] = (
+            compared > 0 and mismatched == 0
+        )
+        if not compared:
+            reasons["published_current_cycles_match_evidence"] = (
+                "no endoflife.date cycles were compared"
+            )
+        elif mismatched:
+            reasons["published_current_cycles_match_evidence"] = (
+                f"{mismatched} of {compared} cycles differ from retained evidence"
+            )
+    checks.update(export_checks(release, base))
+    summary = json.loads((release / "summary.json").read_bytes())
+    if (sources / "mapping-evidence").is_dir():
+        from mapping_evidence import TABLES, transform
+
+        facts = release / "mapping-evidence.json"
+        sidecar = release / "mapping-evidence.db"
+        absent = [str(p) for p in (facts, sidecar) if not p.is_file()]
+        if absent:
+            for name in [
+                "mapping_inputs_replay",
+                "mapping_output_hashes",
+                "mapping_tables_match",
+            ]:
+                checks[name] = False
+                reasons[name] = "missing: " + ", ".join(absent)
+        else:
+            checks["mapping_inputs_replay"] = json.loads(
+                facts.read_bytes()
+            ) == transform(sources / "mapping-evidence")
+            checks["mapping_output_hashes"] = sha(sidecar) == summary.get(
+                "mapping_evidence_sha256"
+            ) and sha(facts) == summary.get("mapping_input_sha256")
+            with contextlib.closing(connect_ro(knowledge_path)) as evidence:
+                attach_ro(evidence, sidecar, "standalone")
+                checks["mapping_tables_match"] = all(
+                    same_rows(evidence, "main", "standalone", table) for table in TABLES
+                )
+    from identity_rules import verified
+
+    source_records = {
+        r["name"]: r for r in json.loads((sources / "manifest.json").read_text())
+    }
+    from package_evidence import TABLES as evidence_tables, evidence_records
+
+    reviewed = verified(
+        sources,
+        json.loads((sources / "products-full.json").read_text())["result"],
+        source_records,
+    )
+    with contextlib.closing(Database(knowledge_path)) as q:
+        if evidence_records(source_records.values()):
+            sidecar = release / "package-evidence.db"
+            raw_inputs = release / "package-evidence-inputs.tar.gz"
+            checks["package_evidence_checksum"] = (
+                sidecar.is_file()
+                and sha(sidecar) == summary.get("package_evidence_sha256")
+                and raw_inputs.is_file()
+                and sha(raw_inputs) == summary.get("package_evidence_inputs_sha256")
+            )
+            if not checks["package_evidence_checksum"]:
+                reasons["package_evidence_checksum"] = (
+                    "package evidence sidecar or inputs missing or differ from summary"
+                )
+            else:
+                attach_ro(q.db, sidecar, "evidence")
+                checks["package_evidence_matches_knowledge"] = all(
+                    same_rows(q.db, "main", "evidence", table)
+                    for table in evidence_tables
+                )
+                q.db.execute("DETACH DATABASE evidence")
+                checks["package_evidence_has_source_records"] = not q.db.execute(
+                    "SELECT 1 FROM package_evidence_requests q LEFT JOIN resources r ON r.name=q.source "
+                    "WHERE r.name IS NULL OR q.url IS NOT r.url OR q.sha256 IS NOT r.sha256 LIMIT 1"
+                ).fetchone()
+        if "subversion/release-notes.html" in source_records:
+            review = summary.get("subversion_review")
+            checks["subversion_review_recorded"] = isinstance(review, dict)
+            if not checks["subversion_review_recorded"]:
+                reasons["subversion_review_recorded"] = (
+                    "summary.json lacks subversion_review although its source was collected"
+                )
+            elif not review["mapping"].startswith("withheld"):
+                anchors = review.get("nvd_anchors") or []
+                checks["subversion_cpe_anchors_present"] = bool(anchors)
+                for version in anchors:
+                    cycle = version.rsplit(".", 1)[0]
+                    result = q.cpe(f"{review['cpe']}:{version}:*:*:*:*:*:*:*")
+                    project = q.product("apache-subversion", version)
+                    phase = review["release_line_phases"][cycle]
+                    expected = "eol" if phase == "No longer supported" else "supported"
+                    checks["subversion_cpe_" + version] = (
+                        result.get("coverage") == "current_cpe_mapping"
+                        and result["status"] == project["status"] == expected
+                    )
+            checks["subversion_debian_scope"] = all(
+                q.package(
+                    f"pkg:deb/debian/subversion@{version}?arch=source", distro=suite
+                ).get("source")
+                != "Apache Subversion"
+                for version, suite in [
+                    ("1.14.2-4+deb12u1", "debian:bookworm"),
+                    ("1.14.5-3", "debian:trixie"),
+                ]
+            )
+        checks["reviewed_artifact_identities_have_publisher_evidence"] = bool(
+            reviewed
+        ) and all(
+            dbrow is not None
+            and dbrow[0] in ["reviewed-publisher-identity", "endoflife.date"]
+            and dbrow[1] == rule["slug"]
+            for rule in reviewed
+            for dbrow in [
+                q.db.execute(
+                    "select i.source,c.slug from identity_map i join current_products c on c.product_id=i.product_id where i.identity=? and i.scope='upstream'",
+                    (rule["purl"],),
+                ).fetchone()
+            ]
+        )
+        if not reviewed:
+            reasons["reviewed_artifact_identities_have_publisher_evidence"] = (
+                "no reviewed artifact identities were verified"
+            )
+        run_query_cases(q, reviewed, results)
+    checks["scoped_query_cases"] = bool(results) and all(
+        v is True for v in results.values()
+    )
     if scanner:
         scanner = pathlib.Path(scanner)
         testdir = release / "validation"
@@ -760,27 +895,7 @@ def validate(release, base, sources, scanner=None, require_scanner=False):
         )
         command(assessment_args, "assessment-input-error", expected_exit=3)
         checks["explicit_assessment_policy_and_error_exits"] = True
-    result = {
-        "passed": all(v is True for v in checks.values()),
-        "checks": checks,
-        "scoped_query_cases": results,
-        "checked_at": __import__("core").now(),
-        "validation_level": "data-and-scanner" if scanner else "data-only",
-        "scanner_validation": {
-            "status": (
-                "passed"
-                if scanner and all(v is True for v in checks.values())
-                else ("failed" if scanner else "skipped")
-            ),
-            "reason": (
-                None
-                if scanner
-                else "No scanner executable was supplied; no CLI checks ran."
-            ),
-        },
-    }
-    (release / "validation.json").write_text(json.dumps(result, indent=2))
-    return result
+    return finish(release, checks, results, reasons, scanner)
 
 
 if __name__ == "__main__":

@@ -2,31 +2,34 @@
 
 import operator
 import re
+import unicodedata
+import warnings
 from functools import wraps
 from typing import (
     Any,
+    Callable,
     ClassVar,
+    Collection,
     Dict,
+    Final,
     Iterable,
     Optional,
     Pattern,
-    SupportsInt,
     SupportsIndex,
+    SupportsInt,
     Tuple,
-    Union,
-    cast,
-    Callable,
-    Collection,
     Type,
     TypeVar,
+    Union,
+    cast,
 )
 
 from ._types import (
-    VersionTuple,
+    String,
     VersionDict,
     VersionIterator,
-    String,
     VersionPart,
+    VersionTuple,
 )
 
 try:
@@ -57,6 +60,18 @@ def _comparator(operator: Comparator) -> Comparator:
         )
         if not isinstance(other, comparable_types):
             return NotImplemented
+        if (
+            getattr(operator, "__name__", None) in ("__eq__", "__ne__")
+            and isinstance(other, (str, bytes, tuple, list))
+        ):
+            warnings.warn(
+                "Equality comparisons between Version and strings, tuples or lists "
+                "are deprecated and will be removed in semver 4; convert strings "
+                "with Version.parse() and tuples with Version(*parts). "
+                "See details in issue #506.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
         if isinstance(other, (dict, tuple, list)):
             # A collection that cannot construct a comparable version is
             # not a valid comparison operand.  Return NotImplemented
@@ -81,11 +96,14 @@ class Version:
 
     See specification at https://semver.org.
 
+    :cvar MAX_LENGTH: maximum number of characters in a version string.
     :param major: version when you make incompatible API changes.
     :param minor: version when you add functionality in a backwards-compatible manner.
     :param patch: version when you make backwards-compatible bug fixes.
     :param prerelease: an optional prerelease string
     :param build: an optional build string
+    :raises ValueError: if a numeric part is negative or the version exceeds
+        :attr:`MAX_LENGTH`
     """
 
     __slots__ = ("_major", "_minor", "_patch", "_prerelease", "_build")
@@ -93,8 +111,10 @@ class Version:
     #: The names of the different parts of a version
     NAMES: ClassVar[Tuple[str, ...]] = tuple([item[1:] for item in __slots__])
 
+    MAX_LENGTH: Final[int] = 50
+
     #: Regex for number in a build
-    _LAST_NUMBER: ClassVar[Pattern[str]] = re.compile(r"(?:[^\d]*(\d+)[^\d]*)+")
+    _LAST_NUMBER: ClassVar[Pattern[str]] = re.compile(r"(\d+)")
     #: Regex for number in a prerelease
     _LAST_PRERELEASE: ClassVar[Pattern[str]] = re.compile(r"^(.*\.)?(\d+)$")
     #: Regex for a single valid alphanumeric prerelease identifier
@@ -148,20 +168,51 @@ class Version:
         prerelease: Optional[Union[String, int]] = None,
         build: Optional[Union[String, int]] = None,
     ):
+        length_error = (
+            f"Version string exceeds maximum length of {self.MAX_LENGTH} characters"
+        )
+        # Reject integers with more than MAX_LENGTH decimal digits without
+        # converting them to strings; the combined length is checked below.
+        numeric_limit = 10 ** self.MAX_LENGTH
+        # Check built-in inputs before int()/str() can perform costly conversions.
+        for value in (major, minor, patch, prerelease, build):
+            if isinstance(value, (str, bytes)) and len(value) > self.MAX_LENGTH:
+                raise ValueError(length_error)
+            if isinstance(value, int) and (
+                value >= numeric_limit or value <= -numeric_limit
+            ):
+                raise ValueError(length_error)
+
         # Build a dictionary of the arguments except prerelease and build
         version_parts = {"major": int(major), "minor": int(minor), "patch": int(patch)}
 
+        # Custom __int__ methods can return huge integers, so check the converted
+        # values too before rendering them for the combined-length calculation.
         for name, value in version_parts.items():
             if value < 0:
                 raise ValueError(
-                    "{!r} is negative. A version can only be positive.".format(name)
+                    f"{name!r} is negative. A version can only be positive."
                 )
+            if value >= numeric_limit:
+                raise ValueError(length_error)
+
+        prerelease = None if prerelease is None else str(prerelease)
+        build = None if build is None else str(build)
+        # Individually bounded parts can still exceed the total limit together.
+        # Count both dots and, for nonempty metadata, its '-' or '+' separator.
+        # Avoid str(self): subclasses may override it, and fields are not yet set.
+        length = sum(len(str(value)) for value in version_parts.values()) + 2
+        for identifier in (prerelease, build):
+            if identifier:
+                length += len(identifier) + 1
+        if length > self.MAX_LENGTH:
+            raise ValueError(length_error)
 
         self._major = version_parts["major"]
         self._minor = version_parts["minor"]
         self._patch = version_parts["patch"]
-        self._prerelease = None if prerelease is None else str(prerelease)
-        self._build = None if build is None else str(build)
+        self._prerelease = prerelease
+        self._build = build
 
     @classmethod
     def _validate_identifiers(
@@ -185,22 +236,25 @@ class Version:
                     "hyphens."
                 )
 
+    @staticmethod
+    def _prerelease_key(identifier: str) -> tuple[int, int, str]:
+        if not identifier.isdecimal():
+            return (1, 0, identifier)
+
+        if not identifier.isascii():
+            identifier = "".join(
+                str(unicodedata.decimal(character)) for character in identifier
+            )
+
+        # Compare decimal values without converting arbitrarily long
+        # ASCII identifiers to integers. Keep constructor leading zeros.
+        normalized = identifier.lstrip("0") or "0"
+        return (0, len(normalized), normalized)
+
     @classmethod
     def _nat_cmp(cls, a: Optional[str], b: Optional[str]) -> int:
-        def prerelease_key(identifier: str) -> tuple[int, int, str]:
-            if not identifier.isdigit():
-                return (1, 0, identifier)
-
-            if not identifier.isascii():
-                identifier = str(int(identifier))
-
-            # Compare decimal values without converting arbitrarily long
-            # ASCII identifiers to integers. Keep constructor leading zeros.
-            normalized = identifier.lstrip("0") or "0"
-            return (0, len(normalized), normalized)
-
-        a_parts = [prerelease_key(x) for x in (a or "").split(".")]
-        b_parts = [prerelease_key(x) for x in (b or "").split(".")]
+        a_parts = [cls._prerelease_key(x) for x in (a or "").split(".")]
+        b_parts = [cls._prerelease_key(x) for x in (b or "").split(".")]
 
         for sub_a, sub_b in zip(a_parts, b_parts):
             cmp_result = _cmp(sub_a, sub_b)
@@ -323,7 +377,9 @@ class Version:
         Source:
         http://code.activestate.com/recipes/442460-increment-numbers-in-a-string/#c1
         """
-        match = Version._LAST_NUMBER.search(string)
+        match = None
+        for candidate in Version._LAST_NUMBER.finditer(string):
+            match = candidate
         if match:
             next_ = str(int(match.group(1)) + 1)
             start, end = match.span(1)
@@ -494,16 +550,14 @@ build='build.10')
             return x
 
         rc1, rc2 = self.prerelease, other.prerelease
-        rccmp = self._nat_cmp(rc1, rc2)
-
-        if not rccmp:
+        if rc1 == rc2:
             return 0
         if not rc1:
-            return 1
+            return 1 if rc2 else 0
         elif not rc2:
             return -1
 
-        return rccmp
+        return self._nat_cmp(rc1, rc2)
 
     def next_version(self, part: str, prerelease_token: str = "rc") -> "Version":
         """
@@ -667,7 +721,14 @@ build='build.10')
         return version
 
     def __hash__(self) -> int:
-        return hash(self.to_tuple()[:4])
+        # Normalize the prerelease with the same key used for comparison so
+        # that versions comparing equal (e.g. "007" and "7") hash equal.
+        prerelease = (
+            tuple(self._prerelease_key(x) for x in self.prerelease.split("."))
+            if self.prerelease
+            else ()
+        )
+        return hash((self.major, self.minor, self.patch, prerelease))
 
     def finalize_version(self) -> "Version":
         """
@@ -746,13 +807,13 @@ build='build.10')
            Added optional parameter ``optional_minor_and_patch`` to allow
            optional minor and patch parts.
 
-        :param version: version string
+        :param version: version string, at most :attr:`MAX_LENGTH` characters
         :param optional_minor_and_patch: if set to true, the version string to parse \
            can contain optional minor and patch parts. Optional parts are set to zero.
            By default (False), the version string to parse has to follow the semver
            specification.
         :return: a new :class:`Version` instance
-        :raises ValueError: if version is invalid
+        :raises ValueError: if version is invalid or exceeds :attr:`MAX_LENGTH`
         :raises TypeError: if version contains the wrong type
 
         >>> semver.Version.parse('3.4.5-pre.2+build.4')
@@ -763,6 +824,11 @@ prerelease='pre.2', build='build.4')
             version = version.decode("UTF-8")
         elif not isinstance(version, String.__args__):  # type: ignore
             raise TypeError("not expecting type '%s'" % type(version))
+
+        if len(version) > cls.MAX_LENGTH:
+            raise ValueError(
+                f"Version string exceeds maximum length of {cls.MAX_LENGTH} characters"
+            )
 
         if _native_parse_parts is not None and not optional_minor_and_patch:  # pragma: no cover
             try:

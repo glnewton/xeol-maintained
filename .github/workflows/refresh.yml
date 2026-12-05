@@ -1,100 +1,146 @@
 name: Refresh maintained Xeol resources
+
+# Manual data refresh. The build job has read-only repository access and no
+# deployment credentials. Publishing is a separate job that only runs when
+# requested, after the build validated, behind the `release` environment.
 on:
   workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the validated database as a GitHub Release
+        type: boolean
+        default: false
 # Enable a schedule only after a successful manual run and storage review.
-permissions:
-  contents: read
+
+permissions: {}
+
+# Never run two refreshes at once: they share upstream rate limits and the
+# release pointer. Queue instead of cancelling a long collection.
+concurrency:
+  group: refresh
+  cancel-in-progress: false
+
+env:
+  GO_VERSION: '1.27.4'
+  GOVULNCHECK_VERSION: 'v1.10.0'
+  STOCK_XEOL_URL: https://github.com/xeol-io/xeol/releases/download/v0.10.8/xeol_0.10.8_linux_amd64.tar.gz
+  STOCK_XEOL_SHA256: 85f62aaa7043459451b2a20327291d388882ee0f0daba7cfe505681946e6d47f
+
 jobs:
-  refresh:
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
+  build:
+    name: Collect, build and validate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    outputs:
+      release: ${{ steps.pointer.outputs.release }}
+      tag: ${{ steps.pointer.outputs.tag }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version: '1.27.4'
+          go-version: ${{ env.GO_VERSION }}
+          cache: false
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/go/pkg/mod
+            ~/.cache/go-build
+          key: scanner-go${{ env.GO_VERSION }}-${{ hashFiles('scanner.patch', 'scripts/build-scanner.sh') }}
+          restore-keys: scanner-go${{ env.GO_VERSION }}-
+
+      # Cheap gates first, so a broken checkout fails in seconds rather than
+      # after the scanner build and network collection.
+      - name: Run unit tests without a dataset
+        run: python -m unittest discover -s tests
+      - name: Audit retained Python version parsers
+        run: python scripts/audit-python-vendor.py
+
       - name: Build maintained scanner from pinned upstream
         run: scripts/build-scanner.sh
       - name: Audit scanner dependencies
         run: |
-          go install golang.org/x/vuln/cmd/govulncheck@v1.9.0
+          go install "golang.org/x/vuln/cmd/govulncheck@${GOVULNCHECK_VERSION}"
           scripts/audit-scanner.sh
-      - name: Check data adapters
-        run: python -m unittest discover -s tests -v
-      - name: Audit retained Python version parsers
-        run: python scripts/audit-python-vendor.py
-      - name: Collect, rebuild and validate
-        run: python src/refresh.py
-      - name: Verify the stock Xeol v0.10.8 interface
+      - name: Fetch the stock Xeol v0.10.8 release
         run: |
-          stock_dir="$(mktemp -d)"
-          trap 'rm -rf "$stock_dir"' EXIT
+          stock_dir="$RUNNER_TEMP/stock-xeol"
+          mkdir -p "$stock_dir"
           curl --fail --silent --show-error --location --max-time 120 \
-            https://github.com/xeol-io/xeol/releases/download/v0.10.8/xeol_0.10.8_linux_amd64.tar.gz \
-            -o "$stock_dir/xeol.tar.gz"
-          printf '%s  %s\n' 85f62aaa7043459451b2a20327291d388882ee0f0daba7cfe505681946e6d47f "$stock_dir/xeol.tar.gz" | sha256sum -c -
+            "$STOCK_XEOL_URL" -o "$stock_dir/xeol.tar.gz"
+          printf '%s  %s\n' "$STOCK_XEOL_SHA256" "$stock_dir/xeol.tar.gz" | sha256sum --check --strict -
           tar -xzf "$stock_dir/xeol.tar.gz" -C "$stock_dir" xeol
-          release="$(python -c 'import json; print(json.load(open("latest.json"))["release"])')"
-          python scripts/check-xeol-compat.py --binary "$stock_dir/xeol" --release "$release" \
-            > "$release/validation/stock-xeol-v0.10.8.json"
+
+      # The stock-interface check runs inside refresh.py, before the evidence
+      # bundle is sealed and before latest.json moves.
+      - name: Collect, rebuild and validate
+        env:
+          # Read-only workflow token: raises the GitHub REST limit from 60 to
+          # 1,000 requests per hour. The collector sends it to api.github.com only.
+          GITHUB_TOKEN: ${{ github.token }}
+          XEOL_CISCO_EOX_TOKEN: ${{ secrets.XEOL_CISCO_EOX_TOKEN }}
+        run: python src/refresh.py --stock-xeol "$RUNNER_TEMP/stock-xeol/xeol"
       - name: Compare coverage with the recorded policy baseline
+        run: python scripts/coverage-delta.py
+
+      - name: Record release pointer
+        id: pointer
         run: |
-          python - <<'PY'
-          import json, pathlib, sys
-          sys.path.insert(0, 'src')
-          from policy_coverage import compare
-          release = pathlib.Path(json.loads(pathlib.Path('latest.json').read_text())['release'])
-          snapshot = json.loads((release / 'build-context.json').read_text())['source_snapshot']
-          previous = json.loads(pathlib.Path('docs/evidence/2026-11-15-r2/policy-coverage.json').read_text())
-          current = json.loads((release / 'policy-coverage.json').read_text())
-          upstream = json.loads((pathlib.Path('data/sources') / snapshot / 'products-full.json').read_text())['result']
-          (release / 'coverage-delta.json').write_text(json.dumps(compare(previous, current, upstream), indent=2) + '\n')
+          python - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, re
+          pointer = json.load(open("latest.json"))
+          stamp = re.sub(r"[^0-9A-Za-z]", "", pointer["source_generated_at"])
+          print(f"release={pointer['release']}")
+          print(f"tag=db-{stamp}")
           PY
+          {
+            echo '### Validated release'
+            echo '```json'
+            cat latest.json
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Retain validated database and provenance
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: maintained-xeol-${{ github.run_id }}
-          retention-days: 90
+          retention-days: 30
+          # Databases and archives are already compressed or compress poorly
+          # relative to the CPU cost on a large upload.
+          compression-level: 1
+          if-no-files-found: error
           path: |
             latest.json
             artifacts/scanner-*-audit.json
             artifacts/scanner-audit-context.json
             artifacts/python-dependency-audit.json
-            releases/**/xeol-db.tar.gz
-            releases/**/knowledge.db.gz
-            releases/**/mapping-evidence.db
-            releases/**/mapping-evidence.json
-            releases/**/package-evidence.db
-            releases/**/package-evidence-inputs.tar.gz
-            releases/**/package-evidence-sources.json
-            releases/**/summary.json
-            releases/**/sources-manifest.json
-            releases/**/osv-manifest.json
-            releases/**/validation.json
-            releases/**/source-exceptions.json
-            releases/**/resource-backlog-summary.json
-            releases/**/policy-coverage.json
-            releases/**/coverage-delta.json
-            releases/**/mapping-workqueue.json
-            releases/**/*.csv
-            releases/**/validation/*.json
-            releases/**/validation/*.stdout
-            releases/**/validation/*.stderr
-            releases/**/build-context.json
-            releases/**/evidence-manifest.json
-            releases/**/release-evidence.tar.gz
-            releases/**/source-code.tar.gz
-            releases/**/RESTORE.txt
+            ${{ steps.pointer.outputs.release }}/xeol-db.tar.gz
+            ${{ steps.pointer.outputs.release }}/knowledge.db.gz
+            ${{ steps.pointer.outputs.release }}/mapping-evidence.db
+            ${{ steps.pointer.outputs.release }}/mapping-evidence.json
+            ${{ steps.pointer.outputs.release }}/package-evidence.db
+            ${{ steps.pointer.outputs.release }}/package-evidence-inputs.tar.gz
+            ${{ steps.pointer.outputs.release }}/package-evidence-sources.json
+            ${{ steps.pointer.outputs.release }}/*.json
+            ${{ steps.pointer.outputs.release }}/*.csv
+            ${{ steps.pointer.outputs.release }}/validation/
+            ${{ steps.pointer.outputs.release }}/release-evidence.tar.gz
+            ${{ steps.pointer.outputs.release }}/source-code.tar.gz
+            ${{ steps.pointer.outputs.release }}/RESTORE.txt
+
       - name: Retain failure diagnostics
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: failed-xeol-${{ github.run_id }}
-          retention-days: 14
-          if-no-files-found: warn
+          retention-days: 7
+          if-no-files-found: ignore
           path: |
             artifacts/scanner-*-audit.json
             artifacts/scanner-audit-context.json
@@ -104,3 +150,58 @@ jobs:
             releases/**/validation.json
             releases/**/source-exceptions.json
             releases/**/validation/*.stderr
+
+  publish:
+    name: Publish GitHub Release
+    needs: build
+    if: inputs.publish
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    # Configure required reviewers on this environment so publishing needs a
+    # human approval after the validated build is visible.
+    environment:
+      name: release
+      url: ${{ github.server_url }}/${{ github.repository }}/releases/tag/${{ needs.build.outputs.tag }}
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: maintained-xeol-${{ github.run_id }}
+          path: dist
+      - name: Stage release assets
+        env:
+          RELEASE: ${{ needs.build.outputs.release }}
+        run: |
+          set -euo pipefail
+          mkdir assets
+          src="dist/$RELEASE"
+          for f in xeol-db.tar.gz knowledge.db.gz release-evidence.tar.gz source-code.tar.gz \
+                   package-evidence.db package-evidence-inputs.tar.gz mapping-evidence.db \
+                   summary.json validation.json evidence-manifest.json build-context.json RESTORE.txt; do
+            if [ -f "$src/$f" ]; then cp "$src/$f" assets/; fi
+          done
+          cp dist/latest.json assets/latest.json
+          test -f assets/xeol-db.tar.gz
+          (cd assets && sha256sum -- * > SHA256SUMS)
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: assets/*
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.build.outputs.tag }}
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release $TAG already exists; published releases are not overwritten." >&2
+            exit 1
+          fi
+          gh release create "$TAG" assets/* \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "Xeol database $TAG" \
+            --notes "Validated by workflow run ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}. Verify with \`sha256sum --check SHA256SUMS\` and \`gh attestation verify <file> --repo ${GITHUB_REPOSITORY}\`."
