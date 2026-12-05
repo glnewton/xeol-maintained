@@ -15,6 +15,17 @@ xeol db status
 
 The [December 4 build record](docs/sources/2026-12-04-r2/README.md) connects the exact input inventory, transformation code, output checksums and validation results.
 
+## Check SBOM coverage
+
+Compare one SBOM, several files, or a directory against the committed database. The report shows which component versions have lifecycle data and gives a reason for each gap.
+
+```bash
+python scripts/sbom-coverage.py examples/inventory.cdx.json
+python scripts/sbom-coverage.py ./sboms --json > coverage-report.json
+```
+
+Supported inventories include CycloneDX JSON, SPDX 2.x JSON and Syft JSON. [Coverage criteria, report fields and CI usage](docs/SBOM_COVERAGE.md)
+
 ## Features
 
 - Build a full SQLite evidence database and a compact schema-v1 scanner export.
